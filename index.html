@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VITA: 55 испытаний</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="brand-kicker">CRASH TEST FACILITY / LAB-07</p>
+          <h1>VITA: <span class="accent">55</span> испытаний</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="statusPill">
+          <span class="dot"></span>
+          <span id="statusText">МАНЕКЕН ГОТОВ</span>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="soundBtn" type="button" title="Звук: вкл" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" id="soundIcon">
+            <path d="M4 9v6h3l4 4V5L7 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="soundBtnText">Звук</span>
+        </button>
+        <button class="btn btn-ghost" id="resetBtn" type="button" title="Сбросить манекен (R)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Сброс
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-tools">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">АРСЕНАЛ ИСПЫТАНИЙ</p>
+            <h2>Инструменты <span class="muted" id="toolCount">0/55</span></h2>
+          </div>
+          <div class="panel-header-meta">
+            <span class="meta-tag" id="categoryTag">ВСЕ</span>
+          </div>
+        </div>
+
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="melee">Ударные</button>
+          <button class="filter-btn" data-filter="sharp">Режущие</button>
+          <button class="filter-btn" data-filter="power">Силовые</button>
+          <button class="filter-btn" data-filter="energy">Энергия</button>
+          <button class="filter-btn" data-filter="heavy">Тяжёлые</button>
+        </div>
+
+        <div class="tool-list" id="toolList" aria-label="Список инструментов">
+          <!-- tools rendered by JS -->
+        </div>
+        <p class="tools-hint">Выберите инструмент и нажмите на манекен. Клавиши: <kbd>R</kbd> сброс, <kbd>M</kbd> звук, <kbd>1</kbd>-<kbd>6</kbd> фильтры.</p>
+      </section>
+
+      <section class="stage">
+        <div class="stage-top">
+          <div class="stat-block">
+            <p class="stat-label">ПРОЧНОСТЬ МАНЕКЕНА</p>
+            <div class="durability-row">
+              <div class="durability-bar" aria-label="Прочность">
+                <div class="durability-fill" id="durabilityFill"></div>
+                <div class="durability-gloss"></div>
+              </div>
+              <span class="durability-value" id="durabilityValue">100%</span>
+            </div>
+          </div>
+          <div class="stat-cluster">
+            <div class="mini-stat">
+              <p class="mini-stat-label">УДАРОВ</p>
+              <p class="mini-stat-value" id="hitsValue">0</p>
+            </div>
+            <div class="mini-stat">
+              <p class="mini-stat-label">УРОН</p>
+              <p class="mini-stat-value" id="damageValue">0</p>
+            </div>
+            <div class="mini-stat">
+              <p class="mini-stat-label">ИНСТРУМЕНТ</p>
+              <p class="mini-stat-value mini-stat-value-name" id="currentToolValue">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="stageViewport">
+          <div class="lab-bg" aria-hidden="true">
+            <div class="lab-grid"></div>
+            <div class="lab-vignette"></div>
+            <div class="lab-scanline"></div>
+            <div class="lab-floor"></div>
+            <div class="lab-label lab-label-l">VITA-SERIES / DUMMY MK-04</div>
+            <div class="lab-label lab-label-r">IMPACT TEST CHAMBER</div>
+            <div class="lab-crosshair lab-crosshair-tl"></div>
+            <div class="lab-crosshair lab-crosshair-tr"></div>
+            <div class="lab-crosshair lab-crosshair-bl"></div>
+            <div class="lab-crosshair lab-crosshair-br"></div>
+          </div>
+
+          <div class="dummy-wrap" id="dummyWrap">
+            <!-- Speech bubble -->
+            <div class="speech-bubble" id="speechBubble" aria-live="polite">
+              <p class="speech-bubble-label">VITA MK-04</p>
+              <p class="speech-bubble-text" id="speechText">...</p>
+            </div>
+
+            <!-- Crash test dummy (front view) SVG -->
+            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен для краш-тестов VITA">
+              <defs>
+                <linearGradient id="skinGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#f2c94a"/>
+                  <stop offset="100%" stop-color="#d89a1e"/>
+                </linearGradient>
+                <linearGradient id="skinGrad2" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#eab93a"/>
+                  <stop offset="100%" stop-color="#c98514"/>
+                </linearGradient>
+                <linearGradient id="metalGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#8a8f96"/>
+                  <stop offset="100%" stop-color="#5c6168"/>
+                </linearGradient>
+                <linearGradient id="jointGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#6f757d"/>
+                  <stop offset="100%" stop-color="#3f444b"/>
+                </linearGradient>
+                <filter id="dummyShadow" x="-10%" y="-5%" width="130%" height="120%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
+                </filter>
+                <pattern id="hazard" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="10" height="20" fill="#1a1a1a"/>
+                  <rect x="10" width="10" height="20" fill="#f0b429"/>
+                </pattern>
+              </defs>
+
+              <g id="dummyRoot" filter="url(#dummyShadow)">
+                <!-- shadow on floor -->
+                <ellipse cx="130" cy="498" rx="95" ry="14" fill="#000" opacity="0.25"/>
+
+                <!-- legs -->
+                <g id="part-left-leg">
+                  <rect x="96" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
+                  <rect x="94" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <rect x="94" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <circle cx="109" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <circle cx="109" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <!-- knee joint -->
+                  <rect x="92" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                </g>
+                <g id="part-right-leg">
+                  <rect x="138" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
+                  <rect x="136" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <rect x="136" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <circle cx="151" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <circle cx="151" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <rect x="134" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                </g>
+
+                <!-- feet -->
+                <g id="part-feet">
+                  <path d="M88 442 L126 442 L128 475 L84 475 Z" fill="#5a5f66" rx="4"/>
+                  <path d="M132 442 L170 442 L174 475 L130 475 Z" fill="#5a5f66"/>
+                  <rect x="84" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
+                  <rect x="130" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
+                </g>
+
+                <!-- pelvis / hip joint -->
+                <g id="part-pelvis">
+                  <rect x="92" y="320" width="76" height="38" rx="10" fill="url(#metalGrad)"/>
+                  <rect x="100" y="328" width="60" height="6" rx="2" fill="#2f343a" opacity="0.35"/>
+                  <circle cx="109" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
+                  <circle cx="151" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
+                  <rect x="122" y="340" width="16" height="20" rx="3" fill="#2f343a" opacity="0.4"/>
+                </g>
+
+                <!-- torso -->
+                <g id="part-torso">
+                  <path d="M88 165 L172 165 L178 245 L170 325 L90 325 L82 245 Z" fill="url(#skinGrad)"/>
+                  <!-- chest markings -->
+                  <circle cx="130" cy="215" r="18" fill="none" stroke="#a06110" stroke-width="2" opacity="0.7"/>
+                  <circle cx="130" cy="215" r="5" fill="#a06110" opacity="0.7"/>
+                  <path d="M130 197 L130 233 M112 215 L148 215" stroke="#a06110" stroke-width="1.5" opacity="0.6"/>
+                  <!-- sternum / panel lines -->
+                  <path d="M130 165 L130 320" stroke="#b07018" stroke-width="1.5" opacity="0.35"/>
+                  <path d="M96 255 L164 255" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
+                  <path d="M96 285 L164 285" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
+                  <!-- shoulder mounts -->
+                  <rect x="78" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
+                  <rect x="164" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
+                  <!-- VITA label plate -->
+                  <rect x="104" y="268" width="52" height="28" rx="4" fill="#2f2a1f" opacity="0.8"/>
+                  <text x="130" y="284" font-family="Tektur, sans-serif" font-size="11" font-weight="700" fill="#f0c44a" text-anchor="middle" letter-spacing="2">VITA</text>
+                  <text x="130" y="293" font-family="IBM Plex Sans, sans-serif" font-size="5.5" fill="#d8c89a" text-anchor="middle" letter-spacing="1.5">MK-04 DUMMY</text>
+                  <!-- hazard stripe at bottom of torso -->
+                  <rect x="92" y="308" width="76" height="10" rx="2" fill="url(#hazard)" opacity="0.55"/>
+                </g>
+
+                <!-- neck -->
+                <g id="part-neck">
+                  <rect x="116" y="138" width="28" height="32" rx="6" fill="#7a5a2a"/>
+                  <rect x="112" y="152" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
+                  <rect x="112" y="162" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
+                </g>
+
+                <!-- head -->
+                <g id="part-head">
+                  <path d="M92 72 C92 42 108 28 130 28 C152 28 168 42 168 72 L168 118 C168 136 152 148 130 148 C108 148 92 136 92 118 Z" fill="url(#skinGrad)"/>
+                  <!-- face panel -->
+                  <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z" fill="#e7bf52" opacity="0.55"/>
+                  <!-- eye/visor markings -->
+                  <path d="M106 86 L126 86 L124 96 L108 96 Z" fill="#2a2520" opacity="0.75"/>
+                  <path d="M134 86 L154 86 L152 96 L136 96 Z" fill="#2a2520" opacity="0.75"/>
+                  <circle cx="116" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
+                  <circle cx="144" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
+                  <!-- nose/center line -->
+                  <path d="M130 96 L130 114" stroke="#a06a1a" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+                  <path d="M122 116 L138 116" stroke="#a06a1a" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
+                  <!-- head target rings -->
+                  <circle cx="130" cy="68" r="10" fill="none" stroke="#b07018" stroke-width="1.5" opacity="0.55"/>
+                  <circle cx="130" cy="68" r="3" fill="#b07018" opacity="0.55"/>
+                  <!-- ear sensors -->
+                  <rect x="84" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
+                  <rect x="166" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
+                  <!-- top cap seam -->
+                  <path d="M100 58 L160 58" stroke="#b07018" stroke-width="1.5" opacity="0.4"/>
+                </g>
+
+                <!-- arms -->
+                <g id="part-left-arm">
+                  <!-- upper arm -->
+                  <rect x="42" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
+                  <circle cx="56" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
+                  <!-- elbow joint -->
+                  <rect x="38" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
+                  <!-- forearm -->
+                  <rect x="42" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
+                  <rect x="40" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
+                  <!-- hand -->
+                  <path d="M40 322 L70 322 L72 350 C72 360 66 366 55 366 C44 366 38 360 38 350 Z" fill="#8a6a3a"/>
+                  <path d="M44 350 L44 362 M52 354 L52 366 M60 354 L60 366 M66 350 L66 360" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <g id="part-right-arm">
+                  <rect x="190" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
+                  <circle cx="204" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
+                  <rect x="186" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
+                  <rect x="192" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
+                  <rect x="190" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
+                  <path d="M190 322 L220 322 L222 350 C222 360 216 366 205 366 C194 366 188 360 188 350 Z" fill="#8a6a3a"/>
+                  <path d="M194 350 L194 360 M202 354 L202 366 M210 354 L210 366 M216 350 L216 362" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- shoulder joints overlay -->
+                <circle cx="80" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
+                <circle cx="80" cy="184" r="4" fill="#7a8088"/>
+                <circle cx="180" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
+                <circle cx="180" cy="184" r="4" fill="#7a8088"/>
+
+                <!-- damage overlay group (scratches/dents drawn by JS) -->
+                <g id="damageMarks"></g>
+              </g>
+            </svg>
+
+            <!-- Canvas for particles (blue fluid / sparks) -->
+            <canvas class="fx-canvas" id="fxCanvas" width="520" height="640" aria-hidden="true"></canvas>
+
+            <!-- hit marker -->
+            <div class="hit-marker" id="hitMarker" aria-hidden="true"></div>
+
+            <!-- broken overlay -->
+            <div class="broken-overlay" id="brokenOverlay">
+              <div class="broken-card">
+                <p class="broken-kicker">ТЕСТ ЗАВЕРШЁН</p>
+                <p class="broken-title">МАНЕКЕН ВЫВЕДЕН ИЗ СТРОЯ</p>
+                <p class="broken-sub" id="brokenSummary">Прочность исчерпана. Готов к сбросу.</p>
+                <button class="btn btn-primary" id="resetBtn2" type="button">Сбросить манекен</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="log">
+              <p class="log-label">ЖУРНАЛ ИСПЫТАНИЙ</p>
+              <p class="log-line" id="logLine">Система готова. Выберите инструмент для начала теста.</p>
+            </div>
+            <div class="selected-tool-card" id="selectedToolCard">
+              <div class="selected-tool-icon" id="selectedToolIcon">⚙️</div>
+              <div>
+                <p class="selected-tool-label">ВЫБРАНО</p>
+                <p class="selected-tool-name" id="selectedToolName">Ничего не выбрано</p>
+              </div>
+              <div class="selected-tool-dmg">
+                <p class="selected-tool-label">УРОН</p>
+                <p class="selected-tool-dmg-value" id="selectedToolDmg">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>VITA CRASH TEST FACILITY</span>
+      <span class="footer-sep">/</span>
+      <span>Симуляция испытаний на прочность</span>
+      <span class="footer-sep">/</span>
+      <span class="footer-note">Синяя жидкость — тестовый охлаждающий состав (coolant)</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,2841 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VITA: 55 РёСЃРїС‹С‚Р°РЅРёР№</title>
+  <meta name="description" content="VITA: 55 испытаний — браузерная игра-стенд с манекеном для краш-теста, 55 инструментами и физикой ударов.">
+  <meta name="theme-color" content="#121417">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* ===========================
+   VITA: 55 РёСЃРїС‹С‚Р°РЅРёР№ - styles
+   =========================== */
+:root {
+  --bg: #121417;
+  --bg-elev: #191d22;
+  --bg-elev-2: #1f252b;
+  --bg-panel: #171b20;
+  --line: #2c333b;
+  --line-light: #3a444f;
+  --text: #e8ecef;
+  --text-muted: #9aa5b1;
+  --text-dim: #6b7785;
+  --accent: #f0b429;
+  --accent-soft: rgba(240, 180, 41, 0.12);
+  --accent-glow: rgba(240, 180, 41, 0.35);
+  --danger: #ff5f6d;
+  --coolant: #4fc3f7;
+  --coolant-deep: #1a8fc4;
+  --ok: #6ddc8b;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle background texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(240, 180, 41, 0.06), transparent 70%),
+    radial-gradient(ellipse 700px 500px at 85% 100%, rgba(79, 195, 247, 0.05), transparent 70%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 20px 24px 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ============ TOP BAR ============ */
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background: linear-gradient(180deg, #1c2127 0%, #171b20 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.brand-mark {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  width: 38px;
+  height: 38px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.brand-mark span {
+  background: var(--accent);
+  border-radius: 2px;
+}
+.brand-mark span:nth-child(1) { grid-row: span 2; border-radius: 2px 2px 2px 6px; }
+.brand-mark span:nth-child(2) { opacity: 0.6; }
+.brand-mark span:nth-child(3) { opacity: 0.25; }
+
+.brand-kicker {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: 'Tektur', 'IBM Plex Sans', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.1;
+  color: #f4f6f8;
+}
+h1 .accent {
+  color: var(--accent);
+  font-size: 1.1em;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  background: rgba(109, 220, 139, 0.08);
+  border: 1px solid rgba(109, 220, 139, 0.25);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #8ee6a6;
+  white-space: nowrap;
+}
+.status-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ddc8b;
+  box-shadow: 0 0 0 4px rgba(109, 220, 139, 0.12);
+  animation: pulse 2s ease-in-out infinite;
+}
+.status-pill.broken {
+  background: rgba(255, 95, 109, 0.08);
+  border-color: rgba(255, 95, 109, 0.3);
+  color: #ff8a93;
+}
+.status-pill.broken .dot {
+  background: #ff5f6d;
+  box-shadow: 0 0 0 4px rgba(255, 95, 109, 0.12);
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(109, 220, 139, 0.12); }
+  50% { box-shadow: 0 0 0 7px rgba(109, 220, 139, 0.06); }
+}
+
+/* ============ BUTTONS ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  color: var(--text);
+  touch-action: manipulation;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line-light);
+  color: var(--text-muted);
+}
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  border-color: #566170;
+}
+.btn-ghost:active {
+  transform: translateY(1px);
+}
+.btn-icon {
+  padding: 10px 14px;
+}
+.btn-icon.muted {
+  opacity: 0.65;
+}
+.btn-icon.muted svg {
+  opacity: 0.7;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #1a1408;
+  font-weight: 700;
+  padding: 12px 24px;
+  border-color: #d49a18;
+}
+.btn-primary:hover {
+  background: #f5c04a;
+  filter: brightness(1.02);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+/* ============ LAYOUT ============ */
+.layout {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+/* ============ TOOLS PANEL ============ */
+.panel-tools {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 14px;
+  min-height: 720px;
+  max-height: calc(100vh - 150px);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+.panel-kicker {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: var(--accent);
+}
+.panel-header h2 {
+  margin: 0;
+  font-family: 'Tektur', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #f0f2f4;
+}
+.panel-header h2 .muted {
+  color: var(--text-dim);
+  font-weight: 400;
+  font-size: 16px;
+  margin-left: 6px;
+}
+.meta-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--text-muted);
+  background: #1e242b;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+.filter-btn {
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: #1a1f25;
+  border: 1px solid #2a323b;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.2px;
+  touch-action: manipulation;
+}
+.filter-btn:hover {
+  color: var(--text);
+  border-color: #44505e;
+  background: #20272f;
+}
+.filter-btn.active {
+  color: #1a1408;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Tool list */
+.tool-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 6px;
+  margin-right: -2px;
+}
+
+/* scrollbar */
+.tool-list::-webkit-scrollbar { width: 8px; }
+.tool-list::-webkit-scrollbar-track { background: #14181d; border-radius: 4px; }
+.tool-list::-webkit-scrollbar-thumb { background: #3a444f; border-radius: 4px; border: 2px solid #14181d; }
+.tool-list::-webkit-scrollbar-thumb:hover { background: #4f5b68; }
+
+.tool-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  background: #1b2026;
+  border: 1px solid #262d36;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all var(--transition);
+  min-width: 0;
+  touch-action: manipulation;
+}
+.tool-item:hover {
+  background: #212830;
+  border-color: #3a4652;
+}
+.tool-item.active {
+  background: #262318;
+  border-color: #8a6a1f;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.tool-item.hidden {
+  display: none;
+}
+
+.tool-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #14181d;
+  border: 1px solid #2a323b;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.tool-item.active .tool-icon {
+  background: #2a2416;
+  border-color: #5a4a1a;
+}
+
+.tool-info {
+  min-width: 0;
+}
+.tool-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e6eaee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+.tool-cat {
+  display: block;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-dmg {
+  font-family: 'Tektur', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #c8d2dc;
+  background: #14191e;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid #2a313a;
+  min-width: 40px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tool-dmg small {
+  font-size: 9px;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+.tools-hint {
+  margin: 12px 4px 0;
+  font-size: 10px;
+  color: #6f7b88;
+  line-height: 1.6;
+}
+kbd {
+  font-family: inherit;
+  font-size: 10px;
+  padding: 1px 5px;
+  background: #232a32;
+  border: 1px solid #3a4450;
+  border-radius: 3px;
+  color: #b8c4d0;
+}
+
+/* ============ STAGE ============ */
+.stage {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 720px;
+}
+
+.stage-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.stat-label {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: var(--text-muted);
+}
+.durability-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.durability-bar {
+  width: min(480px, 42vw);
+  height: 16px;
+  background: #0f1317;
+  border: 1px solid #3a444f;
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+}
+.durability-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #2fa86a 0%, #7ed957 40%, #b8e86a 100%);
+  border-radius: 2px;
+  transition: width 0.25s ease, background 0.3s ease;
+  position: relative;
+}
+.durability-fill.mid {
+  background: linear-gradient(90deg, #d49a18 0%, #f0c44a 100%);
+}
+.durability-fill.low {
+  background: linear-gradient(90deg, #d4444f 0%, #ff6a6a 100%);
+}
+.durability-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 50%, rgba(0,0,0,0.15) 100%);
+  pointer-events: none;
+}
+.durability-value {
+  font-family: 'Tektur', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0f3f5;
+  min-width: 68px;
+  letter-spacing: 0.5px;
+}
+
+.stat-cluster {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mini-stat {
+  background: #14181d;
+  border: 1px solid #2a323b;
+  border-radius: 6px;
+  padding: 10px 16px;
+  min-width: 90px;
+}
+.mini-stat-label {
+  margin: 0 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--text-dim);
+}
+.mini-stat-value {
+  margin: 0;
+  font-family: 'Tektur', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  color: #eef1f4;
+  line-height: 1.1;
+}
+.mini-stat-value-name {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d5dce3;
+  line-height: 1.3;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============ STAGE VIEWPORT ============ */
+.stage-viewport {
+  flex: 1;
+  min-height: 560px;
+  background: #101418;
+  border: 1px solid #2a323a;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lab-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79, 195, 247, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 195, 247, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.lab-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 65% at 50% 45%, transparent 0%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.6) 100%);
+}
+.lab-scanline {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,0.06) 3px,
+    rgba(0,0,0,0.06) 4px
+  );
+}
+.lab-floor {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 28%;
+  background: linear-gradient(180deg, transparent 0%, rgba(40, 50, 60, 0.25) 30%, rgba(35, 45, 55, 0.5) 100%);
+  border-top: 1px solid rgba(79, 195, 247, 0.08);
+}
+.lab-floor::before {
+  content: '';
+  position: absolute;
+  left: 5%; right: 5%; top: 30%;
+  height: 1px;
+  background: rgba(240, 180, 41, 0.2);
+}
+.lab-label {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(154, 165, 177, 0.35);
+  text-transform: uppercase;
+}
+.lab-label-l { top: 16px; left: 18px; }
+.lab-label-r { top: 16px; right: 18px; color: rgba(240, 180, 41, 0.35); }
+
+.lab-crosshair {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(240, 180, 41, 0.3);
+  border-style: solid;
+}
+.lab-crosshair-tl { top: 44px; left: 18px; border-width: 1px 0 0 1px; }
+.lab-crosshair-tr { top: 44px; right: 18px; border-width: 1px 1px 0 0; }
+.lab-crosshair-bl { bottom: 80px; left: 18px; border-width: 0 0 1px 1px; }
+.lab-crosshair-br { bottom: 80px; right: 18px; border-width: 0 1px 1px 0; }
+
+/* ============ DUMMY ============ */
+.dummy-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 30px 20px 20px;
+  min-height: 480px;
+  user-select: none;
+}
+
+/* Movable dummy parts */
+#dummyRoot {
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+}
+#part-head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+#part-neck {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+#part-left-arm {
+  transform-box: fill-box;
+  transform-origin: 90% 8%;
+}
+#part-right-arm {
+  transform-box: fill-box;
+  transform-origin: 10% 8%;
+}
+#part-left-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 5%;
+}
+#part-right-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 5%;
+}
+#part-torso {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+
+/* Speech bubble (dummy voice) */
+.speech-bubble {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px) scale(0.96);
+  max-width: min(520px, calc(100% - 80px));
+  background: rgba(20, 26, 32, 0.94);
+  border: 1px solid #4a5a68;
+  border-radius: 8px;
+  padding: 10px 16px 12px;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: rgba(20, 26, 32, 0.94);
+  border-right: 1px solid #4a5a68;
+  border-bottom: 1px solid #4a5a68;
+  transform: translateX(-50%) rotate(45deg);
+}
+.speech-bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.speech-bubble-label {
+  margin: 0 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #7fc8eb;
+}
+.speech-bubble-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #eef3f7;
+  text-align: center;
+}
+
+.dummy {
+  width: min(320px, 48vw);
+  height: auto;
+  max-height: 560px;
+  position: relative;
+  z-index: 5;
+  cursor: crosshair;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.4));
+  transition: filter 0.15s ease;
+  transform-origin: 50% 75%;
+  will-change: transform;
+  overflow: visible;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dummy:hover {
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,0.5)) brightness(1.02);
+}
+.dummy.hit {
+  /* legacy class kept for compatibility; movement handled by JS recoil */
+}
+.dummy.impact-heavy {
+  /* legacy class kept for compatibility; movement handled by JS recoil */
+}
+
+@keyframes hitShake {
+  0% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-6px) rotate(-0.6deg); }
+  40% { transform: translateX(5px) rotate(0.5deg); }
+  60% { transform: translateX(-3px) rotate(-0.3deg); }
+  80% { transform: translateX(2px) rotate(0.2deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+@keyframes hitShakeHeavy {
+  0% { transform: translateX(0) rotate(0deg) scale(1); }
+  15% { transform: translateX(-10px) rotate(-1.2deg) scale(0.995); }
+  30% { transform: translateX(9px) rotate(1deg) scale(0.995); }
+  45% { transform: translateX(-7px) rotate(-0.7deg); }
+  60% { transform: translateX(5px) rotate(0.5deg); }
+  75% { transform: translateX(-2px) rotate(-0.2deg); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+.dummy-wrap.broken .dummy {
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.4)) grayscale(0.6) brightness(0.75);
+  cursor: default;
+}
+
+/* Damage marks */
+.damage-mark {
+  fill: none;
+  stroke: #2a1e10;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.damage-dent {
+  fill: rgba(40, 28, 10, 0.25);
+  stroke: rgba(60, 40, 15, 0.45);
+  stroke-width: 1.2;
+}
+.damage-crack {
+  fill: none;
+  stroke: #3a2a14;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+/* FX canvas overlay */
+.fx-canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 100%);
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Hit marker */
+.hit-marker {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  margin-top: -27px;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transform: scale(0.5);
+}
+.hit-marker.show {
+  animation: hitMarkerPop 0.35s ease-out forwards;
+}
+.hit-marker::before,
+.hit-marker::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  background: rgba(160, 225, 255, 0.95);
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(79, 195, 247, 0.8);
+}
+.hit-marker::before {
+  width: 2px; height: 28px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.hit-marker::after {
+  width: 2px; height: 28px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+@keyframes hitMarkerPop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+  20% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.3) rotate(10deg); }
+}
+
+/* Floating damage numbers */
+.float-dmg {
+  position: absolute;
+  font-family: 'Tektur', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #aee6ff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 18px rgba(79, 195, 247, 0.5);
+  pointer-events: none;
+  z-index: 25;
+  transform: translate(-50%, -50%);
+  animation: floatUp 0.9s ease-out forwards;
+  white-space: nowrap;
+}
+.float-dmg.crit {
+  font-size: 28px;
+  color: #ffe08a;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(240, 180, 41, 0.6);
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.7); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
+}
+
+/* Broken overlay */
+.broken-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 14, 0.35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  backdrop-filter: blur(1.5px);
+}
+.dummy-wrap.broken .broken-overlay {
+  display: flex;
+}
+.broken-card {
+  background: rgba(22, 26, 31, 0.95);
+  border: 1px solid #5a3a3e;
+  border-top: 3px solid #d45a5a;
+  padding: 28px 36px 24px;
+  border-radius: 6px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  max-width: 420px;
+  margin: 20px;
+}
+.broken-kicker {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ff8a93;
+}
+.broken-title {
+  margin: 0 0 10px;
+  font-family: 'Tektur', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #f2f4f6;
+  line-height: 1.2;
+}
+.broken-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #aeb8c2;
+  line-height: 1.6;
+}
+
+/* ============ STAGE FOOTER ============ */
+.stage-footer {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.log {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 14px;
+  background: #111518;
+  border: 1px solid #262d35;
+  border-radius: 6px;
+}
+.log-label {
+  margin: 0 0 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #6f7c8a;
+}
+.log-line {
+  margin: 0;
+  font-size: 13px;
+  color: #cfd8e1;
+  line-height: 1.5;
+  min-height: 1.5em;
+  font-family: 'IBM Plex Sans', monospace;
+}
+.log-line .log-tool { color: var(--accent); font-weight: 600; }
+.log-line .log-dmg { color: #8fd7ff; font-weight: 600; }
+
+.selected-tool-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px 10px 12px;
+  background: #161b21;
+  border: 1px solid #2c3540;
+  border-radius: 6px;
+  min-width: 280px;
+}
+.selected-tool-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f2630;
+  border: 1px solid #364150;
+  border-radius: 8px;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.selected-tool-label {
+  margin: 0 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #7a8694;
+}
+.selected-tool-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f0f3f6;
+  line-height: 1.2;
+}
+.selected-tool-dmg {
+  margin-left: auto;
+  text-align: right;
+  padding-left: 16px;
+  border-left: 1px solid #2c3540;
+}
+.selected-tool-dmg-value {
+  margin: 0;
+  font-family: 'Tektur', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ============ FOOTER ============ */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: #6a7683;
+  text-transform: uppercase;
+  flex-wrap: wrap;
+}
+.footer-sep { color: #3e4852; }
+.footer-note {
+  margin-left: auto;
+  color: #6f8a9a;
+  letter-spacing: 0.5px;
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1280px) {
+  .layout {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .mini-stat-value-name { max-width: 160px; }
+}
+
+@media (max-width: 1020px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .panel-tools {
+    max-height: 420px;
+    min-height: 360px;
+    order: 2;
+  }
+  .stage {
+    min-height: auto;
+    order: 1;
+  }
+  .stage-viewport {
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app { padding: 12px 12px 10px; gap: 12px; }
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+  .topbar-right { width: 100%; justify-content: space-between; padding-top: 4px; }
+  h1 { font-size: 24px; }
+  .stage { padding: 14px; }
+  .stage-top { flex-direction: column; align-items: flex-start; }
+  .durability-bar { width: 100%; min-width: 0; }
+  .durability-row { width: 100%; }
+  .stat-cluster { width: 100%; }
+  .mini-stat { flex: 1; min-width: 0; padding: 10px 10px; }
+  .mini-stat-value-name { max-width: 100%; font-size: 12px; }
+  .stage-viewport { min-height: 480px; }
+  .dummy { width: min(280px, 70vw); }
+  .stage-footer { flex-direction: column; }
+  .selected-tool-card { min-width: 0; width: 100%; }
+  .footer-note { margin-left: 0; width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .filters { gap: 5px; }
+  .filter-btn { padding: 7px 9px; font-size: 10px; }
+  .tool-item { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
+  .tool-icon { width: 32px; height: 32px; font-size: 16px; }
+  .tool-name { font-size: 12px; }
+  .dummy { width: min(250px, 74vw); }
+  .broken-card { padding: 22px 20px; }
+  .broken-title { font-size: 20px; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="brand-kicker">CRASH TEST FACILITY / LAB-07</p>
+          <h1>VITA: <span class="accent">55</span> РёСЃРїС‹С‚Р°РЅРёР№</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="statusPill">
+          <span class="dot"></span>
+          <span id="statusText">РњРђРќР•РљР•Рќ Р“РћРўРћР’</span>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="soundBtn" type="button" title="Р—РІСѓРє: РІРєР»" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" id="soundIcon">
+            <path d="M4 9v6h3l4 4V5L7 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="soundBtnText">Р—РІСѓРє</span>
+        </button>
+        <button class="btn btn-ghost" id="resetBtn" type="button" title="РЎР±СЂРѕСЃРёС‚СЊ РјР°РЅРµРєРµРЅ (R)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          РЎР±СЂРѕСЃ
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-tools">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">РђР РЎР•РќРђР› РРЎРџР«РўРђРќРР™</p>
+            <h2>РРЅСЃС‚СЂСѓРјРµРЅС‚С‹ <span class="muted" id="toolCount">0/55</span></h2>
+          </div>
+          <div class="panel-header-meta">
+            <span class="meta-tag" id="categoryTag">Р’РЎР•</span>
+          </div>
+        </div>
+
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="all">Р’СЃРµ</button>
+          <button class="filter-btn" data-filter="melee">РЈРґР°СЂРЅС‹Рµ</button>
+          <button class="filter-btn" data-filter="sharp">Р РµР¶СѓС‰РёРµ</button>
+          <button class="filter-btn" data-filter="power">РЎРёР»РѕРІС‹Рµ</button>
+          <button class="filter-btn" data-filter="energy">Р­РЅРµСЂРіРёСЏ</button>
+          <button class="filter-btn" data-filter="heavy">РўСЏР¶С‘Р»С‹Рµ</button>
+        </div>
+
+        <div class="tool-list" id="toolList" aria-label="РЎРїРёСЃРѕРє РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ">
+          <!-- tools rendered by JS -->
+        </div>
+        <p class="tools-hint">Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ Рё РЅР°Р¶РјРёС‚Рµ РЅР° РјР°РЅРµРєРµРЅ. РљР»Р°РІРёС€Рё: <kbd>R</kbd> СЃР±СЂРѕСЃ, <kbd>M</kbd> Р·РІСѓРє, <kbd>1</kbd>-<kbd>6</kbd> С„РёР»СЊС‚СЂС‹.</p>
+      </section>
+
+      <section class="stage">
+        <div class="stage-top">
+          <div class="stat-block">
+            <p class="stat-label">РџР РћР§РќРћРЎРўР¬ РњРђРќР•РљР•РќРђ</p>
+            <div class="durability-row">
+              <div class="durability-bar" aria-label="РџСЂРѕС‡РЅРѕСЃС‚СЊ">
+                <div class="durability-fill" id="durabilityFill"></div>
+                <div class="durability-gloss"></div>
+              </div>
+              <span class="durability-value" id="durabilityValue">100%</span>
+            </div>
+          </div>
+          <div class="stat-cluster">
+            <div class="mini-stat">
+              <p class="mini-stat-label">РЈР”РђР РћР’</p>
+              <p class="mini-stat-value" id="hitsValue">0</p>
+            </div>
+            <div class="mini-stat">
+              <p class="mini-stat-label">РЈР РћРќ</p>
+              <p class="mini-stat-value" id="damageValue">0</p>
+            </div>
+            <div class="mini-stat">
+              <p class="mini-stat-label">РРќРЎРўР РЈРњР•РќРў</p>
+              <p class="mini-stat-value mini-stat-value-name" id="currentToolValue">вЂ”</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="stageViewport">
+          <div class="lab-bg" aria-hidden="true">
+            <div class="lab-grid"></div>
+            <div class="lab-vignette"></div>
+            <div class="lab-scanline"></div>
+            <div class="lab-floor"></div>
+            <div class="lab-label lab-label-l">VITA-SERIES / DUMMY MK-04</div>
+            <div class="lab-label lab-label-r">IMPACT TEST CHAMBER</div>
+            <div class="lab-crosshair lab-crosshair-tl"></div>
+            <div class="lab-crosshair lab-crosshair-tr"></div>
+            <div class="lab-crosshair lab-crosshair-bl"></div>
+            <div class="lab-crosshair lab-crosshair-br"></div>
+          </div>
+
+          <div class="dummy-wrap" id="dummyWrap">
+            <!-- Speech bubble -->
+            <div class="speech-bubble" id="speechBubble" aria-live="polite">
+              <p class="speech-bubble-label">VITA MK-04</p>
+              <p class="speech-bubble-text" id="speechText">...</p>
+            </div>
+
+            <!-- Crash test dummy (front view) SVG -->
+            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="РњР°РЅРµРєРµРЅ РґР»СЏ РєСЂР°С€-С‚РµСЃС‚РѕРІ VITA">
+              <defs>
+                <linearGradient id="skinGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#f2c94a"/>
+                  <stop offset="100%" stop-color="#d89a1e"/>
+                </linearGradient>
+                <linearGradient id="skinGrad2" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#eab93a"/>
+                  <stop offset="100%" stop-color="#c98514"/>
+                </linearGradient>
+                <linearGradient id="metalGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#8a8f96"/>
+                  <stop offset="100%" stop-color="#5c6168"/>
+                </linearGradient>
+                <linearGradient id="jointGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#6f757d"/>
+                  <stop offset="100%" stop-color="#3f444b"/>
+                </linearGradient>
+                <filter id="dummyShadow" x="-10%" y="-5%" width="130%" height="120%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
+                </filter>
+                <pattern id="hazard" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="10" height="20" fill="#1a1a1a"/>
+                  <rect x="10" width="10" height="20" fill="#f0b429"/>
+                </pattern>
+              </defs>
+
+              <g id="dummyRoot" filter="url(#dummyShadow)">
+                <!-- shadow on floor -->
+                <ellipse cx="130" cy="498" rx="95" ry="14" fill="#000" opacity="0.25"/>
+
+                <!-- legs -->
+                <g id="part-left-leg">
+                  <rect x="96" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
+                  <rect x="94" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <rect x="94" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <circle cx="109" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <circle cx="109" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <!-- knee joint -->
+                  <rect x="92" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                </g>
+                <g id="part-right-leg">
+                  <rect x="138" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
+                  <rect x="136" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <rect x="136" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
+                  <circle cx="151" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <circle cx="151" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
+                  <rect x="134" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                </g>
+
+                <!-- feet -->
+                <g id="part-feet">
+                  <path d="M88 442 L126 442 L128 475 L84 475 Z" fill="#5a5f66" rx="4"/>
+                  <path d="M132 442 L170 442 L174 475 L130 475 Z" fill="#5a5f66"/>
+                  <rect x="84" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
+                  <rect x="130" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
+                </g>
+
+                <!-- pelvis / hip joint -->
+                <g id="part-pelvis">
+                  <rect x="92" y="320" width="76" height="38" rx="10" fill="url(#metalGrad)"/>
+                  <rect x="100" y="328" width="60" height="6" rx="2" fill="#2f343a" opacity="0.35"/>
+                  <circle cx="109" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
+                  <circle cx="151" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
+                  <rect x="122" y="340" width="16" height="20" rx="3" fill="#2f343a" opacity="0.4"/>
+                </g>
+
+                <!-- torso -->
+                <g id="part-torso">
+                  <path d="M88 165 L172 165 L178 245 L170 325 L90 325 L82 245 Z" fill="url(#skinGrad)"/>
+                  <!-- chest markings -->
+                  <circle cx="130" cy="215" r="18" fill="none" stroke="#a06110" stroke-width="2" opacity="0.7"/>
+                  <circle cx="130" cy="215" r="5" fill="#a06110" opacity="0.7"/>
+                  <path d="M130 197 L130 233 M112 215 L148 215" stroke="#a06110" stroke-width="1.5" opacity="0.6"/>
+                  <!-- sternum / panel lines -->
+                  <path d="M130 165 L130 320" stroke="#b07018" stroke-width="1.5" opacity="0.35"/>
+                  <path d="M96 255 L164 255" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
+                  <path d="M96 285 L164 285" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
+                  <!-- shoulder mounts -->
+                  <rect x="78" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
+                  <rect x="164" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
+                  <!-- VITA label plate -->
+                  <rect x="104" y="268" width="52" height="28" rx="4" fill="#2f2a1f" opacity="0.8"/>
+                  <text x="130" y="284" font-family="Tektur, sans-serif" font-size="11" font-weight="700" fill="#f0c44a" text-anchor="middle" letter-spacing="2">VITA</text>
+                  <text x="130" y="293" font-family="IBM Plex Sans, sans-serif" font-size="5.5" fill="#d8c89a" text-anchor="middle" letter-spacing="1.5">MK-04 DUMMY</text>
+                  <!-- hazard stripe at bottom of torso -->
+                  <rect x="92" y="308" width="76" height="10" rx="2" fill="url(#hazard)" opacity="0.55"/>
+                </g>
+
+                <!-- neck -->
+                <g id="part-neck">
+                  <rect x="116" y="138" width="28" height="32" rx="6" fill="#7a5a2a"/>
+                  <rect x="112" y="152" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
+                  <rect x="112" y="162" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
+                </g>
+
+                <!-- head -->
+                <g id="part-head">
+                  <path d="M92 72 C92 42 108 28 130 28 C152 28 168 42 168 72 L168 118 C168 136 152 148 130 148 C108 148 92 136 92 118 Z" fill="url(#skinGrad)"/>
+                  <!-- face panel -->
+                  <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z" fill="#e7bf52" opacity="0.55"/>
+                  <!-- eye/visor markings -->
+                  <path d="M106 86 L126 86 L124 96 L108 96 Z" fill="#2a2520" opacity="0.75"/>
+                  <path d="M134 86 L154 86 L152 96 L136 96 Z" fill="#2a2520" opacity="0.75"/>
+                  <circle cx="116" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
+                  <circle cx="144" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
+                  <!-- nose/center line -->
+                  <path d="M130 96 L130 114" stroke="#a06a1a" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+                  <path d="M122 116 L138 116" stroke="#a06a1a" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
+                  <!-- head target rings -->
+                  <circle cx="130" cy="68" r="10" fill="none" stroke="#b07018" stroke-width="1.5" opacity="0.55"/>
+                  <circle cx="130" cy="68" r="3" fill="#b07018" opacity="0.55"/>
+                  <!-- ear sensors -->
+                  <rect x="84" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
+                  <rect x="166" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
+                  <!-- top cap seam -->
+                  <path d="M100 58 L160 58" stroke="#b07018" stroke-width="1.5" opacity="0.4"/>
+                </g>
+
+                <!-- arms -->
+                <g id="part-left-arm">
+                  <!-- upper arm -->
+                  <rect x="42" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
+                  <circle cx="56" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
+                  <!-- elbow joint -->
+                  <rect x="38" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
+                  <!-- forearm -->
+                  <rect x="42" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
+                  <rect x="40" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
+                  <!-- hand -->
+                  <path d="M40 322 L70 322 L72 350 C72 360 66 366 55 366 C44 366 38 360 38 350 Z" fill="#8a6a3a"/>
+                  <path d="M44 350 L44 362 M52 354 L52 366 M60 354 L60 366 M66 350 L66 360" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <g id="part-right-arm">
+                  <rect x="190" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
+                  <circle cx="204" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
+                  <rect x="186" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
+                  <rect x="192" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
+                  <rect x="190" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
+                  <path d="M190 322 L220 322 L222 350 C222 360 216 366 205 366 C194 366 188 360 188 350 Z" fill="#8a6a3a"/>
+                  <path d="M194 350 L194 360 M202 354 L202 366 M210 354 L210 366 M216 350 L216 362" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- shoulder joints overlay -->
+                <circle cx="80" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
+                <circle cx="80" cy="184" r="4" fill="#7a8088"/>
+                <circle cx="180" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
+                <circle cx="180" cy="184" r="4" fill="#7a8088"/>
+
+                <!-- damage overlay group (scratches/dents drawn by JS) -->
+                <g id="damageMarks"></g>
+              </g>
+            </svg>
+
+            <!-- Canvas for particles (blue fluid / sparks) -->
+            <canvas class="fx-canvas" id="fxCanvas" width="520" height="640" aria-hidden="true"></canvas>
+
+            <!-- hit marker -->
+            <div class="hit-marker" id="hitMarker" aria-hidden="true"></div>
+
+            <!-- broken overlay -->
+            <div class="broken-overlay" id="brokenOverlay">
+              <div class="broken-card">
+                <p class="broken-kicker">РўР•РЎРў Р—РђР’Р•Р РЁРЃРќ</p>
+                <p class="broken-title">РњРђРќР•РљР•Рќ Р’Р«Р’Р•Р”Р•Рќ РР— РЎРўР РћРЇ</p>
+                <p class="broken-sub" id="brokenSummary">РџСЂРѕС‡РЅРѕСЃС‚СЊ РёСЃС‡РµСЂРїР°РЅР°. Р“РѕС‚РѕРІ Рє СЃР±СЂРѕСЃСѓ.</p>
+                <button class="btn btn-primary" id="resetBtn2" type="button">РЎР±СЂРѕСЃРёС‚СЊ РјР°РЅРµРєРµРЅ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="log">
+              <p class="log-label">Р–РЈР РќРђР› РРЎРџР«РўРђРќРР™</p>
+              <p class="log-line" id="logLine">РЎРёСЃС‚РµРјР° РіРѕС‚РѕРІР°. Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ РґР»СЏ РЅР°С‡Р°Р»Р° С‚РµСЃС‚Р°.</p>
+            </div>
+            <div class="selected-tool-card" id="selectedToolCard">
+              <div class="selected-tool-icon" id="selectedToolIcon">вљ™пёЏ</div>
+              <div>
+                <p class="selected-tool-label">Р’Р«Р‘Р РђРќРћ</p>
+                <p class="selected-tool-name" id="selectedToolName">РќРёС‡РµРіРѕ РЅРµ РІС‹Р±СЂР°РЅРѕ</p>
+              </div>
+              <div class="selected-tool-dmg">
+                <p class="selected-tool-label">РЈР РћРќ</p>
+                <p class="selected-tool-dmg-value" id="selectedToolDmg">вЂ”</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>VITA CRASH TEST FACILITY</span>
+      <span class="footer-sep">/</span>
+      <span>РЎРёРјСѓР»СЏС†РёСЏ РёСЃРїС‹С‚Р°РЅРёР№ РЅР° РїСЂРѕС‡РЅРѕСЃС‚СЊ</span>
+      <span class="footer-sep">/</span>
+      <span class="footer-note">РЎРёРЅСЏСЏ Р¶РёРґРєРѕСЃС‚СЊ вЂ” С‚РµСЃС‚РѕРІС‹Р№ РѕС…Р»Р°Р¶РґР°СЋС‰РёР№ СЃРѕСЃС‚Р°РІ (coolant)</span>
+    </footer>
+  </div>
+
+  <script>
+/**
+ * VITA: 55 РёСЃРїС‹С‚Р°РЅРёР№
+ * РРЅС‚РµСЂР°РєС‚РёРІРЅС‹Р№ СЃС‚РµРЅРґ РёСЃРїС‹С‚Р°РЅРёР№ РјР°РЅРµРєРµРЅР° (РєСЂР°С€-С‚РµСЃС‚).
+ * - 55 РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ
+ * - РІРёРґ СЃРїРµСЂРµРґРё, СѓРґР°СЂС‹ РїРѕ РјР°РЅРµРєРµРЅСѓ
+ * - СЌС„С„РµРєС‚С‹: СЃРёРЅСЏСЏ РѕС…Р»Р°Р¶РґР°СЋС‰Р°СЏ Р¶РёРґРєРѕСЃС‚СЊ (coolant) + РёСЃРєСЂС‹
+ * - С€РєР°Р»Р° РїСЂРѕС‡РЅРѕСЃС‚Рё, Р¶СѓСЂРЅР°Р», СЃР±СЂРѕСЃ
+ */
+
+(() => {
+  'use strict';
+
+  // --------------------------------------------------
+  // DATA: 55 РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ
+  // --------------------------------------------------
+  const TOOLS = [
+    // РЈРґР°СЂРЅС‹Рµ (melee) - 12
+    { id: 1,  name: 'РљСѓР»Р°Рє',              icon: 'рџ‘Љ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 2,  power: 0.6, type: 'blunt' },
+    { id: 2,  name: 'РџР°Р»РєР°',              icon: 'рџҐў',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 4,  power: 0.8, type: 'blunt' },
+    { id: 3,  name: 'Р‘РёС‚Р°',               icon: 'рџЏЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 6,  power: 1.0, type: 'blunt' },
+    { id: 4,  name: 'РњРѕР»РѕС‚РѕРє',            icon: 'рџ”Ё',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 7,  power: 1.05, type: 'blunt' },
+    { id: 5,  name: 'Р“Р°РµС‡РЅС‹Р№ РєР»СЋС‡',       icon: 'рџ”§',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 6,  power: 1.0, type: 'blunt' },
+    { id: 6,  name: 'РњРѕРЅС‚РёСЂРѕРІРєР°',         icon: 'рџЄ›',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 8,  power: 1.15, type: 'blunt' },
+    { id: 7,  name: 'РљСѓРІР°Р»РґР°',            icon: 'вљ’пёЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 12, power: 1.5, type: 'heavy' },
+    { id: 8,  name: 'РўСЂСѓР±Р°',              icon: 'рџ§±',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 7,  power: 1.1, type: 'blunt' },
+    { id: 9,  name: 'РЎРєРѕРІРѕСЂРѕРґР°',          icon: 'рџЌі',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 5,  power: 0.9, type: 'blunt' },
+    { id: 10, name: 'РљРёСЂРєР°',              icon: 'в›ЏпёЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 10, power: 1.3, type: 'sharp' },
+    { id: 11, name: 'Р¦РµРїСЊ',               icon: 'в›“пёЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 7,  power: 1.05, type: 'blunt' },
+    { id: 12, name: 'РџРѕР»РёС†РµР№СЃРєР°СЏ РґСѓР±РёРЅРєР°',icon: 'рџЄµ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 6,  power: 1.0, type: 'blunt' },
+
+    // Р РµР¶СѓС‰РёРµ / РєРѕР»СЋС‰РёРµ (sharp) - 10
+    { id: 13, name: 'РќРѕР¶',                icon: 'рџ”Є',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 6,  power: 0.9, type: 'sharp' },
+    { id: 14, name: 'РўРѕРїРѕСЂ',              icon: 'рџЄ“',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 11, power: 1.35, type: 'sharp' },
+    { id: 15, name: 'РњР°С‡РµС‚Рµ',             icon: 'рџ—ЎпёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 9,  power: 1.15, type: 'sharp' },
+    { id: 16, name: 'РљР°С‚Р°РЅР°',             icon: 'вљ”пёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 12, power: 1.4, type: 'sharp' },
+    { id: 17, name: 'РљРѕРїСЊС‘',              icon: 'рџ”±',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 10, power: 1.25, type: 'sharp' },
+    { id: 18, name: 'РЎС‚Р°РјРµСЃРєР°',           icon: 'рџЄљ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 5,  power: 0.85, type: 'sharp' },
+    { id: 19, name: 'РљРѕСЃР°',               icon: 'вљ”пёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 10, power: 1.25, type: 'sharp' },
+    { id: 20, name: 'Р›РµРґРѕСЂСѓР±',            icon: 'в›ЏпёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 9,  power: 1.2, type: 'sharp' },
+    { id: 21, name: 'РљСѓРєСЂРё',              icon: 'рџ”Є',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 10, power: 1.25, type: 'sharp' },
+    { id: 22, name: 'Р“РІРѕР·РґРѕРґС‘СЂ',          icon: 'рџ”§',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 7,  power: 1.0, type: 'sharp' },
+
+    // РЎРёР»РѕРІС‹Рµ / РёРЅСЃС‚СЂСѓРјРµРЅС‚С‹ (power) - 12
+    { id: 23, name: 'Р”СЂРµР»СЊ',              icon: 'рџ› пёЏ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 8,  power: 1.1, type: 'power' },
+    { id: 24, name: 'РџРµСЂС„РѕСЂР°С‚РѕСЂ',         icon: 'рџ”©',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 12, power: 1.4, type: 'power' },
+    { id: 25, name: 'Р‘РѕР»РіР°СЂРєР°',           icon: 'рџ’ї',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 13, power: 1.45, type: 'power' },
+    { id: 26, name: 'Р¦РёСЂРєСѓР»СЏСЂРЅР°СЏ РїРёР»Р°',   icon: 'рџЄљ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 14, power: 1.5, type: 'power' },
+    { id: 27, name: 'Р­Р»РµРєС‚СЂРѕР»РѕР±Р·РёРє',      icon: 'рџЄљ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 9,  power: 1.15, type: 'power' },
+    { id: 28, name: 'РћС‚Р±РѕР№РЅС‹Р№ РјРѕР»РѕС‚РѕРє',   icon: 'рџ”Ё',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 16, power: 1.7, type: 'heavy' },
+    { id: 29, name: 'Р“РІРѕР·РґРµР·Р°Р±РёРІР°С‚РµР»СЊ',   icon: 'рџ“Њ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 11, power: 1.3, type: 'power' },
+    { id: 30, name: 'РЎРІР°СЂРѕС‡РЅС‹Р№ Р°РїРїР°СЂР°С‚',  icon: 'рџ”Ґ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 10, power: 1.2, type: 'energy' },
+    { id: 31, name: 'Р“Р°Р№РєРѕРІС‘СЂС‚',          icon: 'рџ”§',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 8,  power: 1.1, type: 'power' },
+    { id: 32, name: 'Р‘РµРЅР·РѕРїРёР»Р°',          icon: 'рџЄљ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 17, power: 1.75, type: 'power' },
+    { id: 33, name: 'РљСѓСЃС‚РѕСЂРµР·',           icon: 'вњ‚пёЏ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 9,  power: 1.15, type: 'sharp' },
+    { id: 34, name: 'РџРЅРµРІРјРѕР·СѓР±РёР»Рѕ',       icon: 'рџ”©',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 13, power: 1.45, type: 'power' },
+
+    // Р­РЅРµСЂРіРµС‚РёС‡РµСЃРєРѕРµ (energy) - 11
+    { id: 35, name: 'Р­Р»РµРєС‚СЂРѕС€РѕРєРµСЂ',       icon: 'вљЎ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 8,  power: 1.1, type: 'energy' },
+    { id: 36, name: 'РўР°Р·РµСЂ',              icon: 'вљЎ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 10, power: 1.2, type: 'energy' },
+    { id: 37, name: 'Р›Р°Р·РµСЂРЅС‹Р№ СЂРµР·Р°Рє',     icon: 'рџ”ґ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 14, power: 1.5, type: 'energy' },
+    { id: 38, name: 'РџР»Р°Р·РјРµРЅРЅР°СЏ РіРѕСЂРµР»РєР°', icon: 'рџ”µ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 16, power: 1.65, type: 'energy' },
+    { id: 39, name: 'РРјРїСѓР»СЊСЃРЅР°СЏ РїСѓС€РєР°',   icon: 'рџ”·',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 15, power: 1.55, type: 'energy' },
+    { id: 40, name: 'РљР°С‚СѓС€РєР° РўРµСЃР»С‹',      icon: 'рџЊ©пёЏ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 13, power: 1.45, type: 'energy' },
+    { id: 41, name: 'Р—РІСѓРєРѕРІРѕР№ РёР·Р»СѓС‡Р°С‚РµР»СЊ',icon: 'рџ“ў',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 9,  power: 1.15, type: 'energy' },
+    { id: 42, name: 'РњРёРєСЂРѕРІРѕР»РЅРѕРІС‹Р№ Р»СѓС‡',  icon: 'рџ“Ў',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 12, power: 1.35, type: 'energy' },
+    { id: 43, name: 'РљСЂРёРѕ-Р±Р»Р°СЃС‚РµСЂ',       icon: 'вќ„пёЏ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 11, power: 1.25, type: 'energy' },
+    { id: 44, name: 'Р­РњР-Р·Р°СЂСЏРґ',          icon: 'рџ’ ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 13, power: 1.4, type: 'energy' },
+    { id: 45, name: 'РРѕРЅРЅС‹Р№ СЂРµР·Р°Рє',       icon: 'рџџ¦',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 15, power: 1.55, type: 'energy' },
+
+    // РўСЏР¶С‘Р»РѕРµ / Р±Р°Р»Р»РёСЃС‚РёРєР° (heavy) - 10
+    { id: 46, name: 'РџРЅРµРІРјР°С‚РёС‡РµСЃРєР°СЏ РїСѓС€РєР°',icon:'рџ’Ё', cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 10, power: 1.25, type: 'heavy' },
+    { id: 47, name: 'Р“Р°СЂРїСѓРЅ',             icon: 'рџЋЇ',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 12, power: 1.4, type: 'sharp' },
+    { id: 48, name: 'РђСЂР±Р°Р»РµС‚',            icon: 'рџЏ№',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 11, power: 1.3, type: 'sharp' },
+    { id: 49, name: 'Р”СЂРѕР±РѕРІРёРє',           icon: 'рџ”«',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 18, power: 1.8, type: 'heavy' },
+    { id: 50, name: 'Р“СЂР°РЅР°С‚РѕРјС‘С‚',         icon: 'рџљЂ',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 22, power: 2.0, type: 'blast' },
+    { id: 51, name: 'Р’Р·СЂС‹РІРЅРѕР№ Р·Р°СЂСЏРґ',     icon: 'рџ’Ј',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 24, power: 2.1, type: 'blast' },
+    { id: 52, name: 'Р РµР»СЊСЃРѕС‚СЂРѕРЅ',         icon: 'рџ§І',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 20, power: 1.9, type: 'energy' },
+    { id: 53, name: 'Р“РёРґСЂР°РІР»РёС‡РµСЃРєРёР№ РїСЂРµСЃСЃ',icon:'рџ—њпёЏ', cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 25, power: 2.2, type: 'heavy' },
+    { id: 54, name: 'РўР°СЂР°РЅРЅС‹Р№ РјРѕР»РѕС‚',     icon: 'рџ”Ё',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 20, power: 1.9, type: 'heavy' },
+    { id: 55, name: 'РџСЂРѕС‚РѕС‚РёРї X-55',      icon: 'вўпёЏ',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 30, power: 2.4, type: 'blast' },
+  ];
+
+  // --------------------------------------------------
+  // STATE
+  // --------------------------------------------------
+  const MAX_DURABILITY = 100;
+  const state = {
+    durability: MAX_DURABILITY,
+    hits: 0,
+    totalDamage: 0,
+    selectedToolId: 3, // Р±РёС‚Р° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
+    filter: 'all',
+    broken: false,
+    soundOn: true,
+  };
+
+  // Movement / recoil state
+  const motion = {
+    offsetX: 0,
+    offsetY: 0,
+    rot: 0,
+    velX: 0,
+    velY: 0,
+    velRot: 0,
+    raf: null,
+    lastTime: 0,
+    idleTime: 0,
+  };
+
+  // Limb springs (degrees / offsets)
+  const limbs = {
+    head:  { a: 0, v: 0 },
+    neck:  { a: 0, v: 0 },
+    armL:  { a: 0, v: 0 },
+    armR:  { a: 0, v: 0 },
+    legL:  { a: 0, v: 0 },
+    legR:  { a: 0, v: 0 },
+    torso: { a: 0, v: 0 },
+  };
+
+  // Speech timing
+  let speechTimer = null;
+
+  // --------------------------------------------------
+  // DOM
+  // --------------------------------------------------
+  const toolListEl = document.getElementById('toolList');
+  const toolCountEl = document.getElementById('toolCount');
+  const filtersEl = document.getElementById('filters');
+  const categoryTagEl = document.getElementById('categoryTag');
+
+  const durabilityFillEl = document.getElementById('durabilityFill');
+  const durabilityValueEl = document.getElementById('durabilityValue');
+  const hitsValueEl = document.getElementById('hitsValue');
+  const damageValueEl = document.getElementById('damageValue');
+  const currentToolValueEl = document.getElementById('currentToolValue');
+
+  const dummyEl = document.getElementById('dummy');
+  const dummyWrapEl = document.getElementById('dummyWrap');
+  const stageViewportEl = document.getElementById('stageViewport');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const hitMarkerEl = document.getElementById('hitMarker');
+
+  const statusPillEl = document.getElementById('statusPill');
+  const statusTextEl = document.getElementById('statusText');
+  const logLineEl = document.getElementById('logLine');
+
+  const selectedToolIconEl = document.getElementById('selectedToolIcon');
+  const selectedToolNameEl = document.getElementById('selectedToolName');
+  const selectedToolDmgEl = document.getElementById('selectedToolDmg');
+
+  const resetBtn = document.getElementById('resetBtn');
+  const resetBtn2 = document.getElementById('resetBtn2');
+  const brokenSummaryEl = document.getElementById('brokenSummary');
+  const damageMarksEl = document.getElementById('damageMarks');
+
+  const soundBtn = document.getElementById('soundBtn');
+  const soundBtnText = document.getElementById('soundBtnText');
+  const speechBubbleEl = document.getElementById('speechBubble');
+  const speechTextEl = document.getElementById('speechText');
+
+  // Dummy movable parts
+  const dummyRoot = document.getElementById('dummyRoot');
+  const partHead = document.getElementById('part-head');
+  const partNeck = document.getElementById('part-neck');
+  const partLeftArm = document.getElementById('part-left-arm');
+  const partRightArm = document.getElementById('part-right-arm');
+  const partLeftLeg = document.getElementById('part-left-leg');
+  const partRightLeg = document.getElementById('part-right-leg');
+  const partTorso = document.getElementById('part-torso');
+
+  // --------------------------------------------------
+  // UTIL
+  // --------------------------------------------------
+  function getToolById(id) {
+    return TOOLS.find(t => t.id === id) || null;
+  }
+
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function categoryLabel(cat) {
+    const map = {
+      all: 'Р’РЎР•',
+      melee: 'РЈР”РђР РќР«Р•',
+      sharp: 'Р Р•Р–РЈР©РР•',
+      power: 'РЎРР›РћР’Р«Р•',
+      energy: 'Р­РќР•Р Р“РРЇ',
+      heavy: 'РўРЇР–РЃР›Р«Р•'
+    };
+    return map[cat] || 'Р’РЎР•';
+  }
+
+  // --------------------------------------------------
+  // AUDIO (Web Audio, no external files)
+  // --------------------------------------------------
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!state.soundOn) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function setSound(on) {
+    state.soundOn = on;
+    if (soundBtn) {
+      soundBtn.classList.toggle('muted', !on);
+      soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      soundBtn.title = on ? 'Р—РІСѓРє: РІРєР»' : 'Р—РІСѓРє: РІС‹РєР»';
+      if (soundBtnText) soundBtnText.textContent = on ? 'Р—РІСѓРє' : 'Р‘РµР· Р·РІСѓРєР°';
+    }
+    if (!on && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    if (on) {
+      ensureAudio();
+      setLog(on ? 'Р—РІСѓРє РІРєР»СЋС‡С‘РЅ. РњР°РЅРµРєРµРЅ РіРѕС‚РѕРІ Рє РѕР·РІСѓС‡РєРµ РёСЃРїС‹С‚Р°РЅРёР№.' : 'Р—РІСѓРє РІС‹РєР»СЋС‡РµРЅ.');
+    } else {
+      setLog('Р—РІСѓРє РІС‹РєР»СЋС‡РµРЅ.');
+    }
+  }
+
+  function playTone({ freq = 440, endFreq = null, duration = 0.12, type = 'sine', gain = 0.08, when = 0, attack = 0.005, release = 0.06 }) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + when;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + duration);
+    }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  function playNoise({ duration = 0.12, gain = 0.08, when = 0, highpass = 400, lowpass = 6000, decay = 0.08 }) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = highpass;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = lowpass;
+
+    const g = ctx.createGain();
+    const t0 = ctx.currentTime + when;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+
+    src.connect(hp).connect(lp).connect(g).connect(ctx.destination);
+    src.start(t0);
+    src.stop(t0 + duration);
+  }
+
+  function playImpactSound(tool) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const p = clamp(tool.power, 0.5, 2.5);
+
+    switch (tool.type) {
+      case 'blunt':
+        playNoise({ duration: 0.18, gain: 0.12 * p, decay: 0.12, highpass: 180, lowpass: 2200 });
+        playTone({ freq: 140 - p * 15, endFreq: 70, duration: 0.16, type: 'triangle', gain: 0.12 * p });
+        break;
+      case 'sharp':
+        playNoise({ duration: 0.12, gain: 0.09 * p, decay: 0.08, highpass: 900, lowpass: 7000 });
+        playTone({ freq: 1200, endFreq: 420, duration: 0.08, type: 'sawtooth', gain: 0.035 * p });
+        playTone({ freq: 220, endFreq: 90, duration: 0.1, type: 'triangle', gain: 0.06 * p, when: 0.01 });
+        break;
+      case 'power':
+        playNoise({ duration: 0.22, gain: 0.11 * p, decay: 0.18, highpass: 500, lowpass: 5000 });
+        playTone({ freq: 180, endFreq: 70, duration: 0.12, type: 'square', gain: 0.04 * p });
+        playTone({ freq: 90, endFreq: 55, duration: 0.2, type: 'triangle', gain: 0.09 * p, when: 0.015 });
+        // whirr
+        playTone({ freq: 520, endFreq: 260, duration: 0.16, type: 'sawtooth', gain: 0.02 * p, when: 0.02 });
+        break;
+      case 'energy':
+        playTone({ freq: 980, endFreq: 220, duration: 0.22, type: 'sawtooth', gain: 0.045 * p });
+        playTone({ freq: 1640, endFreq: 480, duration: 0.12, type: 'square', gain: 0.02 * p, when: 0.01 });
+        playNoise({ duration: 0.2, gain: 0.06 * p, decay: 0.16, highpass: 1200, lowpass: 9000 });
+        playTone({ freq: 120, endFreq: 60, duration: 0.18, type: 'triangle', gain: 0.05 * p, when: 0.02 });
+        break;
+      case 'heavy':
+        playNoise({ duration: 0.28, gain: 0.16 * p, decay: 0.22, highpass: 120, lowpass: 2400 });
+        playTone({ freq: 95, endFreq: 45, duration: 0.28, type: 'triangle', gain: 0.16 * p });
+        playTone({ freq: 220, endFreq: 80, duration: 0.1, type: 'sine', gain: 0.05 * p, when: 0.01 });
+        break;
+      case 'blast':
+        playNoise({ duration: 0.45, gain: 0.2 * p, decay: 0.35, highpass: 80, lowpass: 3200 });
+        playTone({ freq: 70, endFreq: 35, duration: 0.35, type: 'triangle', gain: 0.2 * p });
+        playTone({ freq: 55, endFreq: 35, duration: 0.4, type: 'sine', gain: 0.14 * p, when: 0.02 });
+        playNoise({ duration: 0.18, gain: 0.08 * p, decay: 0.14, highpass: 1500, lowpass: 8000, when: 0.02 });
+        break;
+      default:
+        playNoise({ duration: 0.15, gain: 0.1, decay: 0.1, highpass: 200, lowpass: 3000 });
+        playTone({ freq: 160, endFreq: 80, duration: 0.12, type: 'triangle', gain: 0.08 });
+    }
+  }
+
+  function playBreakSound() {
+    if (!state.soundOn) return;
+    ensureAudio();
+    playNoise({ duration: 0.5, gain: 0.18, decay: 0.4, highpass: 100, lowpass: 2500 });
+    playTone({ freq: 110, endFreq: 35, duration: 0.45, type: 'triangle', gain: 0.18 });
+    playTone({ freq: 520, endFreq: 120, duration: 0.25, type: 'sawtooth', gain: 0.03, when: 0.02 });
+    playTone({ freq: 70, endFreq: 40, duration: 0.5, type: 'sine', gain: 0.12, when: 0.05 });
+  }
+
+  // --------------------------------------------------
+  // REACTIONS (funny "ouch" voice, no text speech)
+  // --------------------------------------------------
+  const OUCH_LIGHT = ['РђР№!', 'РћР№!', 'РҐРµ!', 'РџС„!', 'Р©РµРє!'];
+  const OUCH_MED =   ['РђР№!', 'РћР№!', 'РђСѓ!', 'РђР№С‡!', 'РЈС„!', 'РћР№-Р№!', 'Р«С…!'];
+  const OUCH_HEAVY = ['РђРЈРЈ!', 'РђР™-Р™-Р™!', 'РћР™-РЃ-РЃ!', 'РђРЈР§!', 'РЈРЈР¤!', 'Р«Р«РҐ!'];
+  const OUCH_BLAST = ['РђРђРђРђ!', 'РЈРЈРЈР¤!', 'РђРЈРЈР§!', 'РћР™-РЃР™!'];
+  const OUCH_BROKEN = ['Р°-Р°-Р°Р№...', 'РѕР№-РѕР№...', 'СѓС„-С„...'];
+
+  function pickOuch(tool) {
+    if (state.broken) return OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
+    if (tool.type === 'blast' || tool.power >= 2.0) return OUCH_BLAST[Math.floor(Math.random() * OUCH_BLAST.length)];
+    if (tool.power >= 1.4) return OUCH_HEAVY[Math.floor(Math.random() * OUCH_HEAVY.length)];
+    if (tool.power <= 0.8) return OUCH_LIGHT[Math.floor(Math.random() * OUCH_LIGHT.length)];
+    return OUCH_MED[Math.floor(Math.random() * OUCH_MED.length)];
+  }
+
+  function showSpeech(text) {
+    if (!speechBubbleEl || !speechTextEl) return;
+    speechTextEl.textContent = text;
+    speechBubbleEl.classList.add('show');
+    clearTimeout(speechTimer);
+    speechTimer = setTimeout(() => {
+      speechBubbleEl.classList.remove('show');
+    }, 900);
+  }
+
+  function playFunnyVoice(tool) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    const p = clamp(tool.power, 0.5, 2.6);
+    const t0 = ctx.currentTime + 0.02;
+    const base = 320 + Math.random() * 180 + p * 60; // funny high pitch
+    const dur = 0.18 + p * 0.08;
+
+    // Main "voice" oscillator with pitch bend (cartoon ouch)
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(base, t0);
+    osc.frequency.linearRampToValueAtTime(base + 260 + Math.random() * 120, t0 + dur * 0.25);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(120, base - 140 - p * 30), t0 + dur);
+
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.11, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.06, t0 + dur * 0.5);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    // Simple formant-ish filter to make it more voice-like
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900 + Math.random() * 500, t0);
+    filter.frequency.linearRampToValueAtTime(700, t0 + dur);
+    filter.Q.value = 2.5;
+
+    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+
+    // Secondary wobble for "funny" character
+    const osc2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(base * 1.01, t0);
+    osc2.frequency.linearRampToValueAtTime(base * 1.4, t0 + dur * 0.2);
+    osc2.frequency.exponentialRampToValueAtTime(Math.max(100, base * 0.6), t0 + dur);
+    g2.gain.setValueAtTime(0.0001, t0);
+    g2.gain.exponentialRampToValueAtTime(0.025, t0 + 0.015);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc2.connect(g2).connect(ctx.destination);
+    osc2.start(t0);
+    osc2.stop(t0 + dur + 0.02);
+
+    // For heavy hits add a little extra "ooof" low blip
+    if (p >= 1.4) {
+      playTone({ freq: 180, endFreq: 90, duration: 0.12, type: 'triangle', gain: 0.06, when: 0.03 });
+    }
+  }
+
+  function sayForHit(tool) {
+    const ouch = pickOuch(tool);
+    showSpeech(ouch);
+    playFunnyVoice(tool);
+  }
+
+  function sayBroken() {
+    const ouch = OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
+    showSpeech(ouch);
+    // funny broken sound
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + 0.02;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(420, t0);
+    osc.frequency.exponentialRampToValueAtTime(90, t0 + 0.5);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 1200;
+    osc.connect(f).connect(g).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.55);
+  }
+
+  // --------------------------------------------------
+  // RENDER TOOLS
+  // --------------------------------------------------
+  function renderTools() {
+    toolListEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+
+    TOOLS.forEach(tool => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'tool-item' + (tool.id === state.selectedToolId ? ' active' : '');
+      item.dataset.id = String(tool.id);
+      item.dataset.cat = tool.cat;
+      item.innerHTML = `
+        <div class="tool-icon" aria-hidden="true">${tool.icon}</div>
+        <div class="tool-info">
+          <span class="tool-name">${escapeHtml(tool.name)}</span>
+          <span class="tool-cat">${tool.id.toString().padStart(2, '0')} / ${escapeHtml(tool.catName)}</span>
+        </div>
+        <div class="tool-dmg">${tool.dmg}<small>DMG</small></div>
+      `;
+      item.addEventListener('click', () => selectTool(tool.id));
+      frag.appendChild(item);
+    });
+
+    toolListEl.appendChild(frag);
+    toolCountEl.textContent = `${TOOLS.length}/55`;
+    applyFilter(state.filter, false);
+    syncSelectedToolUI();
+  }
+
+  function applyFilter(filter, scrollTop) {
+    state.filter = filter;
+    const items = toolListEl.querySelectorAll('.tool-item');
+    let visibleCount = 0;
+    items.forEach(el => {
+      const match = filter === 'all' || el.dataset.cat === filter;
+      el.classList.toggle('hidden', !match);
+      if (match) visibleCount++;
+    });
+
+    // update filter buttons
+    filtersEl.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    categoryTagEl.textContent = categoryLabel(filter);
+    toolCountEl.textContent = `${visibleCount}/${TOOLS.length}`;
+
+    if (scrollTop) toolListEl.scrollTop = 0;
+  }
+
+  function selectTool(id) {
+    state.selectedToolId = id;
+    toolListEl.querySelectorAll('.tool-item').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.id) === id);
+    });
+    syncSelectedToolUI();
+    const tool = getToolById(id);
+    if (tool) {
+      setLog(`Р’С‹Р±СЂР°РЅ РёРЅСЃС‚СЂСѓРјРµРЅС‚: <span class="log-tool">${escapeHtml(tool.name)}</span> (СѓСЂРѕРЅ ${tool.dmg}). РќР°Р¶РјРёС‚Рµ РїРѕ РјР°РЅРµРєРµРЅСѓ РґР»СЏ СѓРґР°СЂР°.`);
+    }
+  }
+
+  function syncSelectedToolUI() {
+    const tool = getToolById(state.selectedToolId);
+    if (!tool) return;
+    selectedToolIconEl.textContent = tool.icon;
+    selectedToolNameEl.textContent = tool.name;
+    selectedToolDmgEl.textContent = tool.dmg;
+    currentToolValueEl.textContent = tool.name;
+  }
+
+  // --------------------------------------------------
+  // STATS / DURABILITY
+  // --------------------------------------------------
+  function updateDurabilityUI() {
+    const pct = clamp((state.durability / MAX_DURABILITY) * 100, 0, 100);
+    durabilityFillEl.style.width = pct + '%';
+    durabilityValueEl.textContent = Math.round(pct) + '%';
+
+    durabilityFillEl.classList.toggle('mid', pct <= 50 && pct > 25);
+    durabilityFillEl.classList.toggle('low', pct <= 25);
+
+    hitsValueEl.textContent = String(state.hits);
+    damageValueEl.textContent = String(state.totalDamage);
+  }
+
+  function setStatus(broken) {
+    if (broken) {
+      statusPillEl.classList.add('broken');
+      statusTextEl.textContent = 'РњРђРќР•РљР•Рќ Р’Р«Р’Р•Р”Р•Рќ РР— РЎРўР РћРЇ';
+    } else {
+      statusPillEl.classList.remove('broken');
+      statusTextEl.textContent = 'РњРђРќР•РљР•Рќ Р“РћРўРћР’';
+    }
+  }
+
+  function setLog(html) {
+    logLineEl.innerHTML = html;
+  }
+
+  // --------------------------------------------------
+  // HIT / DAMAGE
+  // --------------------------------------------------
+  function handleDummyHit(clientX, clientY) {
+    if (state.broken) {
+      setLog('РњР°РЅРµРєРµРЅ РІС‹РІРµРґРµРЅ РёР· СЃС‚СЂРѕСЏ. РќР°Р¶РјРёС‚Рµ <span class="log-tool">В«РЎР±СЂРѕСЃВ»</span>, С‡С‚РѕР±С‹ РїСЂРѕРґРѕР»Р¶РёС‚СЊ РёСЃРїС‹С‚Р°РЅРёСЏ.');
+      pulseBrokenOverlay();
+      return;
+    }
+
+    const tool = getToolById(state.selectedToolId);
+    if (!tool) return;
+
+    // Apply damage
+    const dmg = tool.dmg;
+    state.hits += 1;
+    state.totalDamage += dmg;
+    state.durability = clamp(state.durability - dmg, 0, MAX_DURABILITY);
+
+    // Visuals + feedback
+    applyHitReaction(clientX, clientY, tool);
+    playImpactSound(tool);
+    spawnHitMarker(clientX, clientY);
+    spawnFloatDamage(clientX, clientY, dmg, tool.power >= 1.8);
+    spawnParticles(clientX, clientY, tool);
+    addDamageMark(clientX, clientY, tool);
+    sayForHit(tool);
+
+    updateDurabilityUI();
+
+    // Log
+    const remaining = Math.round((state.durability / MAX_DURABILITY) * 100);
+    setLog(
+      `<span class="log-tool">${escapeHtml(tool.name)}</span>: СѓРґР°СЂ РЅР°РЅРµСЃС‘РЅ. ` +
+      `РЈСЂРѕРЅ <span class="log-dmg">-${dmg}</span>. РћСЃС‚Р°С‚РѕС‡РЅР°СЏ РїСЂРѕС‡РЅРѕСЃС‚СЊ: ${remaining}%.`
+    );
+
+    // Broken?
+    if (state.durability <= 0) {
+      breakDummy(tool);
+    }
+  }
+
+  function triggerDummyShake(power) {
+    // Kept for compatibility; main movement is handled by applyHitReaction()
+    dummyEl.classList.remove('hit', 'impact-heavy');
+    void dummyEl.offsetWidth;
+    dummyEl.classList.add(power >= 1.5 ? 'impact-heavy' : 'hit');
+  }
+
+  // --------------------------------------------------
+  // DUMMY MOVEMENT (recoil / spring)
+  // --------------------------------------------------
+  function applyHitReaction(clientX, clientY, tool) {
+    const rect = dummyEl.getBoundingClientRect();
+    const centerX = rect.left + rect.width * 0.5;
+    const centerY = rect.top + rect.height * 0.5;
+    const relX = clamp((clientX - centerX) / (rect.width * 0.5), -1, 1);
+    const relY = clamp((clientY - centerY) / (rect.height * 0.5), -1, 1);
+    const power = clamp(tool.power, 0.5, 2.6);
+
+    // Push dummy away from impact point (knockback)
+    const impulseX = clamp(-relX * power * 26 - Math.sign(relX || 1) * power * 4, -55, 55);
+    const impulseY = clamp(-relY * power * 10, -18, 18);
+    const impulseRot = clamp(-relX * power * 6.5 + relY * -relX * 1.2, -16, 16);
+
+    motion.velX += impulseX;
+    motion.velY += impulseY;
+    motion.velRot += impulseRot;
+
+    // Clamp velocities so it doesn't fly away
+    motion.velX = clamp(motion.velX, -120, 120);
+    motion.velY = clamp(motion.velY, -45, 45);
+    motion.velRot = clamp(motion.velRot, -28, 28);
+
+    // Limb reactions (head/arms/legs) depending on hit zone
+    const headZone = relY < -0.35;
+    const legZone = relY > 0.45;
+    const leftSide = relX < -0.05;
+    const rightSide = relX > 0.05;
+
+    // Head whiplash
+    limbs.head.v += clamp(-relX * power * 14 + (headZone ? -power * 10 : -relY * 4), -40, 40);
+    limbs.neck.v += clamp(-relX * power * 6, -20, 20);
+
+    // Torso twist
+    limbs.torso.v += clamp(-relX * power * 7, -20, 20);
+
+    // Arms swing (hit side swings more)
+    if (leftSide) {
+      limbs.armL.v += 12 * power + (headZone ? 6 : 0);
+      limbs.armR.v += 5 * power;
+    } else if (rightSide) {
+      limbs.armR.v += -12 * power - (headZone ? 6 : 0);
+      limbs.armL.v += -5 * power;
+    } else {
+      limbs.armL.v += 8 * power;
+      limbs.armR.v += -8 * power;
+    }
+
+    // Legs kick/buckle a bit
+    if (legZone) {
+      limbs.legL.v += -relX * 6 * power + rand(-2, 2);
+      limbs.legR.v += -relX * 6 * power + rand(-2, 2);
+      motion.velY += 6 * power; // little hop/buckle
+    } else {
+      limbs.legL.v += -relX * 2.5 * power;
+      limbs.legR.v += -relX * 2.0 * power;
+    }
+
+    ensureMotionLoop();
+  }
+
+  function ensureMotionLoop() {
+    if (motion.raf) return;
+    motion.lastTime = performance.now();
+    motion.raf = requestAnimationFrame(motionLoop);
+  }
+
+  function applyLimbTransforms(timeMs) {
+    // Subtle idle sway so dummy is never fully static
+    const t = timeMs * 0.001;
+    const idle = state.broken ? 0.15 : 1;
+    const breath = Math.sin(t * 1.6) * 1.2 * idle;
+    const sway = Math.sin(t * 0.9) * 0.8 * idle;
+    const headIdle = Math.sin(t * 1.2) * 1.8 * idle;
+    const armIdle = Math.sin(t * 1.1) * 2.2 * idle;
+    const legIdle = Math.sin(t * 0.8 + 0.4) * 0.6 * idle;
+
+    const headA = limbs.head.a + headIdle;
+    const neckA = limbs.neck.a + headIdle * 0.35;
+    const torsoA = limbs.torso.a + breath * 0.25;
+    const armLA = limbs.armL.a + armIdle;
+    const armRA = limbs.armR.a - armIdle;
+    const legLA = limbs.legL.a + legIdle + sway * 0.3;
+    const legRA = limbs.legR.a - legIdle - sway * 0.3;
+
+    if (partHead) partHead.style.transform = `rotate(${headA.toFixed(2)}deg)`;
+    if (partNeck) partNeck.style.transform = `rotate(${neckA.toFixed(2)}deg)`;
+    if (partTorso) partTorso.style.transform = `rotate(${torsoA.toFixed(2)}deg) translateY(${(breath * 0.15).toFixed(2)}px)`;
+    if (partLeftArm) partLeftArm.style.transform = `rotate(${armLA.toFixed(2)}deg)`;
+    if (partRightArm) partRightArm.style.transform = `rotate(${armRA.toFixed(2)}deg)`;
+    if (partLeftLeg) partLeftLeg.style.transform = `rotate(${legLA.toFixed(2)}deg)`;
+    if (partRightLeg) partRightLeg.style.transform = `rotate(${legRA.toFixed(2)}deg)`;
+
+    // Keep the whole dummy slightly "alive"
+    if (dummyRoot) {
+      const rootBob = Math.sin(t * 1.6) * 0.6 * idle;
+      dummyRoot.style.transform = `translateY(${rootBob.toFixed(2)}px)`;
+    }
+  }
+
+  function stepSpring(obj, spring, damping, dt) {
+    obj.v += (-obj.a * spring) * dt;
+    obj.v *= Math.exp(-damping * dt);
+    obj.a += obj.v * dt * 10;
+    // settle small values
+    if (Math.abs(obj.a) < 0.02 && Math.abs(obj.v) < 0.02) { obj.a = 0; obj.v = 0; }
+  }
+
+  function motionLoop(now) {
+    const dt = Math.min(0.032, (now - motion.lastTime) / 1000);
+    motion.lastTime = now;
+
+    // Spring back to center + damping (body recoil)
+    const spring = 150;     // how strongly it returns
+    const damping = 12;     // damping factor
+    motion.velX += (-motion.offsetX * spring) * dt;
+    motion.velY += (-motion.offsetY * spring) * dt;
+    motion.velRot += (-motion.rot * spring * 0.85) * dt;
+
+    motion.velX *= Math.exp(-damping * dt);
+    motion.velY *= Math.exp(-damping * dt);
+    motion.velRot *= Math.exp(-damping * dt);
+
+    motion.offsetX += motion.velX * dt * 10;
+    motion.offsetY += motion.velY * dt * 10;
+    motion.rot += motion.velRot * dt * 10;
+
+    // Clamp to keep dummy in frame
+    motion.offsetX = clamp(motion.offsetX, -90, 90);
+    motion.offsetY = clamp(motion.offsetY, -40, 40);
+    motion.rot = clamp(motion.rot, -22, 22);
+
+    // Settle body
+    if (Math.abs(motion.offsetX) < 0.12 && Math.abs(motion.offsetY) < 0.12 && Math.abs(motion.rot) < 0.04 &&
+        Math.abs(motion.velX) < 0.12 && Math.abs(motion.velY) < 0.12 && Math.abs(motion.velRot) < 0.04) {
+      motion.offsetX = 0; motion.offsetY = 0; motion.rot = 0;
+      motion.velX = 0; motion.velY = 0; motion.velRot = 0;
+    }
+
+    // Limb springs (separate tuning for natural feel)
+    stepSpring(limbs.head, 120, 10, dt);
+    stepSpring(limbs.neck, 140, 12, dt);
+    stepSpring(limbs.torso, 140, 12, dt);
+    stepSpring(limbs.armL, 90, 8, dt);
+    stepSpring(limbs.armR, 90, 8, dt);
+    stepSpring(limbs.legL, 110, 10, dt);
+    stepSpring(limbs.legR, 110, 10, dt);
+
+    // Apply transforms
+    dummyEl.style.transform = `translate(${motion.offsetX.toFixed(2)}px, ${motion.offsetY.toFixed(2)}px) rotate(${motion.rot.toFixed(2)}deg)`;
+    applyLimbTransforms(now);
+
+    // Keep running for idle animation (cheap)
+    motion.raf = requestAnimationFrame(motionLoop);
+  }
+
+  function resetMotion() {
+    motion.offsetX = motion.offsetY = motion.rot = 0;
+    motion.velX = motion.velY = motion.velRot = 0;
+    for (const k of Object.keys(limbs)) { limbs[k].a = 0; limbs[k].v = 0; }
+    dummyEl.style.transform = '';
+    if (dummyRoot) dummyRoot.style.transform = '';
+    if (partHead) partHead.style.transform = '';
+    if (partNeck) partNeck.style.transform = '';
+    if (partTorso) partTorso.style.transform = '';
+    if (partLeftArm) partLeftArm.style.transform = '';
+    if (partRightArm) partRightArm.style.transform = '';
+    if (partLeftLeg) partLeftLeg.style.transform = '';
+    if (partRightLeg) partRightLeg.style.transform = '';
+  }
+
+  function spawnHitMarker(clientX, clientY) {
+    const vpRect = stageViewportEl.getBoundingClientRect();
+    const x = clientX - vpRect.left;
+    const y = clientY - vpRect.top;
+    hitMarkerEl.style.left = x + 'px';
+    hitMarkerEl.style.top = y + 'px';
+    hitMarkerEl.classList.remove('show');
+    void hitMarkerEl.offsetWidth;
+    hitMarkerEl.classList.add('show');
+  }
+
+  function spawnFloatDamage(clientX, clientY, dmg, crit) {
+    const vpRect = stageViewportEl.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'float-dmg' + (crit ? ' crit' : '');
+    el.textContent = '-' + dmg;
+    el.style.left = (clientX - vpRect.left) + 'px';
+    el.style.top = (clientY - vpRect.top) + 'px';
+    stageViewportEl.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+
+  function breakDummy(lastTool) {
+    state.broken = true;
+    state.durability = 0;
+    updateDurabilityUI();
+    setStatus(true);
+    dummyWrapEl.classList.add('broken');
+    brokenSummaryEl.textContent =
+      `РџСЂРѕС‡РЅРѕСЃС‚СЊ РёСЃС‡РµСЂРїР°РЅР° РїРѕСЃР»Рµ ${state.hits} СѓРґР°СЂРѕРІ (СЃСѓРјРјР°СЂРЅС‹Р№ СѓСЂРѕРЅ: ${state.totalDamage}). ` +
+      `РџРѕСЃР»РµРґРЅРёР№ РёРЅСЃС‚СЂСѓРјРµРЅС‚: ${lastTool.name}.`;
+    setLog(`<span class="log-tool">РўРµСЃС‚ Р·Р°РІРµСЂС€С‘РЅ.</span> РњР°РЅРµРєРµРЅ VITA РІС‹РІРµРґРµРЅ РёР· СЃС‚СЂРѕСЏ. Р”РѕСЃС‚СѓРїРµРЅ СЃР±СЂРѕСЃ.`);
+
+    // burst of coolant
+    const rect = dummyEl.getBoundingClientRect();
+    burstCoolant(rect.left + rect.width * 0.5, rect.top + rect.height * 0.4, 36, 2.2);
+
+    // a bit of final wobble + sound/speech
+    motion.velX += (Math.random() - 0.5) * 18;
+    motion.velY += 8;
+    motion.velRot += (Math.random() - 0.5) * 10;
+    ensureMotionLoop();
+    playBreakSound();
+    sayBroken();
+  }
+
+  function pulseBrokenOverlay() {
+    const card = dummyWrapEl.querySelector('.broken-card');
+    if (!card) return;
+    card.style.transform = 'scale(0.98)';
+    setTimeout(() => { card.style.transform = ''; }, 120);
+  }
+
+  function resetDummy() {
+    state.durability = MAX_DURABILITY;
+    state.hits = 0;
+    state.totalDamage = 0;
+    state.broken = false;
+    dummyWrapEl.classList.remove('broken');
+    damageMarksEl.innerHTML = '';
+    clearParticles();
+    resetMotion();
+    if (speechBubbleEl) speechBubbleEl.classList.remove('show');
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    updateDurabilityUI();
+    setStatus(false);
+    setLog('РЎРёСЃС‚РµРјР° СЃР±СЂРѕС€РµРЅР°. РњР°РЅРµРєРµРЅ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅ. Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ РґР»СЏ РЅР°С‡Р°Р»Р° С‚РµСЃС‚Р°.');
+  }
+
+  // --------------------------------------------------
+  // DAMAGE MARKS (SVG on the dummy)
+  // --------------------------------------------------
+  function addDamageMark(clientX, clientY, tool) {
+    // Map click position to SVG coordinates
+    const pt = clientToSvgPoint(clientX, clientY);
+    if (!pt) return;
+
+    // Limit number of marks to keep DOM light
+    const maxMarks = 120;
+    while (damageMarksEl.children.length > maxMarks) {
+      damageMarksEl.removeChild(damageMarksEl.firstChild);
+    }
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const intensity = clamp(tool.power, 0.6, 2.6);
+    const baseCount = tool.type === 'blast' ? 6 : tool.type === 'heavy' ? 4 : tool.type === 'sharp' ? 3 : 2;
+
+    for (let i = 0; i < baseCount; i++) {
+      const ox = rand(-10, 10) * intensity;
+      const oy = rand(-10, 10) * intensity;
+
+      if (tool.type === 'sharp') {
+        // Clean cut / slash
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        const len = rand(8, 18) * intensity;
+        const ang = rand(-Math.PI, Math.PI);
+        line.setAttribute('x1', (pt.x + ox - Math.cos(ang) * len).toFixed(1));
+        line.setAttribute('y1', (pt.y + oy - Math.sin(ang) * len).toFixed(1));
+        line.setAttribute('x2', (pt.x + ox + Math.cos(ang) * len).toFixed(1));
+        line.setAttribute('y2', (pt.y + oy + Math.sin(ang) * len).toFixed(1));
+        line.setAttribute('class', 'damage-mark');
+        line.style.stroke = '#2a1e10';
+        line.style.strokeWidth = (1.4 + rand(0, 1.2)).toFixed(2);
+        line.style.opacity = String(rand(0.45, 0.85));
+        g.appendChild(line);
+
+        // thin inner cut highlight
+        if (Math.random() < 0.6) {
+          const inner = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          inner.setAttribute('x1', (pt.x + ox - Math.cos(ang) * len * 0.7).toFixed(1));
+          inner.setAttribute('y1', (pt.y + oy - Math.sin(ang) * len * 0.7).toFixed(1));
+          inner.setAttribute('x2', (pt.x + ox + Math.cos(ang) * len * 0.7).toFixed(1));
+          inner.setAttribute('y2', (pt.y + oy + Math.sin(ang) * len * 0.7).toFixed(1));
+          inner.setAttribute('class', 'damage-mark');
+          inner.style.stroke = 'rgba(90, 70, 40, 0.8)';
+          inner.style.strokeWidth = '0.8';
+          inner.style.opacity = String(rand(0.3, 0.6));
+          g.appendChild(inner);
+        }
+      } else if (tool.type === 'power') {
+        // Jagged mechanical tear / notch
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const len = rand(7, 14) * intensity;
+        const ang = rand(-Math.PI, Math.PI);
+        const x1 = pt.x + ox - Math.cos(ang) * len;
+        const y1 = pt.y + oy - Math.sin(ang) * len;
+        const x2 = pt.x + ox + Math.cos(ang) * len;
+        const y2 = pt.y + oy + Math.sin(ang) * len;
+        const mx = (x1 + x2) / 2 + rand(-4, 4);
+        const my = (y1 + y2) / 2 + rand(-4, 4);
+        path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${mx.toFixed(1)} ${my.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+        path.setAttribute('class', 'damage-mark');
+        path.style.strokeWidth = (1.3 + rand(0, 1)).toFixed(2);
+        path.style.opacity = String(rand(0.35, 0.75));
+        g.appendChild(path);
+
+        if (Math.random() < 0.45) {
+          const dent = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          dent.setAttribute('cx', (pt.x + ox).toFixed(1));
+          dent.setAttribute('cy', (pt.y + oy).toFixed(1));
+          dent.setAttribute('rx', (rand(2.5, 5) * intensity).toFixed(1));
+          dent.setAttribute('ry', (rand(2, 4.2) * intensity).toFixed(1));
+          dent.setAttribute('class', 'damage-dent');
+          dent.style.opacity = String(rand(0.25, 0.55));
+          g.appendChild(dent);
+        }
+      } else if (tool.type === 'energy') {
+        // Burn/scorch mark + small crack
+        const scorch = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        scorch.setAttribute('cx', (pt.x + ox).toFixed(1));
+        scorch.setAttribute('cy', (pt.y + oy).toFixed(1));
+        scorch.setAttribute('rx', (rand(4, 8) * intensity).toFixed(1));
+        scorch.setAttribute('ry', (rand(3, 6.5) * intensity).toFixed(1));
+        scorch.setAttribute('fill', 'rgba(45, 40, 32, 0.28)');
+        scorch.setAttribute('stroke', 'rgba(90, 78, 50, 0.5)');
+        scorch.setAttribute('stroke-width', '1');
+        scorch.style.opacity = String(rand(0.35, 0.7));
+        g.appendChild(scorch);
+
+        const crack = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        const pts = [];
+        let cx = pt.x + ox + rand(-2, 2);
+        let cy = pt.y + oy + rand(-2, 2);
+        const segs = 2 + Math.floor(rand(0, 3));
+        for (let s = 0; s < segs; s++) {
+          pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
+          cx += rand(-7, 7) * intensity;
+          cy += rand(-7, 7) * intensity;
+        }
+        crack.setAttribute('points', pts.join(' '));
+        crack.setAttribute('class', 'damage-crack');
+        crack.style.opacity = String(rand(0.3, 0.65));
+        g.appendChild(crack);
+      } else if (tool.type === 'blast') {
+        // Blast crater + cracks
+        const crater = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        crater.setAttribute('cx', (pt.x + ox).toFixed(1));
+        crater.setAttribute('cy', (pt.y + oy).toFixed(1));
+        crater.setAttribute('rx', (rand(5, 10) * intensity).toFixed(1));
+        crater.setAttribute('ry', (rand(4, 8) * intensity).toFixed(1));
+        crater.setAttribute('fill', 'rgba(35, 28, 18, 0.22)');
+        crater.setAttribute('stroke', 'rgba(70, 52, 30, 0.55)');
+        crater.setAttribute('stroke-width', '1.2');
+        g.appendChild(crater);
+
+        const rays = 3 + Math.floor(rand(0, 3));
+        for (let r = 0; r < rays; r++) {
+          const crack = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          const pts = [];
+          let cx = pt.x + ox;
+          let cy = pt.y + oy;
+          const ang = rand(0, Math.PI * 2);
+          const segs = 2 + Math.floor(rand(0, 2));
+          for (let s = 0; s < segs; s++) {
+            pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
+            cx += Math.cos(ang) * rand(4, 10) * intensity + rand(-3, 3);
+            cy += Math.sin(ang) * rand(4, 10) * intensity + rand(-3, 3);
+          }
+          crack.setAttribute('points', pts.join(' '));
+          crack.setAttribute('class', 'damage-crack');
+          crack.style.opacity = String(rand(0.35, 0.75));
+          g.appendChild(crack);
+        }
+      } else {
+        // Blunt / heavy dent
+        const dent = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        dent.setAttribute('cx', (pt.x + ox).toFixed(1));
+        dent.setAttribute('cy', (pt.y + oy).toFixed(1));
+        dent.setAttribute('rx', (rand(3.5, 7) * intensity).toFixed(1));
+        dent.setAttribute('ry', (rand(2.8, 5.5) * intensity).toFixed(1));
+        dent.setAttribute('class', 'damage-dent');
+        dent.style.opacity = String(rand(0.28, 0.6));
+        g.appendChild(dent);
+
+        // rim highlight
+        const rim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const rx = rand(3.5, 7) * intensity;
+        const ry = rand(2.8, 5.5) * intensity;
+        const sx = pt.x + ox - rx * 0.7;
+        const sy = pt.y + oy - ry * 0.2;
+        const ex = pt.x + ox + rx * 0.2;
+        const ey = pt.y + oy - ry * 0.8;
+        rim.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${(pt.x + ox - rx * 0.1).toFixed(1)} ${(pt.y + oy - ry).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        rim.setAttribute('fill', 'none');
+        rim.setAttribute('stroke', 'rgba(90, 65, 30, 0.45)');
+        rim.setAttribute('stroke-width', '1');
+        g.appendChild(rim);
+      }
+    }
+
+    // Blue coolant stain that stays (visual trace)
+    const stain = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    stain.setAttribute('cx', (pt.x + rand(-4, 4)).toFixed(1));
+    stain.setAttribute('cy', (pt.y + rand(-2, 6)).toFixed(1));
+    stain.setAttribute('rx', (rand(3, 7) * intensity).toFixed(1));
+    stain.setAttribute('ry', (rand(2, 5) * intensity).toFixed(1));
+    stain.setAttribute('fill', 'rgba(79, 195, 247, 0.22)');
+    stain.setAttribute('stroke', 'rgba(120, 215, 255, 0.2)');
+    stain.setAttribute('stroke-width', '0.8');
+    g.appendChild(stain);
+
+    // Small drip line for coolant
+    if (Math.random() < 0.7) {
+      const drip = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      const dx = pt.x + rand(-5, 5);
+      const dy = pt.y + rand(0, 6);
+      drip.setAttribute('x1', dx.toFixed(1));
+      drip.setAttribute('y1', dy.toFixed(1));
+      drip.setAttribute('x2', (dx + rand(-2, 2)).toFixed(1));
+      drip.setAttribute('y2', (dy + rand(8, 20) * (0.6 + intensity * 0.2)).toFixed(1));
+      drip.setAttribute('stroke', 'rgba(90, 205, 250, 0.35)');
+      drip.setAttribute('stroke-width', (rand(1, 2.2)).toFixed(2));
+      drip.setAttribute('stroke-linecap', 'round');
+      g.appendChild(drip);
+    }
+
+    damageMarksEl.appendChild(g);
+  }
+
+  function clientToSvgPoint(clientX, clientY) {
+    const ctm = dummyEl.getScreenCTM();
+    if (!ctm) return null;
+    const pt = dummyEl.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const svgP = pt.matrixTransform(ctm.inverse());
+    // Only mark if within rough dummy bounds
+    if (svgP.x < 20 || svgP.x > 240 || svgP.y < 20 || svgP.y > 500) return null;
+    return svgP;
+  }
+  // --------------------------------------------------
+  // PARTICLES (blue coolant + sparks) on canvas
+  // --------------------------------------------------
+  const particles = [];
+  let fxAnimId = null;
+  let lastFxTime = 0;
+
+  function resizeFxCanvas() {
+    // Match canvas internal resolution to its displayed size for crispness
+    const rect = fxCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(100, Math.floor(rect.width * dpr));
+    const h = Math.max(100, Math.floor(rect.height * dpr));
+    if (fxCanvas.width !== w || fxCanvas.height !== h) {
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+    }
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnParticles(clientX, clientY, tool) {
+    const vpRect = stageViewportEl.getBoundingClientRect();
+    const canvasRect = fxCanvas.getBoundingClientRect();
+    // Position relative to canvas
+    const x = clientX - canvasRect.left;
+    const y = clientY - canvasRect.top;
+
+    const power = tool.power;
+    const coolantCount = Math.floor(10 + power * 8);
+    const sparkCount = Math.floor(4 + power * 3);
+
+    // Blue coolant droplets
+    for (let i = 0; i < coolantCount; i++) {
+      const angle = rand(-Math.PI * 0.9, -Math.PI * 0.1);
+      const speed = rand(60, 220) * (0.6 + power * 0.3);
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed * rand(0.5, 1.2),
+        vy: Math.sin(angle) * speed * rand(0.6, 1.1),
+        life: rand(0.4, 0.9),
+        maxLife: 0,
+        size: rand(2, 5 + power),
+        color: pickCoolantColor(),
+        type: 'droplet',
+        gravity: rand(420, 620),
+        drag: 0.98,
+        alpha: rand(0.7, 1)
+      });
+    }
+
+    // Small splashes that fly sideways
+    for (let i = 0; i < Math.floor(coolantCount * 0.4); i++) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      particles.push({
+        x: x + rand(-6, 6),
+        y: y + rand(-6, 6),
+        vx: dir * rand(40, 160) * power,
+        vy: rand(-120, -20),
+        life: rand(0.25, 0.55),
+        maxLife: 0,
+        size: rand(1.5, 3.5),
+        color: '#9be6ff',
+        type: 'droplet',
+        gravity: 700,
+        drag: 0.97,
+        alpha: rand(0.6, 0.95)
+      });
+    }
+
+    // Sparks (white/yellow/cyan)
+    for (let i = 0; i < sparkCount; i++) {
+      const angle = rand(0, Math.PI * 2);
+      const speed = rand(80, 260) * (0.5 + power * 0.35);
+      particles.push({
+        x: x + rand(-4, 4),
+        y: y + rand(-4, 4),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: rand(0.15, 0.4),
+        maxLife: 0,
+        size: rand(1, 2.5),
+        color: Math.random() < 0.4 ? '#fff6b0' : (Math.random() < 0.5 ? '#b8f0ff' : '#ffffff'),
+        type: 'spark',
+        gravity: 250,
+        drag: 0.96,
+        alpha: 1
+      });
+    }
+
+    // Impact ring (a special particle)
+    particles.push({
+      x, y,
+      vx: 0, vy: 0,
+      life: 0.35,
+      maxLife: 0.35,
+      size: 6 + power * 4,
+      color: 'rgba(140, 225, 255, 0.9)',
+      type: 'ring',
+      gravity: 0,
+      drag: 1,
+      alpha: 0.9
+    });
+
+    // Cap particles for safety
+    if (particles.length > 600) {
+      particles.splice(0, particles.length - 600);
+    }
+
+    ensureFxLoop();
+  }
+
+  function burstCoolant(clientX, clientY, count, powerMult) {
+    const tool = { power: powerMult || 1.5 };
+    const canvasRect = fxCanvas.getBoundingClientRect();
+    const x = clientX - canvasRect.left;
+    const y = clientY - canvasRect.top;
+    for (let i = 0; i < count; i++) {
+      const angle = rand(-Math.PI, 0);
+      const speed = rand(80, 280) * tool.power;
+      particles.push({
+        x: x + rand(-20, 20),
+        y: y + rand(-10, 10),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed * 0.8,
+        life: rand(0.6, 1.2),
+        maxLife: 0,
+        size: rand(3, 7),
+        color: pickCoolantColor(),
+        type: 'droplet',
+        gravity: rand(350, 550),
+        drag: 0.985,
+        alpha: rand(0.7, 1)
+      });
+    }
+    ensureFxLoop();
+  }
+
+  function pickCoolantColor() {
+    const colors = ['#4fc3f7', '#6fd6ff', '#2aaee6', '#8be3ff', '#3bbef2', '#a4ecff'];
+    return colors[Math.floor(Math.random() * colors.length)];
+  }
+
+  function ensureFxLoop() {
+    if (fxAnimId) return;
+    lastFxTime = performance.now();
+    fxAnimId = requestAnimationFrame(fxLoop);
+  }
+
+  function clearParticles() {
+    particles.length = 0;
+    if (fxAnimId) {
+      cancelAnimationFrame(fxAnimId);
+      fxAnimId = null;
+    }
+    fxCtx.save();
+    fxCtx.setTransform(1, 0, 0, 1, 0, 0);
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    fxCtx.restore();
+  }
+
+  function fxLoop(now) {
+    const dt = Math.min(0.04, (now - lastFxTime) / 1000); // cap delta
+    lastFxTime = now;
+
+    resizeFxCanvas();
+    const w = fxCanvas.getBoundingClientRect().width;
+    const h = fxCanvas.getBoundingClientRect().height;
+
+    fxCtx.save();
+    fxCtx.setTransform(1, 0, 0, 1, 0, 0);
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    fxCtx.restore();
+
+    // update & draw
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      if (p.type === 'ring') {
+        // expanding ring
+        const t = 1 - (p.life / p.maxLife);
+        const radius = p.size + t * 26;
+        const alpha = (1 - t) * 0.7;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        fxCtx.strokeStyle = `rgba(140, 225, 255, ${alpha.toFixed(3)})`;
+        fxCtx.lineWidth = 2;
+        fxCtx.stroke();
+        continue;
+      }
+
+      // physics
+      p.vx *= p.drag;
+      p.vy *= p.drag;
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      // floor bounce (soft)
+      const floorY = h - 18;
+      if (p.type === 'droplet' && p.y > floorY && p.vy > 0) {
+        p.y = floorY;
+        p.vy *= -0.25;
+        p.vx *= 0.6;
+        p.life -= 0.06;
+      }
+
+      // draw
+      const lifeRatio = p.maxLife > 0 ? (p.life / p.maxLife) : clamp(p.life / 0.8, 0, 1);
+      const alpha = clamp(lifeRatio * p.alpha, 0, 1);
+
+      if (p.type === 'spark') {
+        fxCtx.globalAlpha = alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size * 2.2);
+        fxCtx.globalAlpha = 1;
+      } else {
+        // droplet
+        fxCtx.globalAlpha = alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.ellipse(p.x, p.y, p.size, p.size * 1.25, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+
+        // little highlight
+        fxCtx.fillStyle = 'rgba(255,255,255,0.35)';
+        fxCtx.beginPath();
+        fxCtx.ellipse(p.x - p.size * 0.25, p.y - p.size * 0.3, p.size * 0.35, p.size * 0.45, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.globalAlpha = 1;
+      }
+
+      // remove if out of bounds
+      if (p.x < -60 || p.x > w + 60 || p.y > h + 80) {
+        particles.splice(i, 1);
+      }
+    }
+
+    if (particles.length > 0) {
+      fxAnimId = requestAnimationFrame(fxLoop);
+    } else {
+      fxAnimId = null;
+      fxCtx.save();
+      fxCtx.setTransform(1, 0, 0, 1, 0, 0);
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      fxCtx.restore();
+    }
+  }
+
+  // --------------------------------------------------
+  // EVENT WIRING
+  // --------------------------------------------------
+  function bindEvents() {
+    // Tool filter buttons
+    filtersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      applyFilter(btn.dataset.filter || 'all', true);
+    });
+
+    // Click on dummy
+    dummyEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleDummyHit(e.clientX, e.clientY);
+    });
+
+    // Reset
+    resetBtn.addEventListener('click', resetDummy);
+    resetBtn2.addEventListener('click', resetDummy);
+
+    // Sound toggle
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        setSound(!state.soundOn);
+      });
+    }
+
+    // Unlock audio on first interaction (browser autoplay policy)
+    const unlockAudio = () => {
+      if (state.soundOn) ensureAudio();
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+    window.addEventListener('pointerdown', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === 'r') {
+        e.preventDefault();
+        resetDummy();
+        return;
+      }
+      if (key === 'm') {
+        e.preventDefault();
+        setSound(!state.soundOn);
+        return;
+      }
+      // 1-6 filter shortcuts
+      const filterMap = { '1': 'all', '2': 'melee', '3': 'sharp', '4': 'power', '5': 'energy', '6': 'heavy' };
+      if (filterMap[key]) {
+        e.preventDefault();
+        applyFilter(filterMap[key], true);
+      }
+    });
+
+    // Resize canvas
+    window.addEventListener('resize', () => {
+      // Just resize; next frame will draw
+      resizeFxCanvas();
+    });
+  }
+
+  // --------------------------------------------------
+  // SELF TEST (console)
+  // --------------------------------------------------
+  function selfTest() {
+    const ids = new Set();
+    let ok = true;
+    if (TOOLS.length !== 55) {
+      console.error('[VITA] Expected 55 tools, got', TOOLS.length);
+      ok = false;
+    }
+    for (const t of TOOLS) {
+      if (ids.has(t.id)) { console.error('[VITA] Duplicate tool id', t.id); ok = false; }
+      ids.add(t.id);
+      if (!t.name || !t.icon || typeof t.dmg !== 'number') {
+        console.error('[VITA] Bad tool entry', t);
+        ok = false;
+      }
+    }
+    if (ok) console.log('[VITA] Self-test OK: 55 tools loaded.');
+  }
+
+  // --------------------------------------------------
+  // INIT
+  // --------------------------------------------------
+  function init() {
+    selfTest();
+    renderTools();
+    updateDurabilityUI();
+    setStatus(false);
+    bindEvents();
+    resizeFxCanvas();
+    // default selection
+    selectTool(state.selectedToolId);
+    setSound(true); // sync UI
+    ensureMotionLoop(); // idle animation / physics loop
+    setLog('РЎРёСЃС‚РµРјР° РіРѕС‚РѕРІР°. РњР°РЅРµРєРµРЅ VITA СѓСЃС‚Р°РЅРѕРІР»РµРЅ. Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ Рё РЅР°РЅРµСЃРёС‚Рµ СѓРґР°СЂ. (Р—РІСѓРє РјРѕР¶РЅРѕ РІС‹РєР»СЋС‡РёС‚СЊ РєРЅРѕРїРєРѕР№ РёР»Рё РєР»Р°РІРёС€РµР№ M)');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+
+  </script>
+</body>
+</html>
+
