@@ -142,6 +142,9 @@
                   <rect width="10" height="20" fill="#1a1a1a"/>
                   <rect x="10" width="10" height="20" fill="#f0b429"/>
                 </pattern>
+                <clipPath id="faceClip">
+                  <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z"/>
+                </clipPath>
               </defs>
 
               <g id="dummyRoot" filter="url(#dummyShadow)">
@@ -218,22 +221,29 @@
                   <path d="M92 72 C92 42 108 28 130 28 C152 28 168 42 168 72 L168 118 C168 136 152 148 130 148 C108 148 92 136 92 118 Z" fill="url(#skinGrad)"/>
                   <!-- face panel -->
                   <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z" fill="#e7bf52" opacity="0.55"/>
-                  <!-- eye/visor markings -->
-                  <path d="M106 86 L126 86 L124 96 L108 96 Z" fill="#2a2520" opacity="0.75"/>
-                  <path d="M134 86 L154 86 L152 96 L136 96 Z" fill="#2a2520" opacity="0.75"/>
-                  <circle cx="116" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
-                  <circle cx="144" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
-                  <!-- nose/center line -->
-                  <path d="M130 96 L130 114" stroke="#a06a1a" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
-                  <path d="M122 116 L138 116" stroke="#a06a1a" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
-                  <!-- head target rings -->
-                  <circle cx="130" cy="68" r="10" fill="none" stroke="#b07018" stroke-width="1.5" opacity="0.55"/>
-                  <circle cx="130" cy="68" r="3" fill="#b07018" opacity="0.55"/>
+                  <!-- user photo on the face -->
+                  <g id="facePhotoGroup" clip-path="url(#faceClip)" style="display:none">
+                    <rect x="100" y="48" width="60" height="88" fill="#e7bf52"/>
+                    <image id="facePhoto" x="100" y="48" width="60" height="88" preserveAspectRatio="xMidYMid slice"/>
+                  </g>
+                  <g id="faceDefault">
+                    <!-- eye/visor markings -->
+                    <path d="M106 86 L126 86 L124 96 L108 96 Z" fill="#2a2520" opacity="0.75"/>
+                    <path d="M134 86 L154 86 L152 96 L136 96 Z" fill="#2a2520" opacity="0.75"/>
+                    <circle cx="116" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
+                    <circle cx="144" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
+                    <!-- nose/center line -->
+                    <path d="M130 96 L130 114" stroke="#a06a1a" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+                    <path d="M122 116 L138 116" stroke="#a06a1a" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
+                    <!-- head target rings -->
+                    <circle cx="130" cy="68" r="10" fill="none" stroke="#b07018" stroke-width="1.5" opacity="0.55"/>
+                    <circle cx="130" cy="68" r="3" fill="#b07018" opacity="0.55"/>
+                    <!-- top cap seam -->
+                    <path d="M100 58 L160 58" stroke="#b07018" stroke-width="1.5" opacity="0.4"/>
+                  </g>
                   <!-- ear sensors -->
                   <rect x="84" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
                   <rect x="166" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
-                  <!-- top cap seam -->
-                  <path d="M100 58 L160 58" stroke="#b07018" stroke-width="1.5" opacity="0.4"/>
                 </g>
 
                 <!-- arms -->
@@ -285,6 +295,16 @@
                 <p class="broken-sub" id="brokenSummary">Прочность исчерпана. Готова к сбросу.</p>
                 <button class="btn btn-primary" id="resetBtn2" type="button">Сбросить Виту</button>
               </div>
+            </div>
+
+            <!-- face photo controls -->
+            <div class="face-controls">
+              <input type="file" id="faceInput" accept="image/*" hidden>
+              <button class="btn btn-ghost face-btn" id="faceBtn" type="button" title="Вставить фото вместо лица">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span id="faceBtnText">Фото на лицо</span>
+              </button>
+              <button class="btn btn-ghost face-btn face-clear" id="faceClearBtn" type="button" title="Убрать фото" aria-label="Убрать фото" hidden>✕</button>
             </div>
           </div>
 

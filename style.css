@@ -1040,6 +1040,35 @@ kbd {
   font-weight: 500;
 }
 
+/* ============ FACE PHOTO CONTROLS ============ */
+.face-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.face-btn {
+  padding: 8px 12px;
+  font-size: 12px;
+  background: rgba(16, 20, 24, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.face-btn.active {
+  color: var(--accent);
+  border-color: rgba(240, 180, 41, 0.5);
+}
+.face-clear {
+  padding: 8px 11px;
+  line-height: 1;
+}
+.face-controls [hidden] {
+  display: none !important;
+}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1280px) {
   .layout {
@@ -1090,6 +1119,8 @@ kbd {
 }
 
 @media (max-width: 420px) {
+  .face-controls { right: 10px; bottom: 10px; }
+  .face-btn { padding: 7px 10px; font-size: 11px; }
   .filters { gap: 5px; }
   .filter-btn { padding: 7px 9px; font-size: 10px; }
   .tool-item { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; padding: 8px; }

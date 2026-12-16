@@ -160,6 +160,15 @@
   const speechBubbleEl = document.getElementById('speechBubble');
   const speechTextEl = document.getElementById('speechText');
 
+  // Face photo (user photo instead of dummy face)
+  const faceBtn = document.getElementById('faceBtn');
+  const faceBtnText = document.getElementById('faceBtnText');
+  const faceClearBtn = document.getElementById('faceClearBtn');
+  const faceInput = document.getElementById('faceInput');
+  const facePhotoEl = document.getElementById('facePhoto');
+  const facePhotoGroupEl = document.getElementById('facePhotoGroup');
+  const faceDefaultEl = document.getElementById('faceDefault');
+
   // Dummy movable parts
   const dummyRoot = document.getElementById('dummyRoot');
   const partHead = document.getElementById('part-head');
@@ -1298,6 +1307,112 @@
   // --------------------------------------------------
   // EVENT WIRING
   // --------------------------------------------------
+  // FACE PHOTO (user photo in place of the dummy face)
+  // --------------------------------------------------
+  const FACE_PHOTO_KEY = 'vita_face_photo_v1';
+  const FACE_PHOTO_WIDTH = 360;
+
+  function applyFacePhoto(dataUrl) {
+    if (!facePhotoEl || !facePhotoGroupEl || !faceDefaultEl) return;
+    if (dataUrl) {
+      facePhotoEl.setAttribute('href', dataUrl);
+      facePhotoGroupEl.style.display = '';
+      faceDefaultEl.style.display = 'none';
+      if (faceBtnText) faceBtnText.textContent = 'Заменить фото';
+      if (faceBtn) faceBtn.classList.add('active');
+      if (faceClearBtn) faceClearBtn.hidden = false;
+    } else {
+      facePhotoEl.removeAttribute('href');
+      facePhotoGroupEl.style.display = 'none';
+      faceDefaultEl.style.display = '';
+      if (faceBtnText) faceBtnText.textContent = 'Фото на лицо';
+      if (faceBtn) faceBtn.classList.remove('active');
+      if (faceClearBtn) faceClearBtn.hidden = true;
+    }
+  }
+
+  function saveFacePhoto(dataUrl) {
+    try {
+      if (dataUrl) localStorage.setItem(FACE_PHOTO_KEY, dataUrl);
+      else localStorage.removeItem(FACE_PHOTO_KEY);
+    } catch (err) {
+      console.warn('[VITA] Не удалось сохранить фото в localStorage', err);
+    }
+  }
+
+  function restoreFacePhoto() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(FACE_PHOTO_KEY);
+    } catch (err) {
+      saved = null;
+    }
+    applyFacePhoto(saved || null);
+  }
+
+  function processFaceFile(file) {
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      setLog('Не удалось загрузить фото: выберите файл изображения (JPG, PNG, WebP…).');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => {
+      setLog('Не удалось прочитать файл с фото. Попробуйте другой снимок.');
+    };
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => {
+        setLog('Не удалось открыть это изображение. Попробуйте JPG или PNG.');
+      };
+      img.onload = () => {
+        // Crop to face proportions (60:88) and downscale so it fits in localStorage
+        try {
+          const outW = FACE_PHOTO_WIDTH;
+          const outH = Math.round(outW * 88 / 60);
+          const canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext('2d');
+          const targetRatio = outW / outH;
+          const srcRatio = img.width / img.height;
+          let sw, sh, sx, sy;
+          if (srcRatio > targetRatio) {
+            sh = img.height;
+            sw = sh * targetRatio;
+            sx = (img.width - sw) / 2;
+            sy = 0;
+          } else {
+            sw = img.width;
+            sh = sw / targetRatio;
+            sx = 0;
+            sy = (img.height - sh) / 2;
+          }
+          ctx.fillStyle = '#e7bf52';
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          applyFacePhoto(dataUrl);
+          saveFacePhoto(dataUrl);
+          setLog('Фото установлено на лицо Виты. Нажмите на неё, чтобы продолжить испытания.');
+        } catch (err) {
+          console.warn('[VITA] Не удалось обработать фото', err);
+          setLog('Не удалось подготовить фото. Попробуйте другой файл.');
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearFacePhoto() {
+    applyFacePhoto(null);
+    saveFacePhoto(null);
+    setLog('Фото убрано. Лицо Виты снова стандартное.');
+  }
+
+  // --------------------------------------------------
   function bindEvents() {
     // Tool filter buttons
     filtersEl.addEventListener('click', (e) => {
@@ -1315,6 +1430,21 @@
     // Reset
     resetBtn.addEventListener('click', resetDummy);
     resetBtn2.addEventListener('click', resetDummy);
+
+    // Face photo controls
+    if (faceBtn && faceInput) {
+      faceBtn.addEventListener('click', () => {
+        faceInput.click();
+      });
+      faceInput.addEventListener('change', () => {
+        const file = faceInput.files && faceInput.files[0];
+        if (file) processFaceFile(file);
+        faceInput.value = '';
+      });
+    }
+    if (faceClearBtn) {
+      faceClearBtn.addEventListener('click', clearFacePhoto);
+    }
 
     // Sound toggle
     if (soundBtn) {
@@ -1392,6 +1522,7 @@
     renderTools();
     updateDurabilityUI();
     setStatus(false);
+    restoreFacePhoto();
     bindEvents();
     resizeFxCanvas();
     // default selection
