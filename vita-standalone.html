@@ -686,23 +686,23 @@ kbd {
 }
 #part-left-arm {
   transform-box: fill-box;
-  transform-origin: 90% 8%;
+  transform-origin: 66% 6%;
 }
 #part-right-arm {
   transform-box: fill-box;
-  transform-origin: 10% 8%;
+  transform-origin: 34% 6%;
 }
 #part-left-leg {
   transform-box: fill-box;
-  transform-origin: 50% 5%;
+  transform-origin: 50% 3%;
 }
 #part-right-leg {
   transform-box: fill-box;
-  transform-origin: 50% 5%;
+  transform-origin: 50% 3%;
 }
 #part-torso {
   transform-box: fill-box;
-  transform-origin: 50% 60%;
+  transform-origin: 50% 62%;
 }
 
 /* Speech bubble (dummy voice) */
@@ -802,25 +802,49 @@ kbd {
 }
 
 /* Damage marks */
+#damageMarks {
+  pointer-events: none;
+}
 .damage-mark {
   fill: none;
-  stroke: #2a1e10;
+  stroke: #6d0c14;
   stroke-width: 2;
   stroke-linecap: round;
-  opacity: 0.7;
+  opacity: 0.8;
 }
 .damage-dent {
-  fill: rgba(40, 28, 10, 0.25);
-  stroke: rgba(60, 40, 15, 0.45);
+  fill: rgba(40, 22, 28, 0.35);
+  stroke: rgba(110, 30, 40, 0.5);
   stroke-width: 1.2;
 }
 .damage-crack {
   fill: none;
-  stroke: #3a2a14;
+  stroke: #3a1810;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.75;
+  opacity: 0.8;
+}
+.damage-bruise {
+  fill: rgba(122, 38, 96, 0.32);
+  stroke: rgba(170, 50, 96, 0.35);
+  stroke-width: 1;
+}
+.damage-tear {
+  fill: none;
+  stroke: #2a1611;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.damage-blood {
+  fill: #b3121f;
+  stroke: rgba(255, 120, 120, 0.45);
+  stroke-width: 0.6;
+}
+.damage-soot {
+  fill: rgba(22, 16, 12, 0.55);
+  stroke: rgba(255, 120, 50, 0.55);
+  stroke-width: 1.1;
 }
 
 /* FX canvas overlay */
@@ -855,9 +879,9 @@ kbd {
   content: '';
   position: absolute;
   top: 50%; left: 50%;
-  background: rgba(160, 225, 255, 0.95);
+  background: rgba(255, 120, 120, 0.95);
   border-radius: 2px;
-  box-shadow: 0 0 8px rgba(79, 195, 247, 0.8);
+  box-shadow: 0 0 8px rgba(255, 70, 70, 0.85);
 }
 .hit-marker::before {
   width: 2px; height: 28px;
@@ -879,8 +903,8 @@ kbd {
   font-family: 'Tektur', monospace;
   font-size: 22px;
   font-weight: 700;
-  color: #aee6ff;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 18px rgba(79, 195, 247, 0.5);
+  color: #ffb8b8;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 18px rgba(255, 77, 77, 0.55);
   pointer-events: none;
   z-index: 25;
   transform: translate(-50%, -50%);
@@ -1339,32 +1363,49 @@ body.crop-open {
               <p class="speech-bubble-text" id="speechText">...</p>
             </div>
 
-            <!-- Crash test dummy (front view) SVG -->
-            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен для краш-тестов VITA">
+            <!-- Crash test dummy (front view) SVG: humanoid "Vita" android -->
+            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен Вита — девушка-андроид для краш-тестов">
               <defs>
                 <linearGradient id="skinGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#f2c94a"/>
-                  <stop offset="100%" stop-color="#d89a1e"/>
+                  <stop offset="0%" stop-color="#f8d5ae"/>
+                  <stop offset="60%" stop-color="#ecbc90"/>
+                  <stop offset="100%" stop-color="#d79c6e"/>
                 </linearGradient>
                 <linearGradient id="skinGrad2" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#eab93a"/>
-                  <stop offset="100%" stop-color="#c98514"/>
+                  <stop offset="0%" stop-color="#f1c49c"/>
+                  <stop offset="100%" stop-color="#cf9668"/>
                 </linearGradient>
-                <linearGradient id="metalGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#8a8f96"/>
-                  <stop offset="100%" stop-color="#5c6168"/>
+                <linearGradient id="skinShade" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#d9a377"/>
+                  <stop offset="100%" stop-color="#b67d52"/>
+                </linearGradient>
+                <linearGradient id="hairGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#4d2f27"/>
+                  <stop offset="100%" stop-color="#221412"/>
+                </linearGradient>
+                <linearGradient id="hairGrad2" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#6b3d30"/>
+                  <stop offset="100%" stop-color="#35201b"/>
+                </linearGradient>
+                <linearGradient id="suitGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#f7f9fb"/>
+                  <stop offset="100%" stop-color="#bcc6d1"/>
+                </linearGradient>
+                <linearGradient id="armorGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#48525f"/>
+                  <stop offset="100%" stop-color="#222830"/>
                 </linearGradient>
                 <linearGradient id="jointGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#6f757d"/>
-                  <stop offset="100%" stop-color="#3f444b"/>
+                  <stop offset="0%" stop-color="#4c5561"/>
+                  <stop offset="100%" stop-color="#21262e"/>
+                </linearGradient>
+                <linearGradient id="bootGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#3a434e"/>
+                  <stop offset="100%" stop-color="#15191e"/>
                 </linearGradient>
                 <filter id="dummyShadow" x="-10%" y="-5%" width="130%" height="120%">
                   <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
                 </filter>
-                <pattern id="hazard" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <rect width="10" height="20" fill="#1a1a1a"/>
-                  <rect x="10" width="10" height="20" fill="#f0b429"/>
-                </pattern>
                 <clipPath id="faceClip">
                   <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z"/>
                 </clipPath>
@@ -1372,134 +1413,172 @@ body.crop-open {
 
               <g id="dummyRoot" filter="url(#dummyShadow)">
                 <!-- shadow on floor -->
-                <ellipse cx="130" cy="498" rx="95" ry="14" fill="#000" opacity="0.25"/>
+                <ellipse cx="130" cy="497" rx="86" ry="11" fill="#000" opacity="0.3"/>
 
-                <!-- legs -->
+                <!-- legs (feet are part of the leg groups so they move with steps) -->
                 <g id="part-left-leg">
-                  <rect x="96" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
-                  <rect x="94" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <rect x="94" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <circle cx="109" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <circle cx="109" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <!-- knee joint -->
-                  <rect x="92" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                  <path d="M99 326 C96 350 97 376 101 400 L121 400 C124 376 126 350 124 326 Z" fill="url(#skinGrad2)"/>
+                  <path d="M104 336 C102 354 103 376 106 394" fill="none" stroke="rgba(255,236,214,0.35)" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M120 332 C122 352 121 376 118 398" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- knee pad -->
+                  <ellipse cx="111" cy="404" rx="11" ry="9" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                  <circle cx="111" cy="404" r="2.8" fill="#f0b429" opacity="0.85"/>
+                  <!-- calf -->
+                  <path d="M100 408 C95 424 96 446 102 468 L116 468 C120 448 122 426 118 410 Z" fill="url(#skinGrad2)"/>
+                  <path d="M116 414 C118 432 117 450 113 466" fill="none" stroke="rgba(120,80,50,0.24)" stroke-width="2" stroke-linecap="round"/>
+                  <!-- boot -->
+                  <path d="M99 461 L118 461 L119 469 L99 469 Z" fill="#2f3742"/>
+                  <path d="M100 467 L119 467 L120 487 C120 494 116 498 108 498 L95 498 C89 498 87 492 92 486 L99 478 Z" fill="url(#bootGrad)" stroke="#14181d" stroke-width="1"/>
+                  <path d="M91 493 L120 493" stroke="#f0b429" stroke-width="2.2" opacity="0.85" stroke-linecap="round"/>
+                  <path d="M96 482 C99 479 104 477 108 476" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round"/>
                 </g>
                 <g id="part-right-leg">
-                  <rect x="138" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
-                  <rect x="136" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <rect x="136" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <circle cx="151" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <circle cx="151" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <rect x="134" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                  <g transform="translate(260 0) scale(-1 1)">
+                    <path d="M99 326 C96 350 97 376 101 400 L121 400 C124 376 126 350 124 326 Z" fill="url(#skinGrad2)"/>
+                    <path d="M104 336 C102 354 103 376 106 394" fill="none" stroke="rgba(255,236,214,0.35)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M120 332 C122 352 121 376 118 398" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="111" cy="404" rx="11" ry="9" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                    <circle cx="111" cy="404" r="2.8" fill="#f0b429" opacity="0.85"/>
+                    <path d="M100 408 C95 424 96 446 102 468 L116 468 C120 448 122 426 118 410 Z" fill="url(#skinGrad2)"/>
+                    <path d="M116 414 C118 432 117 450 113 466" fill="none" stroke="rgba(120,80,50,0.24)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M99 461 L118 461 L119 469 L99 469 Z" fill="#2f3742"/>
+                    <path d="M100 467 L119 467 L120 487 C120 494 116 498 108 498 L95 498 C89 498 87 492 92 486 L99 478 Z" fill="url(#bootGrad)" stroke="#14181d" stroke-width="1"/>
+                    <path d="M91 493 L120 493" stroke="#f0b429" stroke-width="2.2" opacity="0.85" stroke-linecap="round"/>
+                    <path d="M96 482 C99 479 104 477 108 476" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
                 </g>
 
-                <!-- feet -->
-                <g id="part-feet">
-                  <path d="M88 442 L126 442 L128 475 L84 475 Z" fill="#5a5f66" rx="4"/>
-                  <path d="M132 442 L170 442 L174 475 L130 475 Z" fill="#5a5f66"/>
-                  <rect x="84" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
-                  <rect x="130" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
-                </g>
-
-                <!-- pelvis / hip joint -->
+                <!-- pelvis / hips (dark crash-test shorts with a gold belt) -->
                 <g id="part-pelvis">
-                  <rect x="92" y="320" width="76" height="38" rx="10" fill="url(#metalGrad)"/>
-                  <rect x="100" y="328" width="60" height="6" rx="2" fill="#2f343a" opacity="0.35"/>
-                  <circle cx="109" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
-                  <circle cx="151" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
-                  <rect x="122" y="340" width="16" height="20" rx="3" fill="#2f343a" opacity="0.4"/>
+                  <path d="M101 300 C110 296 120 294 130 294 C140 294 150 296 159 300 C165 314 165 331 158 344 C150 351 140 353 130 353 C120 353 110 351 102 344 C95 331 95 314 101 300 Z" fill="url(#armorGrad)" stroke="#161b21" stroke-width="1"/>
+                  <path d="M99 302 C112 296 148 296 161 302 L162 312 C148 305 112 305 98 312 Z" fill="#f0b429"/>
+                  <rect x="125" y="300" width="10" height="11" rx="2.5" fill="#20262d" stroke="#f0b429" stroke-width="1.2"/>
+                  <circle cx="130" cy="305.5" r="2" fill="#f0b429"/>
+                  <path d="M105 318 C108 330 114 340 122 346" fill="none" stroke="rgba(0,0,0,0.4)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M155 318 C152 330 146 340 138 346" fill="none" stroke="rgba(0,0,0,0.4)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M120 336 C126 333 134 333 140 336" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.4" stroke-linecap="round"/>
                 </g>
 
-                <!-- torso -->
-                <g id="part-torso">
-                  <path d="M88 165 L172 165 L178 245 L170 325 L90 325 L82 245 Z" fill="url(#skinGrad)"/>
-                  <!-- chest markings -->
-                  <circle cx="130" cy="215" r="18" fill="none" stroke="#a06110" stroke-width="2" opacity="0.7"/>
-                  <circle cx="130" cy="215" r="5" fill="#a06110" opacity="0.7"/>
-                  <path d="M130 197 L130 233 M112 215 L148 215" stroke="#a06110" stroke-width="1.5" opacity="0.6"/>
-                  <!-- sternum / panel lines -->
-                  <path d="M130 165 L130 320" stroke="#b07018" stroke-width="1.5" opacity="0.35"/>
-                  <path d="M96 255 L164 255" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
-                  <path d="M96 285 L164 285" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
-                  <!-- shoulder mounts -->
-                  <rect x="78" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
-                  <rect x="164" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
-                  <!-- VITA label plate -->
-                  <rect x="104" y="268" width="52" height="28" rx="4" fill="#2f2a1f" opacity="0.8"/>
-                  <text x="130" y="284" font-family="Tektur, sans-serif" font-size="11" font-weight="700" fill="#f0c44a" text-anchor="middle" letter-spacing="2">VITA</text>
-                  <text x="130" y="293" font-family="IBM Plex Sans, sans-serif" font-size="5.5" fill="#d8c89a" text-anchor="middle" letter-spacing="1.5">MK-04 DUMMY</text>
-                  <!-- hazard stripe at bottom of torso -->
-                  <rect x="92" y="308" width="76" height="10" rx="2" fill="url(#hazard)" opacity="0.55"/>
+                <!-- arms (drawn behind torso so shoulders tuck under it) -->
+                <g id="part-left-arm">
+                  <!-- upper arm -->
+                  <path d="M70 172 C78 164 92 166 96 180 C99 198 97 218 91 238 L74 236 C68 214 64 190 70 172 Z" fill="url(#skinGrad2)"/>
+                  <path d="M74 180 C79 174 88 175 92 183" fill="none" stroke="rgba(255,236,214,0.4)" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M90 194 C93 208 92 222 88 236" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- forearm -->
+                  <path d="M74 240 C68 262 64 288 66 311 L84 314 C85 291 88 267 92 244 Z" fill="url(#skinGrad2)"/>
+                  <path d="M71 262 C69 278 68 294 69 306" fill="none" stroke="rgba(255,236,214,0.32)" stroke-width="2" stroke-linecap="round"/>
+                  <!-- elbow pad -->
+                  <ellipse cx="83" cy="241" rx="10.5" ry="8.5" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                  <circle cx="83" cy="241" r="2.6" fill="#f0b429" opacity="0.85"/>
+                  <!-- wrist band -->
+                  <path d="M65 308 L85 312 L84 321 L64 317 Z" fill="#2f3742"/>
+                  <circle cx="74.5" cy="314.5" r="1.8" fill="#f0b429" opacity="0.85"/>
+                  <!-- hand -->
+                  <path d="M64 320 C59 333 60 346 67 354 C72 359 80 358 83 351 C86 342 85 331 83 321 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                  <path d="M82 330 C90 334 92 344 86 350 C84 345 83 340 79 336 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                  <path d="M69 342 L71 354 M75 343 L77 356 M80 342 L81 352" fill="none" stroke="rgba(140,90,60,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+                </g>
+                <g id="part-right-arm">
+                  <g transform="translate(260 0) scale(-1 1)">
+                    <path d="M70 172 C78 164 92 166 96 180 C99 198 97 218 91 238 L74 236 C68 214 64 190 70 172 Z" fill="url(#skinGrad2)"/>
+                    <path d="M74 180 C79 174 88 175 92 183" fill="none" stroke="rgba(255,236,214,0.4)" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M90 194 C93 208 92 222 88 236" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M74 240 C68 262 64 288 66 311 L84 314 C85 291 88 267 92 244 Z" fill="url(#skinGrad2)"/>
+                    <path d="M71 262 C69 278 68 294 69 306" fill="none" stroke="rgba(255,236,214,0.32)" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="83" cy="241" rx="10.5" ry="8.5" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                    <circle cx="83" cy="241" r="2.6" fill="#f0b429" opacity="0.85"/>
+                    <path d="M65 308 L85 312 L84 321 L64 317 Z" fill="#2f3742"/>
+                    <circle cx="74.5" cy="314.5" r="1.8" fill="#f0b429" opacity="0.85"/>
+                    <path d="M64 320 C59 333 60 346 67 354 C72 359 80 358 83 351 C86 342 85 331 83 321 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                    <path d="M82 330 C90 334 92 344 86 350 C84 345 83 340 79 336 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                    <path d="M69 342 L71 354 M75 343 L77 356 M80 342 L81 352" fill="none" stroke="rgba(140,90,60,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
                 </g>
 
                 <!-- neck -->
                 <g id="part-neck">
-                  <rect x="116" y="138" width="28" height="32" rx="6" fill="#7a5a2a"/>
-                  <rect x="112" y="152" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
-                  <rect x="112" y="162" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
+                  <path d="M117 128 L143 128 C143 144 144 155 146 164 C140 170 120 170 114 164 C116 155 117 144 117 128 Z" fill="url(#skinShade)"/>
+                  <path d="M119 134 C119 146 118 156 116 163" fill="none" stroke="rgba(255,230,205,0.25)" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- torso (fitted light crash-test suit) -->
+                <g id="part-torso">
+                  <path d="M130 160 C118 160 106 164 98 170 C90 180 88 196 92 212 C95 228 101 240 106 252 C102 268 101 284 103 300 C103 304 104 306 106 308 C118 314 142 314 154 308 C156 306 157 304 157 300 C159 284 158 268 154 252 C159 240 165 228 168 212 C172 196 170 180 162 170 C154 164 142 160 130 160 Z" fill="url(#suitGrad)"/>
+                  <!-- side shading -->
+                  <path d="M98 170 C90 180 88 196 92 212 C95 228 101 240 106 252 C102 268 101 284 103 300 C103 304 104 306 106 308 L113 310 C109 302 108 290 109 276 C110 264 112 256 113 252 C108 240 101 226 97 212 C94 198 95 184 101 174 Z" fill="rgba(30,42,58,0.16)"/>
+                  <path d="M162 170 C170 180 172 196 168 212 C165 228 159 240 154 252 C158 268 159 284 157 300 C157 304 156 306 154 308 L147 310 C151 302 152 290 151 276 C150 264 148 256 147 252 C152 240 159 226 163 212 C166 198 165 184 159 174 Z" fill="rgba(30,42,58,0.16)"/>
+                  <!-- center seam and waist seam -->
+                  <path d="M130 188 L130 310" fill="none" stroke="rgba(52,66,84,0.32)" stroke-width="1.2"/>
+                  <path d="M106 254 C116 260 144 260 154 254" fill="none" stroke="rgba(52,66,84,0.28)" stroke-width="1.4"/>
+                  <!-- bust shaping -->
+                  <path d="M98 220 C106 231 119 232 129 224" fill="none" stroke="rgba(52,66,84,0.3)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M162 220 C154 231 141 232 131 224" fill="none" stroke="rgba(52,66,84,0.3)" stroke-width="1.6" stroke-linecap="round"/>
+                  <!-- collar / shoulder yoke -->
+                  <path d="M111 159 C117 171 123 177 130 179 C137 177 143 171 149 159 L161 166 C154 180 143 188 130 190 C117 188 106 180 99 166 Z" fill="#2e3640" stroke="#1a2028" stroke-width="0.8"/>
+                  <path d="M113 163 C118 172 124 177 130 180 C136 177 142 172 147 163" fill="none" stroke="rgba(240,180,41,0.65)" stroke-width="1.4" stroke-linecap="round"/>
+                  <!-- chest sensor -->
+                  <circle cx="130" cy="208" r="16" fill="rgba(240,180,41,0.1)"/>
+                  <circle cx="130" cy="208" r="11.5" fill="none" stroke="#d09a1e" stroke-width="2"/>
+                  <circle cx="130" cy="208" r="4.2" fill="#d09a1e"/>
+                  <path d="M130 196.5 L130 219.5 M118.5 208 L141.5 208" stroke="#d09a1e" stroke-width="1.2" opacity="0.8"/>
+                  <!-- VITA label plate -->
+                  <rect x="107" y="262" width="46" height="27" rx="5" fill="#252b33" opacity="0.94" stroke="#f0b429" stroke-width="0.8"/>
+                  <text x="130" y="276" font-family="Tektur, sans-serif" font-size="10.5" font-weight="700" fill="#f5c84b" text-anchor="middle" letter-spacing="2.2">VITA</text>
+                  <text x="130" y="285" font-family="IBM Plex Sans, sans-serif" font-size="4.3" font-weight="600" fill="#cfd6de" text-anchor="middle" letter-spacing="0.5">MK-04 ANDROID</text>
+                  <!-- hem -->
+                  <path d="M104 300 C116 306 144 306 156 300" fill="none" stroke="rgba(46,54,64,0.5)" stroke-width="2" stroke-linecap="round"/>
                 </g>
 
                 <!-- head -->
                 <g id="part-head">
-                  <path d="M92 72 C92 42 108 28 130 28 C152 28 168 42 168 72 L168 118 C168 136 152 148 130 148 C108 148 92 136 92 118 Z" fill="url(#skinGrad)"/>
-                  <!-- face panel -->
-                  <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z" fill="#e7bf52" opacity="0.55"/>
+                  <!-- hair (back volume) -->
+                  <path d="M130 22 C158 22 174 42 173 72 C173 90 170 108 165 124 C163 134 161 143 157 150 C153 140 152 124 150 108 L110 108 C108 124 107 140 103 150 C99 143 97 134 95 124 C90 108 87 90 87 72 C86 42 102 22 130 22 Z" fill="url(#hairGrad)"/>
+                  <!-- side hair locks -->
+                  <path d="M97 66 C93 84 94 106 101 128 C96 116 91 98 92 80 C92.5 74 94 69 97 66 Z" fill="url(#hairGrad2)"/>
+                  <path d="M163 66 C167 84 166 106 159 128 C164 116 169 98 168 80 C167.5 74 166 69 163 66 Z" fill="url(#hairGrad2)"/>
+                  <!-- ears -->
+                  <ellipse cx="95" cy="94" rx="5.5" ry="8.5" fill="#e3ae82" stroke="#bd865b" stroke-width="0.8"/>
+                  <ellipse cx="165" cy="94" rx="5.5" ry="8.5" fill="#e3ae82" stroke="#bd865b" stroke-width="0.8"/>
+                  <!-- face -->
+                  <path d="M98 68 C98 46 112 34 130 34 C148 34 162 46 162 68 L162 96 C162 122 148 146 130 146 C112 146 98 122 98 96 Z" fill="url(#skinGrad)"/>
+                  <path d="M100 104 C103 124 115 140 130 142 C145 140 157 124 160 104 C157 122 146 137 130 139 C114 137 103 122 100 104 Z" fill="rgba(170,105,65,0.22)"/>
+                  <!-- fringe -->
+                  <path d="M96 70 C95 44 110 24 130 24 C152 24 166 44 165 70 C160 58 152 51 142 50 C137 59 128 63 117 60 C108 62 101 66 96 70 Z" fill="url(#hairGrad2)"/>
+                  <path d="M110 38 C121 30 139 30 150 38" fill="none" stroke="rgba(255,200,160,0.28)" stroke-width="2.2" stroke-linecap="round"/>
                   <!-- user photo on the face -->
                   <g id="facePhotoGroup" clip-path="url(#faceClip)" style="display:none">
                     <rect x="100" y="48" width="60" height="88" fill="#e7bf52"/>
                     <image id="facePhoto" x="100" y="48" width="60" height="88" preserveAspectRatio="xMidYMid slice"/>
                   </g>
+                  <!-- default face -->
                   <g id="faceDefault">
-                    <!-- eye/visor markings -->
-                    <path d="M106 86 L126 86 L124 96 L108 96 Z" fill="#2a2520" opacity="0.75"/>
-                    <path d="M134 86 L154 86 L152 96 L136 96 Z" fill="#2a2520" opacity="0.75"/>
-                    <circle cx="116" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
-                    <circle cx="144" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
-                    <!-- nose/center line -->
-                    <path d="M130 96 L130 114" stroke="#a06a1a" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
-                    <path d="M122 116 L138 116" stroke="#a06a1a" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
-                    <!-- head target rings -->
-                    <circle cx="130" cy="68" r="10" fill="none" stroke="#b07018" stroke-width="1.5" opacity="0.55"/>
-                    <circle cx="130" cy="68" r="3" fill="#b07018" opacity="0.55"/>
-                    <!-- top cap seam -->
-                    <path d="M100 58 L160 58" stroke="#b07018" stroke-width="1.5" opacity="0.4"/>
+                    <!-- brows -->
+                    <path d="M108 79 C113 75 121 75 125 78" fill="none" stroke="#4a2c25" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M152 79 C147 75 139 75 135 78" fill="none" stroke="#4a2c25" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- eyes -->
+                    <path d="M109 90 C113 84 121 84 126 90 C121 95 113 95 109 90 Z" fill="#fffaf5" stroke="#3a2620" stroke-width="1.1"/>
+                    <circle cx="117.5" cy="89.6" r="3.3" fill="#4f8fb0"/>
+                    <circle cx="117.5" cy="89.6" r="1.5" fill="#1c1c22"/>
+                    <circle cx="118.4" cy="88.5" r="0.9" fill="#ffffff"/>
+                    <path d="M151 90 C147 84 139 84 134 90 C139 95 147 95 151 90 Z" fill="#fffaf5" stroke="#3a2620" stroke-width="1.1"/>
+                    <circle cx="142.5" cy="89.6" r="3.3" fill="#4f8fb0"/>
+                    <circle cx="142.5" cy="89.6" r="1.5" fill="#1c1c22"/>
+                    <circle cx="143.4" cy="88.5" r="0.9" fill="#ffffff"/>
+                    <!-- lashes -->
+                    <path d="M109 90 L106.5 88 M151 90 L153.5 88" stroke="#3a2620" stroke-width="1.2" stroke-linecap="round"/>
+                    <!-- blush -->
+                    <ellipse cx="110" cy="106" rx="6" ry="3" fill="#ef8b8b" opacity="0.24"/>
+                    <ellipse cx="150" cy="106" rx="6" ry="3" fill="#ef8b8b" opacity="0.24"/>
+                    <!-- nose -->
+                    <path d="M130 96 C128.5 102 126.5 106 128 109 C129.5 111 133 110.5 134 108" fill="none" stroke="#b27a55" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- lips -->
+                    <path d="M121 121 C125 118 128 119 130 120 C132 119 135 118 139 121 C135 123 132 123 130 122.6 C128 123 125 123 121 121 Z" fill="#c45858"/>
+                    <path d="M123 122 C126 127.5 134 127.5 137 122 C134 124 126 124 123 122 Z" fill="#de7a7a"/>
                   </g>
-                  <!-- ear sensors -->
-                  <rect x="84" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
-                  <rect x="166" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
                 </g>
 
-                <!-- arms -->
-                <g id="part-left-arm">
-                  <!-- upper arm -->
-                  <rect x="42" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
-                  <circle cx="56" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
-                  <!-- elbow joint -->
-                  <rect x="38" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
-                  <!-- forearm -->
-                  <rect x="42" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
-                  <rect x="40" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
-                  <!-- hand -->
-                  <path d="M40 322 L70 322 L72 350 C72 360 66 366 55 366 C44 366 38 360 38 350 Z" fill="#8a6a3a"/>
-                  <path d="M44 350 L44 362 M52 354 L52 366 M60 354 L60 366 M66 350 L66 360" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
-                </g>
-                <g id="part-right-arm">
-                  <rect x="190" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
-                  <circle cx="204" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
-                  <rect x="186" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
-                  <rect x="192" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
-                  <rect x="190" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
-                  <path d="M190 322 L220 322 L222 350 C222 360 216 366 205 366 C194 366 188 360 188 350 Z" fill="#8a6a3a"/>
-                  <path d="M194 350 L194 360 M202 354 L202 366 M210 354 L210 366 M216 350 L216 362" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
-                </g>
-
-                <!-- shoulder joints overlay -->
-                <circle cx="80" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
-                <circle cx="80" cy="184" r="4" fill="#7a8088"/>
-                <circle cx="180" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
-                <circle cx="180" cy="184" r="4" fill="#7a8088"/>
-
-                <!-- damage overlay group (scratches/dents drawn by JS) -->
+                <!-- damage overlay group (bruises/cuts/burns drawn by JS) -->
                 <g id="damageMarks"></g>
               </g>
             </svg>
@@ -1676,6 +1755,8 @@ body.crop-open {
   };
 
   // Movement / recoil state
+  // baseX is the "standing spot": each hit shifts it sideways (stagger step),
+  // while offsetX/rot wiggle around it and spring back with a visible sway.
   const motion = {
     offsetX: 0,
     offsetY: 0,
@@ -1683,6 +1764,7 @@ body.crop-open {
     velX: 0,
     velY: 0,
     velRot: 0,
+    baseX: 0,
     raf: null,
     lastTime: 0,
     idleTime: 0,
@@ -2256,6 +2338,19 @@ body.crop-open {
   // --------------------------------------------------
   // DUMMY MOVEMENT (recoil / spring)
   // --------------------------------------------------
+  function getMaxShiftX() {
+    // How far the dummy can travel sideways without leaving the stage.
+    const stageW = stageViewportEl ? stageViewportEl.clientWidth : 600;
+    let dummyW = 300;
+    if (dummyEl) {
+      // Computed width is layout width in px (SVG elements have no offsetWidth,
+      // and getBoundingClientRect would grow when the figure is tilted).
+      const w = parseFloat(window.getComputedStyle(dummyEl).width);
+      if (w > 0) dummyW = w;
+    }
+    return clamp((stageW - dummyW) / 2 - 12, 16, 112);
+  }
+
   function applyHitReaction(clientX, clientY, tool) {
     const rect = dummyEl.getBoundingClientRect();
     const centerX = rect.left + rect.width * 0.5;
@@ -2264,54 +2359,44 @@ body.crop-open {
     const relY = clamp((clientY - centerY) / (rect.height * 0.5), -1, 1);
     const power = clamp(tool.power, 0.5, 2.6);
 
-    // Push dummy away from impact point (knockback)
-    const impulseX = clamp(-relX * power * 26 - Math.sign(relX || 1) * power * 4, -55, 55);
-    const impulseY = clamp(-relY * power * 10, -18, 18);
-    const impulseRot = clamp(-relX * power * 6.5 + relY * -relX * 1.2, -16, 16);
+    // Direction of the shove: away from the impact point.
+    // A hit on the left side throws her to the right and vice versa.
+    const dir = relX < -0.08 ? 1 : relX > 0.08 ? -1 : (Math.random() < 0.5 ? 1 : -1);
 
-    motion.velX += impulseX;
-    motion.velY += impulseY;
-    motion.velRot += impulseRot;
+    // 1) Stagger step: she moves sideways and stays on the new spot.
+    const maxShift = getMaxShiftX();
+    const stepPx = (9 + power * 13) * rand(0.85, 1.2);
+    motion.baseX = clamp(motion.baseX + dir * stepPx, -maxShift, maxShift);
+
+    // 2) Knockback wobble around the new spot (visible side-to-side sway).
+    motion.velX += dir * (210 + power * 185);
+    motion.velY += clamp(-relY * power * 55 + (relY > 0.45 ? power * 30 : 0), -70, 95);
+    motion.velRot += dir * (34 + power * 28) + rand(-6, 6);
 
     // Clamp velocities so it doesn't fly away
-    motion.velX = clamp(motion.velX, -120, 120);
-    motion.velY = clamp(motion.velY, -45, 45);
-    motion.velRot = clamp(motion.velRot, -28, 28);
+    motion.velX = clamp(motion.velX, -720, 720);
+    motion.velY = clamp(motion.velY, -210, 230);
+    motion.velRot = clamp(motion.velRot, -125, 125);
 
     // Limb reactions (head/arms/legs) depending on hit zone
     const headZone = relY < -0.35;
     const legZone = relY > 0.45;
-    const leftSide = relX < -0.05;
-    const rightSide = relX > 0.05;
+    const hitLeft = relX < -0.05;
 
-    // Head whiplash
-    limbs.head.v += clamp(-relX * power * 14 + (headZone ? -power * 10 : -relY * 4), -40, 40);
-    limbs.neck.v += clamp(-relX * power * 6, -20, 20);
+    // Head whiplash (lags behind the body shove)
+    limbs.head.v += -dir * power * 135 + rand(-35, 35) * power + (headZone ? -dir * power * 55 : 0);
+    limbs.neck.v += -dir * power * 70;
+    limbs.torso.v += dir * power * 80;
 
-    // Torso twist
-    limbs.torso.v += clamp(-relX * power * 7, -20, 20);
+    // Both arms lag behind the shove, the arm on the hit side flails more.
+    const armKick = 95 * power + 30;
+    limbs.armL.v += dir * armKick * (hitLeft ? 1.35 : 1) + rand(-18, 18);
+    limbs.armR.v += dir * armKick * (hitLeft ? 1 : 1.3) + rand(-18, 18);
 
-    // Arms swing (hit side swings more)
-    if (leftSide) {
-      limbs.armL.v += 12 * power + (headZone ? 6 : 0);
-      limbs.armR.v += 5 * power;
-    } else if (rightSide) {
-      limbs.armR.v += -12 * power - (headZone ? 6 : 0);
-      limbs.armL.v += -5 * power;
-    } else {
-      limbs.armL.v += 8 * power;
-      limbs.armR.v += -8 * power;
-    }
-
-    // Legs kick/buckle a bit
-    if (legZone) {
-      limbs.legL.v += -relX * 6 * power + rand(-2, 2);
-      limbs.legR.v += -relX * 6 * power + rand(-2, 2);
-      motion.velY += 6 * power; // little hop/buckle
-    } else {
-      limbs.legL.v += -relX * 2.5 * power;
-      limbs.legR.v += -relX * 2.0 * power;
-    }
+    // Legs "step": trailing leg kicks harder, legs buckle on a low hit.
+    const legKick = 38 + power * 26;
+    limbs.legL.v += dir * legKick * (dir > 0 ? 1.25 : 0.7) + (legZone ? rand(-26, 26) : 0);
+    limbs.legR.v += dir * legKick * (dir < 0 ? 1.25 : 0.7) + (legZone ? rand(-26, 26) : 0);
 
     ensureMotionLoop();
   }
@@ -2355,53 +2440,58 @@ body.crop-open {
     }
   }
 
-  function stepSpring(obj, spring, damping, dt) {
-    obj.v += (-obj.a * spring) * dt;
-    obj.v *= Math.exp(-damping * dt);
-    obj.a += obj.v * dt * 10;
+  // Spring for limb angles: a in degrees, v in degrees/second.
+  function stepSpring(obj, spring, damping, dt, maxAngle) {
+    obj.v += (-obj.a * spring - obj.v * damping) * dt;
+    obj.a += obj.v * dt;
+    if (maxAngle) obj.a = clamp(obj.a, -maxAngle, maxAngle);
     // settle small values
-    if (Math.abs(obj.a) < 0.02 && Math.abs(obj.v) < 0.02) { obj.a = 0; obj.v = 0; }
+    if (Math.abs(obj.a) < 0.03 && Math.abs(obj.v) < 0.08) { obj.a = 0; obj.v = 0; }
   }
 
   function motionLoop(now) {
-    const dt = Math.min(0.032, (now - motion.lastTime) / 1000);
+    const dt = clamp((now - motion.lastTime) / 1000, 0, 0.032);
     motion.lastTime = now;
 
-    // Spring back to center + damping (body recoil)
-    const spring = 150;     // how strongly it returns
-    const damping = 12;     // damping factor
-    motion.velX += (-motion.offsetX * spring) * dt;
-    motion.velY += (-motion.offsetY * spring) * dt;
-    motion.velRot += (-motion.rot * spring * 0.85) * dt;
+    const maxShift = getMaxShiftX();
+    motion.baseX = clamp(motion.baseX, -maxShift, maxShift);
 
-    motion.velX *= Math.exp(-damping * dt);
-    motion.velY *= Math.exp(-damping * dt);
-    motion.velRot *= Math.exp(-damping * dt);
+    // Body: lightly damped spring around the standing spot → she rocks
+    // left-right a couple of times after every hit, then settles.
+    motion.velX += (-(motion.offsetX - motion.baseX) * 58 - motion.velX * 4.0) * dt;
+    motion.velY += (-motion.offsetY * 120 - motion.velY * 8.5) * dt;
+    motion.velRot += (-motion.rot * 48 - motion.velRot * 4.4) * dt;
 
-    motion.offsetX += motion.velX * dt * 10;
-    motion.offsetY += motion.velY * dt * 10;
-    motion.rot += motion.velRot * dt * 10;
+    motion.offsetX += motion.velX * dt;
+    motion.offsetY += motion.velY * dt;
+    motion.rot += motion.velRot * dt;
 
-    // Clamp to keep dummy in frame
-    motion.offsetX = clamp(motion.offsetX, -90, 90);
-    motion.offsetY = clamp(motion.offsetY, -40, 40);
-    motion.rot = clamp(motion.rot, -22, 22);
+    // Bounce off the invisible stage walls instead of leaving the frame
+    if (motion.offsetX > maxShift) {
+      motion.offsetX = maxShift;
+      if (motion.velX > 0) motion.velX *= -0.35;
+    } else if (motion.offsetX < -maxShift) {
+      motion.offsetX = -maxShift;
+      if (motion.velX < 0) motion.velX *= -0.35;
+    }
+    motion.offsetY = clamp(motion.offsetY, -40, 46);
+    motion.rot = clamp(motion.rot, -24, 24);
 
     // Settle body
-    if (Math.abs(motion.offsetX) < 0.12 && Math.abs(motion.offsetY) < 0.12 && Math.abs(motion.rot) < 0.04 &&
-        Math.abs(motion.velX) < 0.12 && Math.abs(motion.velY) < 0.12 && Math.abs(motion.velRot) < 0.04) {
-      motion.offsetX = 0; motion.offsetY = 0; motion.rot = 0;
+    if (Math.abs(motion.offsetX - motion.baseX) < 0.08 && Math.abs(motion.offsetY) < 0.08 && Math.abs(motion.rot) < 0.04 &&
+        Math.abs(motion.velX) < 0.1 && Math.abs(motion.velY) < 0.1 && Math.abs(motion.velRot) < 0.06) {
+      motion.offsetX = motion.baseX; motion.offsetY = 0; motion.rot = 0;
       motion.velX = 0; motion.velY = 0; motion.velRot = 0;
     }
 
     // Limb springs (separate tuning for natural feel)
-    stepSpring(limbs.head, 120, 10, dt);
-    stepSpring(limbs.neck, 140, 12, dt);
-    stepSpring(limbs.torso, 140, 12, dt);
-    stepSpring(limbs.armL, 90, 8, dt);
-    stepSpring(limbs.armR, 90, 8, dt);
-    stepSpring(limbs.legL, 110, 10, dt);
-    stepSpring(limbs.legR, 110, 10, dt);
+    stepSpring(limbs.head, 95, 7.5, dt, 42);
+    stepSpring(limbs.neck, 110, 8.5, dt, 24);
+    stepSpring(limbs.torso, 85, 8, dt, 22);
+    stepSpring(limbs.armL, 62, 5.0, dt, 62);
+    stepSpring(limbs.armR, 62, 5.0, dt, 62);
+    stepSpring(limbs.legL, 82, 6.8, dt, 26);
+    stepSpring(limbs.legR, 82, 6.8, dt, 26);
 
     // Apply transforms
     dummyEl.style.transform = `translate(${motion.offsetX.toFixed(2)}px, ${motion.offsetY.toFixed(2)}px) rotate(${motion.rot.toFixed(2)}deg)`;
@@ -2414,6 +2504,7 @@ body.crop-open {
   function resetMotion() {
     motion.offsetX = motion.offsetY = motion.rot = 0;
     motion.velX = motion.velY = motion.velRot = 0;
+    motion.baseX = 0;
     for (const k of Object.keys(limbs)) { limbs[k].a = 0; limbs[k].v = 0; }
     dummyEl.style.transform = '';
     if (dummyRoot) dummyRoot.style.transform = '';
@@ -2464,9 +2555,9 @@ body.crop-open {
     burstCoolant(rect.left + rect.width * 0.5, rect.top + rect.height * 0.4, 36, 2.2);
 
     // a bit of final wobble + sound/speech
-    motion.velX += (Math.random() - 0.5) * 18;
-    motion.velY += 8;
-    motion.velRot += (Math.random() - 0.5) * 10;
+    motion.velX += (Math.random() - 0.5) * 160;
+    motion.velY += 55;
+    motion.velRot += (Math.random() - 0.5) * 60;
     ensureMotionLoop();
     playBreakSound();
     sayBroken();
@@ -2509,177 +2600,345 @@ body.crop-open {
       damageMarksEl.removeChild(damageMarksEl.firstChild);
     }
 
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      if (attrs) {
+        for (const k in attrs) el.setAttribute(k, attrs[k]);
+      }
+      return el;
+    };
+
+    const g = make('g');
     const intensity = clamp(tool.power, 0.6, 2.6);
-    const baseCount = tool.type === 'blast' ? 6 : tool.type === 'heavy' ? 4 : tool.type === 'sharp' ? 3 : 2;
+    const type = tool.type || 'blunt';
+    const toolName = tool.name || '';
+    const isCryo = /крио|мороз|лёд|лед/i.test(toolName);
+    const cx0 = clamp(pt.x, 26, 234);
+    const cy0 = clamp(pt.y, 24, 492);
 
-    for (let i = 0; i < baseCount; i++) {
-      const ox = rand(-10, 10) * intensity;
-      const oy = rand(-10, 10) * intensity;
+    // Helper: coordinates near the impact point, kept inside the figure
+    const place = (ox, oy) => [
+      clamp(cx0 + ox, 22, 238),
+      clamp(cy0 + oy, 20, 496),
+    ];
 
-      if (tool.type === 'sharp') {
-        // Clean cut / slash
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        const len = rand(8, 18) * intensity;
+    // Blood-red coolant droplets left around the wound
+    const addDroplets = (count, spread) => {
+      for (let i = 0; i < count; i++) {
+        const [dx, dy] = place(rand(-spread, spread), rand(-spread, spread));
+        g.appendChild(make('circle', {
+          cx: dx.toFixed(1),
+          cy: dy.toFixed(1),
+          r: (rand(0.9, 2.0) * (0.8 + intensity * 0.25)).toFixed(1),
+          class: 'damage-blood',
+          opacity: rand(0.65, 0.95).toFixed(2),
+        }));
+      }
+    };
+
+    // Blood-red drips running down from the wound
+    const addDrips = (count, baseLen) => {
+      for (let i = 0; i < count; i++) {
+        const sx = clamp(cx0 + rand(-8, 8), 26, 232);
+        const sy = clamp(cy0 + rand(-4, 4), 24, 468);
+        const len = baseLen * rand(0.75, 1.3);
+        g.appendChild(make('line', {
+          x1: sx.toFixed(1),
+          y1: sy.toFixed(1),
+          x2: (sx + rand(-2.5, 2.5)).toFixed(1),
+          y2: Math.min(498, sy + len).toFixed(1),
+          stroke: 'rgba(190, 20, 32, 0.78)',
+          'stroke-width': rand(1.1, 2.2).toFixed(2),
+          'stroke-linecap': 'round',
+        }));
+        g.appendChild(make('circle', {
+          cx: (sx + rand(-1, 1)).toFixed(1),
+          cy: Math.min(498, sy + len).toFixed(1),
+          r: rand(0.9, 1.6).toFixed(1),
+          class: 'damage-blood',
+          opacity: '0.9',
+        }));
+      }
+    };
+
+    if (type === 'sharp') {
+      // ---- CUTS / SLASHES: deep crimson cuts with raw edges and blood drops ----
+      const slashes = 1 + (Math.random() < 0.65 ? 1 : 0) + (intensity > 1.25 ? 1 : 0);
+      for (let s = 0; s < slashes; s++) {
+        const [sx, sy] = place(rand(-9, 9) * intensity, rand(-9, 9) * intensity);
+        const len = rand(10, 19) * (0.75 + intensity * 0.35);
         const ang = rand(-Math.PI, Math.PI);
-        line.setAttribute('x1', (pt.x + ox - Math.cos(ang) * len).toFixed(1));
-        line.setAttribute('y1', (pt.y + oy - Math.sin(ang) * len).toFixed(1));
-        line.setAttribute('x2', (pt.x + ox + Math.cos(ang) * len).toFixed(1));
-        line.setAttribute('y2', (pt.y + oy + Math.sin(ang) * len).toFixed(1));
-        line.setAttribute('class', 'damage-mark');
-        line.style.stroke = '#2a1e10';
-        line.style.strokeWidth = (1.4 + rand(0, 1.2)).toFixed(2);
-        line.style.opacity = String(rand(0.45, 0.85));
-        g.appendChild(line);
+        const x1 = clamp(sx - Math.cos(ang) * len, 20, 240);
+        const y1 = clamp(sy - Math.sin(ang) * len, 18, 498);
+        const x2 = clamp(sx + Math.cos(ang) * len, 20, 240);
+        const y2 = clamp(sy + Math.sin(ang) * len, 18, 498);
 
-        // thin inner cut highlight
-        if (Math.random() < 0.6) {
-          const inner = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          inner.setAttribute('x1', (pt.x + ox - Math.cos(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('y1', (pt.y + oy - Math.sin(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('x2', (pt.x + ox + Math.cos(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('y2', (pt.y + oy + Math.sin(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('class', 'damage-mark');
-          inner.style.stroke = 'rgba(90, 70, 40, 0.8)';
-          inner.style.strokeWidth = '0.8';
-          inner.style.opacity = String(rand(0.3, 0.6));
-          g.appendChild(inner);
-        }
-      } else if (tool.type === 'power') {
-        // Jagged mechanical tear / notch
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const len = rand(7, 14) * intensity;
+        // inflamed red edge around the cut
+        g.appendChild(make('line', {
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          stroke: 'rgba(255, 45, 45, 0.38)',
+          'stroke-width': (4.2 + intensity * 1.1).toFixed(1),
+          'stroke-linecap': 'round',
+        }));
+        // deep cut
+        g.appendChild(make('line', {
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          class: 'damage-mark', stroke: '#6f0a12',
+          'stroke-width': (1.6 + rand(0, 0.9)).toFixed(2),
+          opacity: '0.92',
+        }));
+        // bright wet highlight inside the cut
+        g.appendChild(make('line', {
+          x1: (sx - Math.cos(ang) * len * 0.72).toFixed(1),
+          y1: (sy - Math.sin(ang) * len * 0.72).toFixed(1),
+          x2: (sx + Math.cos(ang) * len * 0.72).toFixed(1),
+          y2: (sy + Math.sin(ang) * len * 0.72).toFixed(1),
+          stroke: '#ff9a9a', 'stroke-width': '0.8', 'stroke-linecap': 'round', opacity: '0.85',
+        }));
+      }
+      addDroplets(2 + Math.floor(intensity), 11 * intensity);
+      addDrips(1 + (Math.random() < 0.35 ? 1 : 0), 14 + intensity * 6);
+
+    } else if (type === 'power') {
+      // ---- MECHANICAL TEARS: jagged ripped notch + dent + coolant ----
+      const tears = 1 + (Math.random() < 0.5 ? 1 : 0);
+      for (let t = 0; t < tears; t++) {
+        const [sx, sy] = place(rand(-7, 7) * intensity, rand(-7, 7) * intensity);
         const ang = rand(-Math.PI, Math.PI);
-        const x1 = pt.x + ox - Math.cos(ang) * len;
-        const y1 = pt.y + oy - Math.sin(ang) * len;
-        const x2 = pt.x + ox + Math.cos(ang) * len;
-        const y2 = pt.y + oy + Math.sin(ang) * len;
-        const mx = (x1 + x2) / 2 + rand(-4, 4);
-        const my = (y1 + y2) / 2 + rand(-4, 4);
-        path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${mx.toFixed(1)} ${my.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
-        path.setAttribute('class', 'damage-mark');
-        path.style.strokeWidth = (1.3 + rand(0, 1)).toFixed(2);
-        path.style.opacity = String(rand(0.35, 0.75));
-        g.appendChild(path);
-
-        if (Math.random() < 0.45) {
-          const dent = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-          dent.setAttribute('cx', (pt.x + ox).toFixed(1));
-          dent.setAttribute('cy', (pt.y + oy).toFixed(1));
-          dent.setAttribute('rx', (rand(2.5, 5) * intensity).toFixed(1));
-          dent.setAttribute('ry', (rand(2, 4.2) * intensity).toFixed(1));
-          dent.setAttribute('class', 'damage-dent');
-          dent.style.opacity = String(rand(0.25, 0.55));
-          g.appendChild(dent);
+        const len = rand(8, 14) * intensity;
+        const steps = 3 + Math.floor(rand(0, 2));
+        let d = '';
+        for (let s = 0; s <= steps; s++) {
+          const k = s / steps - 0.5;
+          const jitter = (s === 0 || s === steps) ? 0 : rand(-4, 4);
+          const x = clamp(sx + Math.cos(ang) * len * 2 * k - Math.sin(ang) * jitter, 20, 240);
+          const y = clamp(sy + Math.sin(ang) * len * 2 * k + Math.cos(ang) * jitter, 18, 498);
+          d += (s === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
         }
-      } else if (tool.type === 'energy') {
-        // Burn/scorch mark + small crack
-        const scorch = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        scorch.setAttribute('cx', (pt.x + ox).toFixed(1));
-        scorch.setAttribute('cy', (pt.y + oy).toFixed(1));
-        scorch.setAttribute('rx', (rand(4, 8) * intensity).toFixed(1));
-        scorch.setAttribute('ry', (rand(3, 6.5) * intensity).toFixed(1));
-        scorch.setAttribute('fill', 'rgba(45, 40, 32, 0.28)');
-        scorch.setAttribute('stroke', 'rgba(90, 78, 50, 0.5)');
-        scorch.setAttribute('stroke-width', '1');
-        scorch.style.opacity = String(rand(0.35, 0.7));
-        g.appendChild(scorch);
+        // raw torn edges
+        g.appendChild(make('path', {
+          d, fill: 'none', stroke: 'rgba(255, 50, 50, 0.4)', 'stroke-width': '4.4',
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        }));
+        // dark rip
+        g.appendChild(make('path', {
+          d, class: 'damage-tear', 'stroke-width': (2.0 + intensity * 0.5).toFixed(2), opacity: '0.95',
+        }));
+        // pale torn edge highlight
+        g.appendChild(make('path', {
+          d, fill: 'none', stroke: '#ffb0a0', 'stroke-width': '0.7', opacity: '0.65',
+          'stroke-linecap': 'round',
+        }));
+        // dented / ripped plate
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rand(4, 7) * intensity * 0.8).toFixed(1),
+          ry: (rand(3, 5.5) * intensity * 0.8).toFixed(1),
+          fill: 'rgba(40, 48, 58, 0.3)', stroke: 'rgba(20, 25, 32, 0.5)', 'stroke-width': '1',
+        }));
+      }
+      addDroplets(2 + Math.floor(intensity), 10 * intensity);
+      addDrips(1, 12 + intensity * 5);
 
-        const crack = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        const pts = [];
-        let cx = pt.x + ox + rand(-2, 2);
-        let cy = pt.y + oy + rand(-2, 2);
-        const segs = 2 + Math.floor(rand(0, 3));
-        for (let s = 0; s < segs; s++) {
-          pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
-          cx += rand(-7, 7) * intensity;
-          cy += rand(-7, 7) * intensity;
-        }
-        crack.setAttribute('points', pts.join(' '));
-        crack.setAttribute('class', 'damage-crack');
-        crack.style.opacity = String(rand(0.3, 0.65));
-        g.appendChild(crack);
-      } else if (tool.type === 'blast') {
-        // Blast crater + cracks
-        const crater = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        crater.setAttribute('cx', (pt.x + ox).toFixed(1));
-        crater.setAttribute('cy', (pt.y + oy).toFixed(1));
-        crater.setAttribute('rx', (rand(5, 10) * intensity).toFixed(1));
-        crater.setAttribute('ry', (rand(4, 8) * intensity).toFixed(1));
-        crater.setAttribute('fill', 'rgba(35, 28, 18, 0.22)');
-        crater.setAttribute('stroke', 'rgba(70, 52, 30, 0.55)');
-        crater.setAttribute('stroke-width', '1.2');
-        g.appendChild(crater);
-
-        const rays = 3 + Math.floor(rand(0, 3));
-        for (let r = 0; r < rays; r++) {
-          const crack = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-          const pts = [];
-          let cx = pt.x + ox;
-          let cy = pt.y + oy;
-          const ang = rand(0, Math.PI * 2);
-          const segs = 2 + Math.floor(rand(0, 2));
-          for (let s = 0; s < segs; s++) {
-            pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
-            cx += Math.cos(ang) * rand(4, 10) * intensity + rand(-3, 3);
-            cy += Math.sin(ang) * rand(4, 10) * intensity + rand(-3, 3);
-          }
-          crack.setAttribute('points', pts.join(' '));
-          crack.setAttribute('class', 'damage-crack');
-          crack.style.opacity = String(rand(0.35, 0.75));
-          g.appendChild(crack);
+    } else if (type === 'energy') {
+      // ---- BURNS / SCORCHES (or frost for cryo weapons) ----
+      const [sx, sy] = place(rand(-4, 4) * intensity, rand(-4, 4) * intensity);
+      if (isCryo) {
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rand(7, 10) * intensity).toFixed(1),
+          ry: (rand(5, 8) * intensity).toFixed(1),
+          fill: 'rgba(200, 238, 255, 0.4)', stroke: 'rgba(225, 246, 255, 0.85)', 'stroke-width': '1',
+        }));
+        for (let k = 0; k < 4; k++) {
+          const a = rand(0, Math.PI * 2);
+          const l = rand(4, 9) * intensity;
+          g.appendChild(make('line', {
+            x1: sx.toFixed(1), y1: sy.toFixed(1),
+            x2: (sx + Math.cos(a) * l).toFixed(1), y2: (sy + Math.sin(a) * l).toFixed(1),
+            stroke: '#eaf8ff', 'stroke-width': '1.1', 'stroke-linecap': 'round', opacity: '0.8',
+          }));
         }
       } else {
-        // Blunt / heavy dent
-        const dent = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        dent.setAttribute('cx', (pt.x + ox).toFixed(1));
-        dent.setAttribute('cy', (pt.y + oy).toFixed(1));
-        dent.setAttribute('rx', (rand(3.5, 7) * intensity).toFixed(1));
-        dent.setAttribute('ry', (rand(2.8, 5.5) * intensity).toFixed(1));
-        dent.setAttribute('class', 'damage-dent');
-        dent.style.opacity = String(rand(0.28, 0.6));
-        g.appendChild(dent);
-
-        // rim highlight
-        const rim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const rx = rand(3.5, 7) * intensity;
-        const ry = rand(2.8, 5.5) * intensity;
-        const sx = pt.x + ox - rx * 0.7;
-        const sy = pt.y + oy - ry * 0.2;
-        const ex = pt.x + ox + rx * 0.2;
-        const ey = pt.y + oy - ry * 0.8;
-        rim.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${(pt.x + ox - rx * 0.1).toFixed(1)} ${(pt.y + oy - ry).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-        rim.setAttribute('fill', 'none');
-        rim.setAttribute('stroke', 'rgba(90, 65, 30, 0.45)');
-        rim.setAttribute('stroke-width', '1');
-        g.appendChild(rim);
+        // scorched burn with glowing ember rim
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rand(6, 9) * intensity).toFixed(1),
+          ry: (rand(4.5, 7) * intensity).toFixed(1),
+          class: 'damage-soot', opacity: '0.9',
+        }));
+        g.appendChild(make('ellipse', {
+          cx: (sx + rand(-2, 2)).toFixed(1), cy: (sy + rand(-2, 2)).toFixed(1),
+          rx: (rand(2.5, 4.5) * intensity).toFixed(1),
+          ry: (rand(2, 3.5) * intensity).toFixed(1),
+          fill: 'rgba(8, 6, 5, 0.65)',
+        }));
+        // soot flecks around
+        const flecks = 3 + Math.floor(rand(0, 3));
+        for (let k = 0; k < flecks; k++) {
+          const a = rand(0, Math.PI * 2);
+          const r = rand(5, 11) * intensity;
+          g.appendChild(make('circle', {
+            cx: clamp(sx + Math.cos(a) * r, 22, 238).toFixed(1),
+            cy: clamp(sy + Math.sin(a) * r, 20, 496).toFixed(1),
+            r: rand(0.9, 2.1).toFixed(1),
+            fill: 'rgba(14, 10, 8, 0.65)',
+          }));
+        }
+        // glowing cracks
+        for (let c = 0; c < 2; c++) {
+          const pts = [];
+          let cx = sx;
+          let cy = sy;
+          const a0 = rand(0, Math.PI * 2);
+          const segs = 3 + Math.floor(rand(0, 2));
+          for (let s = 0; s < segs; s++) {
+            pts.push(clamp(cx, 20, 240).toFixed(1) + ',' + clamp(cy, 18, 498).toFixed(1));
+            cx += Math.cos(a0) * rand(4, 9) * intensity + rand(-4, 4);
+            cy += Math.sin(a0) * rand(4, 9) * intensity + rand(-4, 4);
+          }
+          g.appendChild(make('polyline', {
+            points: pts.join(' '), fill: 'none', stroke: '#ff7a2a',
+            'stroke-width': (1.2 + rand(0, 0.5)).toFixed(2),
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.85',
+          }));
+        }
       }
-    }
+      addDroplets(1 + Math.floor(intensity * 0.7), 9 * intensity);
 
-    // Red coolant stain that stays (visual trace)
-    const stain = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-    stain.setAttribute('cx', (pt.x + rand(-4, 4)).toFixed(1));
-    stain.setAttribute('cy', (pt.y + rand(-2, 6)).toFixed(1));
-    stain.setAttribute('rx', (rand(3, 7) * intensity).toFixed(1));
-    stain.setAttribute('ry', (rand(2, 5) * intensity).toFixed(1));
-    stain.setAttribute('fill', 'rgba(224, 45, 45, 0.24)');
-    stain.setAttribute('stroke', 'rgba(255, 120, 120, 0.22)');
-    stain.setAttribute('stroke-width', '0.8');
-    g.appendChild(stain);
+    } else if (type === 'blast') {
+      // ---- EXPLOSION MARKS: ragged soot burst + embers + cracks + coolant pool ----
+      const [sx, sy] = place(rand(-3, 3), rand(-3, 3));
+      const R = Math.min(26, rand(10, 14) * intensity * 0.8);
 
-    // Small drip line for coolant
-    if (Math.random() < 0.7) {
-      const drip = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      const dx = pt.x + rand(-5, 5);
-      const dy = pt.y + rand(0, 6);
-      drip.setAttribute('x1', dx.toFixed(1));
-      drip.setAttribute('y1', dy.toFixed(1));
-      drip.setAttribute('x2', (dx + rand(-2, 2)).toFixed(1));
-      drip.setAttribute('y2', (dy + rand(8, 20) * (0.6 + intensity * 0.2)).toFixed(1));
-      drip.setAttribute('stroke', 'rgba(235, 60, 60, 0.4)');
-      drip.setAttribute('stroke-width', (rand(1, 2.2)).toFixed(2));
-      drip.setAttribute('stroke-linecap', 'round');
-      g.appendChild(drip);
+      let star = '';
+      const spikes = 9 + Math.floor(rand(0, 4));
+      for (let k = 0; k < spikes * 2; k++) {
+        const a = (k / (spikes * 2)) * Math.PI * 2 + rand(-0.12, 0.12);
+        const rr = k % 2 === 0 ? R * rand(0.85, 1.2) : R * rand(0.4, 0.58);
+        const x = clamp(sx + Math.cos(a) * rr, 20, 240);
+        const y = clamp(sy + Math.sin(a) * rr, 18, 498);
+        star += (k === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      star += ' Z';
+      g.appendChild(make('path', {
+        d: star, fill: 'rgba(18, 13, 10, 0.42)', stroke: 'rgba(255, 100, 40, 0.35)', 'stroke-width': '1',
+      }));
+      g.appendChild(make('ellipse', {
+        cx: sx.toFixed(1), cy: sy.toFixed(1),
+        rx: (R * 0.55).toFixed(1), ry: (R * 0.45).toFixed(1),
+        fill: 'none', stroke: 'rgba(255, 130, 50, 0.55)', 'stroke-width': '1.4',
+      }));
+      g.appendChild(make('ellipse', {
+        cx: sx.toFixed(1), cy: sy.toFixed(1),
+        rx: (R * 0.42).toFixed(1), ry: (R * 0.34).toFixed(1),
+        fill: 'rgba(6, 4, 4, 0.72)',
+      }));
+
+      // radial cracks
+      const rays = 4 + Math.floor(rand(0, 3));
+      for (let r = 0; r < rays; r++) {
+        const a = (r / rays) * Math.PI * 2 + rand(-0.4, 0.4);
+        const pts = [];
+        let cx = sx + Math.cos(a) * R * 0.3;
+        let cy = sy + Math.sin(a) * R * 0.3;
+        for (let s = 0; s < 3; s++) {
+          pts.push(clamp(cx, 20, 240).toFixed(1) + ',' + clamp(cy, 18, 498).toFixed(1));
+          cx += Math.cos(a) * rand(5, 10) * intensity * 0.7 + rand(-3, 3);
+          cy += Math.sin(a) * rand(5, 10) * intensity * 0.7 + rand(-3, 3);
+        }
+        g.appendChild(make('polyline', {
+          points: pts.join(' '), class: 'damage-crack', opacity: rand(0.55, 0.85).toFixed(2),
+        }));
+      }
+
+      // embers
+      for (let e = 0; e < 4; e++) {
+        const a = rand(0, Math.PI * 2);
+        const rr = R * rand(0.5, 1.1);
+        g.appendChild(make('circle', {
+          cx: clamp(sx + Math.cos(a) * rr, 22, 238).toFixed(1),
+          cy: clamp(sy + Math.sin(a) * rr, 20, 496).toFixed(1),
+          r: rand(0.9, 2).toFixed(1),
+          fill: Math.random() < 0.5 ? '#ff8a3d' : '#ffd27a',
+          opacity: '0.9',
+        }));
+      }
+
+      // red coolant pool at the crater edge
+      g.appendChild(make('ellipse', {
+        cx: clamp(sx + rand(-4, 4), 24, 236).toFixed(1),
+        cy: clamp(sy + R * 0.45, 22, 492).toFixed(1),
+        rx: (rand(3, 6) * intensity * 0.7).toFixed(1),
+        ry: (rand(1.8, 3.2) * intensity * 0.7).toFixed(1),
+        fill: 'rgba(190, 20, 32, 0.45)', stroke: 'rgba(255, 120, 120, 0.3)', 'stroke-width': '0.8',
+      }));
+
+      addDroplets(3 + Math.floor(intensity), 14 * intensity);
+      addDrips(1 + (Math.random() < 0.5 ? 1 : 0), 14 + intensity * 4);
+
+    } else {
+      // ---- BLUNT / HEAVY: layered purple-red bruise, swelling, petechiae, splits ----
+      const hits = type === 'heavy' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 1;
+      for (let h = 0; h < hits; h++) {
+        const [sx, sy] = place(rand(-5, 5) * intensity, rand(-5, 5) * intensity);
+        const rx = Math.min(18, rand(5.5, 8.5) * intensity * 0.85);
+        const ry = rx * rand(0.62, 0.82);
+        const rotAngle = rand(-35, 35);
+        const rotT = `rotate(${rotAngle.toFixed(1)} ${sx.toFixed(1)} ${sy.toFixed(1)})`;
+
+        // bruised halo
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rx * 1.35).toFixed(1), ry: (ry * 1.35).toFixed(1),
+          fill: 'rgba(128, 42, 104, 0.24)', stroke: 'rgba(180, 60, 110, 0.32)',
+          'stroke-width': '1', transform: rotT,
+        }));
+        // purple-red bruise core
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: rx.toFixed(1), ry: ry.toFixed(1),
+          class: 'damage-bruise', opacity: rand(0.55, 0.8).toFixed(2), transform: rotT,
+        }));
+        // dark center
+        g.appendChild(make('ellipse', {
+          cx: (sx + rand(-1, 1)).toFixed(1), cy: (sy + rand(-1, 1)).toFixed(1),
+          rx: (rx * 0.45).toFixed(1), ry: (ry * 0.45).toFixed(1),
+          fill: 'rgba(64, 14, 42, 0.45)', transform: rotT,
+        }));
+        // swelling highlight
+        g.appendChild(make('ellipse', {
+          cx: (sx - rx * 0.25).toFixed(1), cy: (sy - ry * 0.35).toFixed(1),
+          rx: (rx * 0.32).toFixed(1), ry: (ry * 0.2).toFixed(1),
+          fill: 'rgba(255, 150, 160, 0.28)', transform: rotT,
+        }));
+        // petechiae (tiny broken capillaries)
+        const petech = 2 + Math.floor(rand(0, 2));
+        for (let d = 0; d < petech; d++) {
+          const a = rand(0, Math.PI * 2);
+          const rr = rand(0.5, 1.1);
+          g.appendChild(make('circle', {
+            cx: clamp(sx + Math.cos(a) * rx * rr, 22, 238).toFixed(1),
+            cy: clamp(sy + Math.sin(a) * ry * rr, 20, 496).toFixed(1),
+            r: rand(0.6, 1.2).toFixed(1),
+            fill: 'rgba(122, 16, 38, 0.75)',
+          }));
+        }
+        // heavy hit: the skin / suit splits at the center of the bruise
+        if (type === 'heavy' || intensity > 1.45) {
+          g.appendChild(make('path', {
+            d: `M ${(sx - rx * 0.45).toFixed(1)} ${sy.toFixed(1)} ` +
+               `L ${(sx - rx * 0.1).toFixed(1)} ${(sy - ry * 0.12).toFixed(1)} ` +
+               `L ${(sx + rx * 0.2).toFixed(1)} ${(sy + ry * 0.08).toFixed(1)} ` +
+               `L ${(sx + rx * 0.55).toFixed(1)} ${(sy - ry * 0.05).toFixed(1)}`,
+            fill: 'none', stroke: '#6f0a12', 'stroke-width': '1.6',
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.85',
+          }));
+        }
+      }
+      addDroplets(1 + Math.floor(intensity * 0.7), 8 * intensity);
+      if (Math.random() < 0.65) addDrips(1, 9 + intensity * 4);
     }
 
     damageMarksEl.appendChild(g);
@@ -2857,7 +3116,9 @@ body.crop-open {
   }
 
   function fxLoop(now) {
-    const dt = Math.min(0.04, (now - lastFxTime) / 1000); // cap delta
+    // rAF timestamp can be slightly earlier than performance.now() captured
+    // when the loop was scheduled, so clamp the delta to a non-negative range.
+    const dt = clamp((now - lastFxTime) / 1000, 0, 0.04);
     lastFxTime = now;
 
     resizeFxCanvas();
@@ -2880,9 +3141,9 @@ body.crop-open {
 
       if (p.type === 'ring') {
         // expanding ring
-        const t = 1 - (p.life / p.maxLife);
-        const radius = p.size + t * 26;
-        const alpha = (1 - t) * 0.7;
+        const t = clamp(1 - (p.life / p.maxLife), 0, 1);
+        const radius = Math.max(0.5, p.size + t * 26);
+        const alpha = Math.max(0, (1 - t) * 0.7);
         fxCtx.beginPath();
         fxCtx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         fxCtx.strokeStyle = `rgba(255, 110, 110, ${alpha.toFixed(3)})`;

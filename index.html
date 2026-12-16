@@ -116,32 +116,49 @@
               <p class="speech-bubble-text" id="speechText">...</p>
             </div>
 
-            <!-- Crash test dummy (front view) SVG -->
-            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен для краш-тестов VITA">
+            <!-- Crash test dummy (front view) SVG: humanoid "Vita" android -->
+            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен Вита — девушка-андроид для краш-тестов">
               <defs>
                 <linearGradient id="skinGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#f2c94a"/>
-                  <stop offset="100%" stop-color="#d89a1e"/>
+                  <stop offset="0%" stop-color="#f8d5ae"/>
+                  <stop offset="60%" stop-color="#ecbc90"/>
+                  <stop offset="100%" stop-color="#d79c6e"/>
                 </linearGradient>
                 <linearGradient id="skinGrad2" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#eab93a"/>
-                  <stop offset="100%" stop-color="#c98514"/>
+                  <stop offset="0%" stop-color="#f1c49c"/>
+                  <stop offset="100%" stop-color="#cf9668"/>
                 </linearGradient>
-                <linearGradient id="metalGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#8a8f96"/>
-                  <stop offset="100%" stop-color="#5c6168"/>
+                <linearGradient id="skinShade" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#d9a377"/>
+                  <stop offset="100%" stop-color="#b67d52"/>
+                </linearGradient>
+                <linearGradient id="hairGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#4d2f27"/>
+                  <stop offset="100%" stop-color="#221412"/>
+                </linearGradient>
+                <linearGradient id="hairGrad2" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#6b3d30"/>
+                  <stop offset="100%" stop-color="#35201b"/>
+                </linearGradient>
+                <linearGradient id="suitGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#f7f9fb"/>
+                  <stop offset="100%" stop-color="#bcc6d1"/>
+                </linearGradient>
+                <linearGradient id="armorGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#48525f"/>
+                  <stop offset="100%" stop-color="#222830"/>
                 </linearGradient>
                 <linearGradient id="jointGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#6f757d"/>
-                  <stop offset="100%" stop-color="#3f444b"/>
+                  <stop offset="0%" stop-color="#4c5561"/>
+                  <stop offset="100%" stop-color="#21262e"/>
+                </linearGradient>
+                <linearGradient id="bootGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#3a434e"/>
+                  <stop offset="100%" stop-color="#15191e"/>
                 </linearGradient>
                 <filter id="dummyShadow" x="-10%" y="-5%" width="130%" height="120%">
                   <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
                 </filter>
-                <pattern id="hazard" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <rect width="10" height="20" fill="#1a1a1a"/>
-                  <rect x="10" width="10" height="20" fill="#f0b429"/>
-                </pattern>
                 <clipPath id="faceClip">
                   <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z"/>
                 </clipPath>
@@ -149,134 +166,172 @@
 
               <g id="dummyRoot" filter="url(#dummyShadow)">
                 <!-- shadow on floor -->
-                <ellipse cx="130" cy="498" rx="95" ry="14" fill="#000" opacity="0.25"/>
+                <ellipse cx="130" cy="497" rx="86" ry="11" fill="#000" opacity="0.3"/>
 
-                <!-- legs -->
+                <!-- legs (feet are part of the leg groups so they move with steps) -->
                 <g id="part-left-leg">
-                  <rect x="96" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
-                  <rect x="94" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <rect x="94" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <circle cx="109" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <circle cx="109" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <!-- knee joint -->
-                  <rect x="92" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                  <path d="M99 326 C96 350 97 376 101 400 L121 400 C124 376 126 350 124 326 Z" fill="url(#skinGrad2)"/>
+                  <path d="M104 336 C102 354 103 376 106 394" fill="none" stroke="rgba(255,236,214,0.35)" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M120 332 C122 352 121 376 118 398" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- knee pad -->
+                  <ellipse cx="111" cy="404" rx="11" ry="9" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                  <circle cx="111" cy="404" r="2.8" fill="#f0b429" opacity="0.85"/>
+                  <!-- calf -->
+                  <path d="M100 408 C95 424 96 446 102 468 L116 468 C120 448 122 426 118 410 Z" fill="url(#skinGrad2)"/>
+                  <path d="M116 414 C118 432 117 450 113 466" fill="none" stroke="rgba(120,80,50,0.24)" stroke-width="2" stroke-linecap="round"/>
+                  <!-- boot -->
+                  <path d="M99 461 L118 461 L119 469 L99 469 Z" fill="#2f3742"/>
+                  <path d="M100 467 L119 467 L120 487 C120 494 116 498 108 498 L95 498 C89 498 87 492 92 486 L99 478 Z" fill="url(#bootGrad)" stroke="#14181d" stroke-width="1"/>
+                  <path d="M91 493 L120 493" stroke="#f0b429" stroke-width="2.2" opacity="0.85" stroke-linecap="round"/>
+                  <path d="M96 482 C99 479 104 477 108 476" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round"/>
                 </g>
                 <g id="part-right-leg">
-                  <rect x="138" y="350" width="26" height="95" rx="8" fill="url(#skinGrad2)"/>
-                  <rect x="136" y="380" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <rect x="136" y="410" width="30" height="10" rx="2" fill="#1f1f1f" opacity="0.18"/>
-                  <circle cx="151" cy="365" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <circle cx="151" cy="435" r="4" fill="#1a1a1a" opacity="0.25"/>
-                  <rect x="134" y="398" width="34" height="16" rx="5" fill="url(#jointGrad)"/>
+                  <g transform="translate(260 0) scale(-1 1)">
+                    <path d="M99 326 C96 350 97 376 101 400 L121 400 C124 376 126 350 124 326 Z" fill="url(#skinGrad2)"/>
+                    <path d="M104 336 C102 354 103 376 106 394" fill="none" stroke="rgba(255,236,214,0.35)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M120 332 C122 352 121 376 118 398" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="111" cy="404" rx="11" ry="9" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                    <circle cx="111" cy="404" r="2.8" fill="#f0b429" opacity="0.85"/>
+                    <path d="M100 408 C95 424 96 446 102 468 L116 468 C120 448 122 426 118 410 Z" fill="url(#skinGrad2)"/>
+                    <path d="M116 414 C118 432 117 450 113 466" fill="none" stroke="rgba(120,80,50,0.24)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M99 461 L118 461 L119 469 L99 469 Z" fill="#2f3742"/>
+                    <path d="M100 467 L119 467 L120 487 C120 494 116 498 108 498 L95 498 C89 498 87 492 92 486 L99 478 Z" fill="url(#bootGrad)" stroke="#14181d" stroke-width="1"/>
+                    <path d="M91 493 L120 493" stroke="#f0b429" stroke-width="2.2" opacity="0.85" stroke-linecap="round"/>
+                    <path d="M96 482 C99 479 104 477 108 476" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
                 </g>
 
-                <!-- feet -->
-                <g id="part-feet">
-                  <path d="M88 442 L126 442 L128 475 L84 475 Z" fill="#5a5f66" rx="4"/>
-                  <path d="M132 442 L170 442 L174 475 L130 475 Z" fill="#5a5f66"/>
-                  <rect x="84" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
-                  <rect x="130" y="470" width="44" height="10" rx="3" fill="#3e4349"/>
-                </g>
-
-                <!-- pelvis / hip joint -->
+                <!-- pelvis / hips (dark crash-test shorts with a gold belt) -->
                 <g id="part-pelvis">
-                  <rect x="92" y="320" width="76" height="38" rx="10" fill="url(#metalGrad)"/>
-                  <rect x="100" y="328" width="60" height="6" rx="2" fill="#2f343a" opacity="0.35"/>
-                  <circle cx="109" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
-                  <circle cx="151" cy="352" r="7" fill="#3b4046" stroke="#2a2e33" stroke-width="2"/>
-                  <rect x="122" y="340" width="16" height="20" rx="3" fill="#2f343a" opacity="0.4"/>
+                  <path d="M101 300 C110 296 120 294 130 294 C140 294 150 296 159 300 C165 314 165 331 158 344 C150 351 140 353 130 353 C120 353 110 351 102 344 C95 331 95 314 101 300 Z" fill="url(#armorGrad)" stroke="#161b21" stroke-width="1"/>
+                  <path d="M99 302 C112 296 148 296 161 302 L162 312 C148 305 112 305 98 312 Z" fill="#f0b429"/>
+                  <rect x="125" y="300" width="10" height="11" rx="2.5" fill="#20262d" stroke="#f0b429" stroke-width="1.2"/>
+                  <circle cx="130" cy="305.5" r="2" fill="#f0b429"/>
+                  <path d="M105 318 C108 330 114 340 122 346" fill="none" stroke="rgba(0,0,0,0.4)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M155 318 C152 330 146 340 138 346" fill="none" stroke="rgba(0,0,0,0.4)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M120 336 C126 333 134 333 140 336" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.4" stroke-linecap="round"/>
                 </g>
 
-                <!-- torso -->
-                <g id="part-torso">
-                  <path d="M88 165 L172 165 L178 245 L170 325 L90 325 L82 245 Z" fill="url(#skinGrad)"/>
-                  <!-- chest markings -->
-                  <circle cx="130" cy="215" r="18" fill="none" stroke="#a06110" stroke-width="2" opacity="0.7"/>
-                  <circle cx="130" cy="215" r="5" fill="#a06110" opacity="0.7"/>
-                  <path d="M130 197 L130 233 M112 215 L148 215" stroke="#a06110" stroke-width="1.5" opacity="0.6"/>
-                  <!-- sternum / panel lines -->
-                  <path d="M130 165 L130 320" stroke="#b07018" stroke-width="1.5" opacity="0.35"/>
-                  <path d="M96 255 L164 255" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
-                  <path d="M96 285 L164 285" stroke="#b07018" stroke-width="1.5" opacity="0.25"/>
-                  <!-- shoulder mounts -->
-                  <rect x="78" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
-                  <rect x="164" y="170" width="18" height="28" rx="5" fill="url(#metalGrad)"/>
-                  <!-- VITA label plate -->
-                  <rect x="104" y="268" width="52" height="28" rx="4" fill="#2f2a1f" opacity="0.8"/>
-                  <text x="130" y="284" font-family="Tektur, sans-serif" font-size="11" font-weight="700" fill="#f0c44a" text-anchor="middle" letter-spacing="2">VITA</text>
-                  <text x="130" y="293" font-family="IBM Plex Sans, sans-serif" font-size="5.5" fill="#d8c89a" text-anchor="middle" letter-spacing="1.5">MK-04 DUMMY</text>
-                  <!-- hazard stripe at bottom of torso -->
-                  <rect x="92" y="308" width="76" height="10" rx="2" fill="url(#hazard)" opacity="0.55"/>
+                <!-- arms (drawn behind torso so shoulders tuck under it) -->
+                <g id="part-left-arm">
+                  <!-- upper arm -->
+                  <path d="M70 172 C78 164 92 166 96 180 C99 198 97 218 91 238 L74 236 C68 214 64 190 70 172 Z" fill="url(#skinGrad2)"/>
+                  <path d="M74 180 C79 174 88 175 92 183" fill="none" stroke="rgba(255,236,214,0.4)" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M90 194 C93 208 92 222 88 236" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- forearm -->
+                  <path d="M74 240 C68 262 64 288 66 311 L84 314 C85 291 88 267 92 244 Z" fill="url(#skinGrad2)"/>
+                  <path d="M71 262 C69 278 68 294 69 306" fill="none" stroke="rgba(255,236,214,0.32)" stroke-width="2" stroke-linecap="round"/>
+                  <!-- elbow pad -->
+                  <ellipse cx="83" cy="241" rx="10.5" ry="8.5" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                  <circle cx="83" cy="241" r="2.6" fill="#f0b429" opacity="0.85"/>
+                  <!-- wrist band -->
+                  <path d="M65 308 L85 312 L84 321 L64 317 Z" fill="#2f3742"/>
+                  <circle cx="74.5" cy="314.5" r="1.8" fill="#f0b429" opacity="0.85"/>
+                  <!-- hand -->
+                  <path d="M64 320 C59 333 60 346 67 354 C72 359 80 358 83 351 C86 342 85 331 83 321 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                  <path d="M82 330 C90 334 92 344 86 350 C84 345 83 340 79 336 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                  <path d="M69 342 L71 354 M75 343 L77 356 M80 342 L81 352" fill="none" stroke="rgba(140,90,60,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+                </g>
+                <g id="part-right-arm">
+                  <g transform="translate(260 0) scale(-1 1)">
+                    <path d="M70 172 C78 164 92 166 96 180 C99 198 97 218 91 238 L74 236 C68 214 64 190 70 172 Z" fill="url(#skinGrad2)"/>
+                    <path d="M74 180 C79 174 88 175 92 183" fill="none" stroke="rgba(255,236,214,0.4)" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M90 194 C93 208 92 222 88 236" fill="none" stroke="rgba(120,80,50,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M74 240 C68 262 64 288 66 311 L84 314 C85 291 88 267 92 244 Z" fill="url(#skinGrad2)"/>
+                    <path d="M71 262 C69 278 68 294 69 306" fill="none" stroke="rgba(255,236,214,0.32)" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="83" cy="241" rx="10.5" ry="8.5" fill="url(#jointGrad)" stroke="#1b2026" stroke-width="1"/>
+                    <circle cx="83" cy="241" r="2.6" fill="#f0b429" opacity="0.85"/>
+                    <path d="M65 308 L85 312 L84 321 L64 317 Z" fill="#2f3742"/>
+                    <circle cx="74.5" cy="314.5" r="1.8" fill="#f0b429" opacity="0.85"/>
+                    <path d="M64 320 C59 333 60 346 67 354 C72 359 80 358 83 351 C86 342 85 331 83 321 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                    <path d="M82 330 C90 334 92 344 86 350 C84 345 83 340 79 336 Z" fill="url(#skinGrad2)" stroke="#b47c54" stroke-width="0.8"/>
+                    <path d="M69 342 L71 354 M75 343 L77 356 M80 342 L81 352" fill="none" stroke="rgba(140,90,60,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
                 </g>
 
                 <!-- neck -->
                 <g id="part-neck">
-                  <rect x="116" y="138" width="28" height="32" rx="6" fill="#7a5a2a"/>
-                  <rect x="112" y="152" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
-                  <rect x="112" y="162" width="36" height="8" rx="3" fill="url(#jointGrad)"/>
+                  <path d="M117 128 L143 128 C143 144 144 155 146 164 C140 170 120 170 114 164 C116 155 117 144 117 128 Z" fill="url(#skinShade)"/>
+                  <path d="M119 134 C119 146 118 156 116 163" fill="none" stroke="rgba(255,230,205,0.25)" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- torso (fitted light crash-test suit) -->
+                <g id="part-torso">
+                  <path d="M130 160 C118 160 106 164 98 170 C90 180 88 196 92 212 C95 228 101 240 106 252 C102 268 101 284 103 300 C103 304 104 306 106 308 C118 314 142 314 154 308 C156 306 157 304 157 300 C159 284 158 268 154 252 C159 240 165 228 168 212 C172 196 170 180 162 170 C154 164 142 160 130 160 Z" fill="url(#suitGrad)"/>
+                  <!-- side shading -->
+                  <path d="M98 170 C90 180 88 196 92 212 C95 228 101 240 106 252 C102 268 101 284 103 300 C103 304 104 306 106 308 L113 310 C109 302 108 290 109 276 C110 264 112 256 113 252 C108 240 101 226 97 212 C94 198 95 184 101 174 Z" fill="rgba(30,42,58,0.16)"/>
+                  <path d="M162 170 C170 180 172 196 168 212 C165 228 159 240 154 252 C158 268 159 284 157 300 C157 304 156 306 154 308 L147 310 C151 302 152 290 151 276 C150 264 148 256 147 252 C152 240 159 226 163 212 C166 198 165 184 159 174 Z" fill="rgba(30,42,58,0.16)"/>
+                  <!-- center seam and waist seam -->
+                  <path d="M130 188 L130 310" fill="none" stroke="rgba(52,66,84,0.32)" stroke-width="1.2"/>
+                  <path d="M106 254 C116 260 144 260 154 254" fill="none" stroke="rgba(52,66,84,0.28)" stroke-width="1.4"/>
+                  <!-- bust shaping -->
+                  <path d="M98 220 C106 231 119 232 129 224" fill="none" stroke="rgba(52,66,84,0.3)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M162 220 C154 231 141 232 131 224" fill="none" stroke="rgba(52,66,84,0.3)" stroke-width="1.6" stroke-linecap="round"/>
+                  <!-- collar / shoulder yoke -->
+                  <path d="M111 159 C117 171 123 177 130 179 C137 177 143 171 149 159 L161 166 C154 180 143 188 130 190 C117 188 106 180 99 166 Z" fill="#2e3640" stroke="#1a2028" stroke-width="0.8"/>
+                  <path d="M113 163 C118 172 124 177 130 180 C136 177 142 172 147 163" fill="none" stroke="rgba(240,180,41,0.65)" stroke-width="1.4" stroke-linecap="round"/>
+                  <!-- chest sensor -->
+                  <circle cx="130" cy="208" r="16" fill="rgba(240,180,41,0.1)"/>
+                  <circle cx="130" cy="208" r="11.5" fill="none" stroke="#d09a1e" stroke-width="2"/>
+                  <circle cx="130" cy="208" r="4.2" fill="#d09a1e"/>
+                  <path d="M130 196.5 L130 219.5 M118.5 208 L141.5 208" stroke="#d09a1e" stroke-width="1.2" opacity="0.8"/>
+                  <!-- VITA label plate -->
+                  <rect x="107" y="262" width="46" height="27" rx="5" fill="#252b33" opacity="0.94" stroke="#f0b429" stroke-width="0.8"/>
+                  <text x="130" y="276" font-family="Tektur, sans-serif" font-size="10.5" font-weight="700" fill="#f5c84b" text-anchor="middle" letter-spacing="2.2">VITA</text>
+                  <text x="130" y="285" font-family="IBM Plex Sans, sans-serif" font-size="4.3" font-weight="600" fill="#cfd6de" text-anchor="middle" letter-spacing="0.5">MK-04 ANDROID</text>
+                  <!-- hem -->
+                  <path d="M104 300 C116 306 144 306 156 300" fill="none" stroke="rgba(46,54,64,0.5)" stroke-width="2" stroke-linecap="round"/>
                 </g>
 
                 <!-- head -->
                 <g id="part-head">
-                  <path d="M92 72 C92 42 108 28 130 28 C152 28 168 42 168 72 L168 118 C168 136 152 148 130 148 C108 148 92 136 92 118 Z" fill="url(#skinGrad)"/>
-                  <!-- face panel -->
-                  <path d="M100 78 C100 58 112 48 130 48 C148 48 160 58 160 78 L160 112 C160 126 148 136 130 136 C112 136 100 126 100 112 Z" fill="#e7bf52" opacity="0.55"/>
+                  <!-- hair (back volume) -->
+                  <path d="M130 22 C158 22 174 42 173 72 C173 90 170 108 165 124 C163 134 161 143 157 150 C153 140 152 124 150 108 L110 108 C108 124 107 140 103 150 C99 143 97 134 95 124 C90 108 87 90 87 72 C86 42 102 22 130 22 Z" fill="url(#hairGrad)"/>
+                  <!-- side hair locks -->
+                  <path d="M97 66 C93 84 94 106 101 128 C96 116 91 98 92 80 C92.5 74 94 69 97 66 Z" fill="url(#hairGrad2)"/>
+                  <path d="M163 66 C167 84 166 106 159 128 C164 116 169 98 168 80 C167.5 74 166 69 163 66 Z" fill="url(#hairGrad2)"/>
+                  <!-- ears -->
+                  <ellipse cx="95" cy="94" rx="5.5" ry="8.5" fill="#e3ae82" stroke="#bd865b" stroke-width="0.8"/>
+                  <ellipse cx="165" cy="94" rx="5.5" ry="8.5" fill="#e3ae82" stroke="#bd865b" stroke-width="0.8"/>
+                  <!-- face -->
+                  <path d="M98 68 C98 46 112 34 130 34 C148 34 162 46 162 68 L162 96 C162 122 148 146 130 146 C112 146 98 122 98 96 Z" fill="url(#skinGrad)"/>
+                  <path d="M100 104 C103 124 115 140 130 142 C145 140 157 124 160 104 C157 122 146 137 130 139 C114 137 103 122 100 104 Z" fill="rgba(170,105,65,0.22)"/>
+                  <!-- fringe -->
+                  <path d="M96 70 C95 44 110 24 130 24 C152 24 166 44 165 70 C160 58 152 51 142 50 C137 59 128 63 117 60 C108 62 101 66 96 70 Z" fill="url(#hairGrad2)"/>
+                  <path d="M110 38 C121 30 139 30 150 38" fill="none" stroke="rgba(255,200,160,0.28)" stroke-width="2.2" stroke-linecap="round"/>
                   <!-- user photo on the face -->
                   <g id="facePhotoGroup" clip-path="url(#faceClip)" style="display:none">
                     <rect x="100" y="48" width="60" height="88" fill="#e7bf52"/>
                     <image id="facePhoto" x="100" y="48" width="60" height="88" preserveAspectRatio="xMidYMid slice"/>
                   </g>
+                  <!-- default face -->
                   <g id="faceDefault">
-                    <!-- eye/visor markings -->
-                    <path d="M106 86 L126 86 L124 96 L108 96 Z" fill="#2a2520" opacity="0.75"/>
-                    <path d="M134 86 L154 86 L152 96 L136 96 Z" fill="#2a2520" opacity="0.75"/>
-                    <circle cx="116" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
-                    <circle cx="144" cy="91" r="2.5" fill="#7fd3ff" opacity="0.9"/>
-                    <!-- nose/center line -->
-                    <path d="M130 96 L130 114" stroke="#a06a1a" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
-                    <path d="M122 116 L138 116" stroke="#a06a1a" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
-                    <!-- head target rings -->
-                    <circle cx="130" cy="68" r="10" fill="none" stroke="#b07018" stroke-width="1.5" opacity="0.55"/>
-                    <circle cx="130" cy="68" r="3" fill="#b07018" opacity="0.55"/>
-                    <!-- top cap seam -->
-                    <path d="M100 58 L160 58" stroke="#b07018" stroke-width="1.5" opacity="0.4"/>
+                    <!-- brows -->
+                    <path d="M108 79 C113 75 121 75 125 78" fill="none" stroke="#4a2c25" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M152 79 C147 75 139 75 135 78" fill="none" stroke="#4a2c25" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- eyes -->
+                    <path d="M109 90 C113 84 121 84 126 90 C121 95 113 95 109 90 Z" fill="#fffaf5" stroke="#3a2620" stroke-width="1.1"/>
+                    <circle cx="117.5" cy="89.6" r="3.3" fill="#4f8fb0"/>
+                    <circle cx="117.5" cy="89.6" r="1.5" fill="#1c1c22"/>
+                    <circle cx="118.4" cy="88.5" r="0.9" fill="#ffffff"/>
+                    <path d="M151 90 C147 84 139 84 134 90 C139 95 147 95 151 90 Z" fill="#fffaf5" stroke="#3a2620" stroke-width="1.1"/>
+                    <circle cx="142.5" cy="89.6" r="3.3" fill="#4f8fb0"/>
+                    <circle cx="142.5" cy="89.6" r="1.5" fill="#1c1c22"/>
+                    <circle cx="143.4" cy="88.5" r="0.9" fill="#ffffff"/>
+                    <!-- lashes -->
+                    <path d="M109 90 L106.5 88 M151 90 L153.5 88" stroke="#3a2620" stroke-width="1.2" stroke-linecap="round"/>
+                    <!-- blush -->
+                    <ellipse cx="110" cy="106" rx="6" ry="3" fill="#ef8b8b" opacity="0.24"/>
+                    <ellipse cx="150" cy="106" rx="6" ry="3" fill="#ef8b8b" opacity="0.24"/>
+                    <!-- nose -->
+                    <path d="M130 96 C128.5 102 126.5 106 128 109 C129.5 111 133 110.5 134 108" fill="none" stroke="#b27a55" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- lips -->
+                    <path d="M121 121 C125 118 128 119 130 120 C132 119 135 118 139 121 C135 123 132 123 130 122.6 C128 123 125 123 121 121 Z" fill="#c45858"/>
+                    <path d="M123 122 C126 127.5 134 127.5 137 122 C134 124 126 124 123 122 Z" fill="#de7a7a"/>
                   </g>
-                  <!-- ear sensors -->
-                  <rect x="84" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
-                  <rect x="166" y="84" width="10" height="22" rx="4" fill="#7a6030"/>
                 </g>
 
-                <!-- arms -->
-                <g id="part-left-arm">
-                  <!-- upper arm -->
-                  <rect x="42" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
-                  <circle cx="56" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
-                  <!-- elbow joint -->
-                  <rect x="38" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
-                  <!-- forearm -->
-                  <rect x="42" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
-                  <rect x="40" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
-                  <!-- hand -->
-                  <path d="M40 322 L70 322 L72 350 C72 360 66 366 55 366 C44 366 38 360 38 350 Z" fill="#8a6a3a"/>
-                  <path d="M44 350 L44 362 M52 354 L52 366 M60 354 L60 366 M66 350 L66 360" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
-                </g>
-                <g id="part-right-arm">
-                  <rect x="190" y="178" width="28" height="70" rx="10" fill="url(#skinGrad2)"/>
-                  <circle cx="204" cy="188" r="4" fill="#1a1a1a" opacity="0.2"/>
-                  <rect x="186" y="244" width="36" height="18" rx="6" fill="url(#jointGrad)"/>
-                  <rect x="192" y="258" width="26" height="68" rx="9" fill="url(#skinGrad2)"/>
-                  <rect x="190" y="280" width="30" height="8" rx="2" fill="#1f1f1f" opacity="0.15"/>
-                  <path d="M190 322 L220 322 L222 350 C222 360 216 366 205 366 C194 366 188 360 188 350 Z" fill="#8a6a3a"/>
-                  <path d="M194 350 L194 360 M202 354 L202 366 M210 354 L210 366 M216 350 L216 362" stroke="#6a4e28" stroke-width="2" stroke-linecap="round"/>
-                </g>
-
-                <!-- shoulder joints overlay -->
-                <circle cx="80" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
-                <circle cx="80" cy="184" r="4" fill="#7a8088"/>
-                <circle cx="180" cy="184" r="10" fill="#4a4f56" stroke="#2f343a" stroke-width="2"/>
-                <circle cx="180" cy="184" r="4" fill="#7a8088"/>
-
-                <!-- damage overlay group (scratches/dents drawn by JS) -->
+                <!-- damage overlay group (bruises/cuts/burns drawn by JS) -->
                 <g id="damageMarks"></g>
               </g>
             </svg>

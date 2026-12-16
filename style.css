@@ -674,23 +674,23 @@ kbd {
 }
 #part-left-arm {
   transform-box: fill-box;
-  transform-origin: 90% 8%;
+  transform-origin: 66% 6%;
 }
 #part-right-arm {
   transform-box: fill-box;
-  transform-origin: 10% 8%;
+  transform-origin: 34% 6%;
 }
 #part-left-leg {
   transform-box: fill-box;
-  transform-origin: 50% 5%;
+  transform-origin: 50% 3%;
 }
 #part-right-leg {
   transform-box: fill-box;
-  transform-origin: 50% 5%;
+  transform-origin: 50% 3%;
 }
 #part-torso {
   transform-box: fill-box;
-  transform-origin: 50% 60%;
+  transform-origin: 50% 62%;
 }
 
 /* Speech bubble (dummy voice) */
@@ -790,25 +790,49 @@ kbd {
 }
 
 /* Damage marks */
+#damageMarks {
+  pointer-events: none;
+}
 .damage-mark {
   fill: none;
-  stroke: #2a1e10;
+  stroke: #6d0c14;
   stroke-width: 2;
   stroke-linecap: round;
-  opacity: 0.7;
+  opacity: 0.8;
 }
 .damage-dent {
-  fill: rgba(40, 28, 10, 0.25);
-  stroke: rgba(60, 40, 15, 0.45);
+  fill: rgba(40, 22, 28, 0.35);
+  stroke: rgba(110, 30, 40, 0.5);
   stroke-width: 1.2;
 }
 .damage-crack {
   fill: none;
-  stroke: #3a2a14;
+  stroke: #3a1810;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.75;
+  opacity: 0.8;
+}
+.damage-bruise {
+  fill: rgba(122, 38, 96, 0.32);
+  stroke: rgba(170, 50, 96, 0.35);
+  stroke-width: 1;
+}
+.damage-tear {
+  fill: none;
+  stroke: #2a1611;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.damage-blood {
+  fill: #b3121f;
+  stroke: rgba(255, 120, 120, 0.45);
+  stroke-width: 0.6;
+}
+.damage-soot {
+  fill: rgba(22, 16, 12, 0.55);
+  stroke: rgba(255, 120, 50, 0.55);
+  stroke-width: 1.1;
 }
 
 /* FX canvas overlay */
@@ -843,9 +867,9 @@ kbd {
   content: '';
   position: absolute;
   top: 50%; left: 50%;
-  background: rgba(160, 225, 255, 0.95);
+  background: rgba(255, 120, 120, 0.95);
   border-radius: 2px;
-  box-shadow: 0 0 8px rgba(79, 195, 247, 0.8);
+  box-shadow: 0 0 8px rgba(255, 70, 70, 0.85);
 }
 .hit-marker::before {
   width: 2px; height: 28px;
@@ -867,8 +891,8 @@ kbd {
   font-family: 'Tektur', monospace;
   font-size: 22px;
   font-weight: 700;
-  color: #aee6ff;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 18px rgba(79, 195, 247, 0.5);
+  color: #ffb8b8;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 18px rgba(255, 77, 77, 0.55);
   pointer-events: none;
   z-index: 25;
   transform: translate(-50%, -50%);

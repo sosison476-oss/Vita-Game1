@@ -95,6 +95,8 @@
   };
 
   // Movement / recoil state
+  // baseX is the "standing spot": each hit shifts it sideways (stagger step),
+  // while offsetX/rot wiggle around it and spring back with a visible sway.
   const motion = {
     offsetX: 0,
     offsetY: 0,
@@ -102,6 +104,7 @@
     velX: 0,
     velY: 0,
     velRot: 0,
+    baseX: 0,
     raf: null,
     lastTime: 0,
     idleTime: 0,
@@ -675,6 +678,19 @@
   // --------------------------------------------------
   // DUMMY MOVEMENT (recoil / spring)
   // --------------------------------------------------
+  function getMaxShiftX() {
+    // How far the dummy can travel sideways without leaving the stage.
+    const stageW = stageViewportEl ? stageViewportEl.clientWidth : 600;
+    let dummyW = 300;
+    if (dummyEl) {
+      // Computed width is layout width in px (SVG elements have no offsetWidth,
+      // and getBoundingClientRect would grow when the figure is tilted).
+      const w = parseFloat(window.getComputedStyle(dummyEl).width);
+      if (w > 0) dummyW = w;
+    }
+    return clamp((stageW - dummyW) / 2 - 12, 16, 112);
+  }
+
   function applyHitReaction(clientX, clientY, tool) {
     const rect = dummyEl.getBoundingClientRect();
     const centerX = rect.left + rect.width * 0.5;
@@ -683,54 +699,44 @@
     const relY = clamp((clientY - centerY) / (rect.height * 0.5), -1, 1);
     const power = clamp(tool.power, 0.5, 2.6);
 
-    // Push dummy away from impact point (knockback)
-    const impulseX = clamp(-relX * power * 26 - Math.sign(relX || 1) * power * 4, -55, 55);
-    const impulseY = clamp(-relY * power * 10, -18, 18);
-    const impulseRot = clamp(-relX * power * 6.5 + relY * -relX * 1.2, -16, 16);
+    // Direction of the shove: away from the impact point.
+    // A hit on the left side throws her to the right and vice versa.
+    const dir = relX < -0.08 ? 1 : relX > 0.08 ? -1 : (Math.random() < 0.5 ? 1 : -1);
 
-    motion.velX += impulseX;
-    motion.velY += impulseY;
-    motion.velRot += impulseRot;
+    // 1) Stagger step: she moves sideways and stays on the new spot.
+    const maxShift = getMaxShiftX();
+    const stepPx = (9 + power * 13) * rand(0.85, 1.2);
+    motion.baseX = clamp(motion.baseX + dir * stepPx, -maxShift, maxShift);
+
+    // 2) Knockback wobble around the new spot (visible side-to-side sway).
+    motion.velX += dir * (210 + power * 185);
+    motion.velY += clamp(-relY * power * 55 + (relY > 0.45 ? power * 30 : 0), -70, 95);
+    motion.velRot += dir * (34 + power * 28) + rand(-6, 6);
 
     // Clamp velocities so it doesn't fly away
-    motion.velX = clamp(motion.velX, -120, 120);
-    motion.velY = clamp(motion.velY, -45, 45);
-    motion.velRot = clamp(motion.velRot, -28, 28);
+    motion.velX = clamp(motion.velX, -720, 720);
+    motion.velY = clamp(motion.velY, -210, 230);
+    motion.velRot = clamp(motion.velRot, -125, 125);
 
     // Limb reactions (head/arms/legs) depending on hit zone
     const headZone = relY < -0.35;
     const legZone = relY > 0.45;
-    const leftSide = relX < -0.05;
-    const rightSide = relX > 0.05;
+    const hitLeft = relX < -0.05;
 
-    // Head whiplash
-    limbs.head.v += clamp(-relX * power * 14 + (headZone ? -power * 10 : -relY * 4), -40, 40);
-    limbs.neck.v += clamp(-relX * power * 6, -20, 20);
+    // Head whiplash (lags behind the body shove)
+    limbs.head.v += -dir * power * 135 + rand(-35, 35) * power + (headZone ? -dir * power * 55 : 0);
+    limbs.neck.v += -dir * power * 70;
+    limbs.torso.v += dir * power * 80;
 
-    // Torso twist
-    limbs.torso.v += clamp(-relX * power * 7, -20, 20);
+    // Both arms lag behind the shove, the arm on the hit side flails more.
+    const armKick = 95 * power + 30;
+    limbs.armL.v += dir * armKick * (hitLeft ? 1.35 : 1) + rand(-18, 18);
+    limbs.armR.v += dir * armKick * (hitLeft ? 1 : 1.3) + rand(-18, 18);
 
-    // Arms swing (hit side swings more)
-    if (leftSide) {
-      limbs.armL.v += 12 * power + (headZone ? 6 : 0);
-      limbs.armR.v += 5 * power;
-    } else if (rightSide) {
-      limbs.armR.v += -12 * power - (headZone ? 6 : 0);
-      limbs.armL.v += -5 * power;
-    } else {
-      limbs.armL.v += 8 * power;
-      limbs.armR.v += -8 * power;
-    }
-
-    // Legs kick/buckle a bit
-    if (legZone) {
-      limbs.legL.v += -relX * 6 * power + rand(-2, 2);
-      limbs.legR.v += -relX * 6 * power + rand(-2, 2);
-      motion.velY += 6 * power; // little hop/buckle
-    } else {
-      limbs.legL.v += -relX * 2.5 * power;
-      limbs.legR.v += -relX * 2.0 * power;
-    }
+    // Legs "step": trailing leg kicks harder, legs buckle on a low hit.
+    const legKick = 38 + power * 26;
+    limbs.legL.v += dir * legKick * (dir > 0 ? 1.25 : 0.7) + (legZone ? rand(-26, 26) : 0);
+    limbs.legR.v += dir * legKick * (dir < 0 ? 1.25 : 0.7) + (legZone ? rand(-26, 26) : 0);
 
     ensureMotionLoop();
   }
@@ -774,53 +780,58 @@
     }
   }
 
-  function stepSpring(obj, spring, damping, dt) {
-    obj.v += (-obj.a * spring) * dt;
-    obj.v *= Math.exp(-damping * dt);
-    obj.a += obj.v * dt * 10;
+  // Spring for limb angles: a in degrees, v in degrees/second.
+  function stepSpring(obj, spring, damping, dt, maxAngle) {
+    obj.v += (-obj.a * spring - obj.v * damping) * dt;
+    obj.a += obj.v * dt;
+    if (maxAngle) obj.a = clamp(obj.a, -maxAngle, maxAngle);
     // settle small values
-    if (Math.abs(obj.a) < 0.02 && Math.abs(obj.v) < 0.02) { obj.a = 0; obj.v = 0; }
+    if (Math.abs(obj.a) < 0.03 && Math.abs(obj.v) < 0.08) { obj.a = 0; obj.v = 0; }
   }
 
   function motionLoop(now) {
-    const dt = Math.min(0.032, (now - motion.lastTime) / 1000);
+    const dt = clamp((now - motion.lastTime) / 1000, 0, 0.032);
     motion.lastTime = now;
 
-    // Spring back to center + damping (body recoil)
-    const spring = 150;     // how strongly it returns
-    const damping = 12;     // damping factor
-    motion.velX += (-motion.offsetX * spring) * dt;
-    motion.velY += (-motion.offsetY * spring) * dt;
-    motion.velRot += (-motion.rot * spring * 0.85) * dt;
+    const maxShift = getMaxShiftX();
+    motion.baseX = clamp(motion.baseX, -maxShift, maxShift);
 
-    motion.velX *= Math.exp(-damping * dt);
-    motion.velY *= Math.exp(-damping * dt);
-    motion.velRot *= Math.exp(-damping * dt);
+    // Body: lightly damped spring around the standing spot → she rocks
+    // left-right a couple of times after every hit, then settles.
+    motion.velX += (-(motion.offsetX - motion.baseX) * 58 - motion.velX * 4.0) * dt;
+    motion.velY += (-motion.offsetY * 120 - motion.velY * 8.5) * dt;
+    motion.velRot += (-motion.rot * 48 - motion.velRot * 4.4) * dt;
 
-    motion.offsetX += motion.velX * dt * 10;
-    motion.offsetY += motion.velY * dt * 10;
-    motion.rot += motion.velRot * dt * 10;
+    motion.offsetX += motion.velX * dt;
+    motion.offsetY += motion.velY * dt;
+    motion.rot += motion.velRot * dt;
 
-    // Clamp to keep dummy in frame
-    motion.offsetX = clamp(motion.offsetX, -90, 90);
-    motion.offsetY = clamp(motion.offsetY, -40, 40);
-    motion.rot = clamp(motion.rot, -22, 22);
+    // Bounce off the invisible stage walls instead of leaving the frame
+    if (motion.offsetX > maxShift) {
+      motion.offsetX = maxShift;
+      if (motion.velX > 0) motion.velX *= -0.35;
+    } else if (motion.offsetX < -maxShift) {
+      motion.offsetX = -maxShift;
+      if (motion.velX < 0) motion.velX *= -0.35;
+    }
+    motion.offsetY = clamp(motion.offsetY, -40, 46);
+    motion.rot = clamp(motion.rot, -24, 24);
 
     // Settle body
-    if (Math.abs(motion.offsetX) < 0.12 && Math.abs(motion.offsetY) < 0.12 && Math.abs(motion.rot) < 0.04 &&
-        Math.abs(motion.velX) < 0.12 && Math.abs(motion.velY) < 0.12 && Math.abs(motion.velRot) < 0.04) {
-      motion.offsetX = 0; motion.offsetY = 0; motion.rot = 0;
+    if (Math.abs(motion.offsetX - motion.baseX) < 0.08 && Math.abs(motion.offsetY) < 0.08 && Math.abs(motion.rot) < 0.04 &&
+        Math.abs(motion.velX) < 0.1 && Math.abs(motion.velY) < 0.1 && Math.abs(motion.velRot) < 0.06) {
+      motion.offsetX = motion.baseX; motion.offsetY = 0; motion.rot = 0;
       motion.velX = 0; motion.velY = 0; motion.velRot = 0;
     }
 
     // Limb springs (separate tuning for natural feel)
-    stepSpring(limbs.head, 120, 10, dt);
-    stepSpring(limbs.neck, 140, 12, dt);
-    stepSpring(limbs.torso, 140, 12, dt);
-    stepSpring(limbs.armL, 90, 8, dt);
-    stepSpring(limbs.armR, 90, 8, dt);
-    stepSpring(limbs.legL, 110, 10, dt);
-    stepSpring(limbs.legR, 110, 10, dt);
+    stepSpring(limbs.head, 95, 7.5, dt, 42);
+    stepSpring(limbs.neck, 110, 8.5, dt, 24);
+    stepSpring(limbs.torso, 85, 8, dt, 22);
+    stepSpring(limbs.armL, 62, 5.0, dt, 62);
+    stepSpring(limbs.armR, 62, 5.0, dt, 62);
+    stepSpring(limbs.legL, 82, 6.8, dt, 26);
+    stepSpring(limbs.legR, 82, 6.8, dt, 26);
 
     // Apply transforms
     dummyEl.style.transform = `translate(${motion.offsetX.toFixed(2)}px, ${motion.offsetY.toFixed(2)}px) rotate(${motion.rot.toFixed(2)}deg)`;
@@ -833,6 +844,7 @@
   function resetMotion() {
     motion.offsetX = motion.offsetY = motion.rot = 0;
     motion.velX = motion.velY = motion.velRot = 0;
+    motion.baseX = 0;
     for (const k of Object.keys(limbs)) { limbs[k].a = 0; limbs[k].v = 0; }
     dummyEl.style.transform = '';
     if (dummyRoot) dummyRoot.style.transform = '';
@@ -883,9 +895,9 @@
     burstCoolant(rect.left + rect.width * 0.5, rect.top + rect.height * 0.4, 36, 2.2);
 
     // a bit of final wobble + sound/speech
-    motion.velX += (Math.random() - 0.5) * 18;
-    motion.velY += 8;
-    motion.velRot += (Math.random() - 0.5) * 10;
+    motion.velX += (Math.random() - 0.5) * 160;
+    motion.velY += 55;
+    motion.velRot += (Math.random() - 0.5) * 60;
     ensureMotionLoop();
     playBreakSound();
     sayBroken();
@@ -928,177 +940,345 @@
       damageMarksEl.removeChild(damageMarksEl.firstChild);
     }
 
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      if (attrs) {
+        for (const k in attrs) el.setAttribute(k, attrs[k]);
+      }
+      return el;
+    };
+
+    const g = make('g');
     const intensity = clamp(tool.power, 0.6, 2.6);
-    const baseCount = tool.type === 'blast' ? 6 : tool.type === 'heavy' ? 4 : tool.type === 'sharp' ? 3 : 2;
+    const type = tool.type || 'blunt';
+    const toolName = tool.name || '';
+    const isCryo = /крио|мороз|лёд|лед/i.test(toolName);
+    const cx0 = clamp(pt.x, 26, 234);
+    const cy0 = clamp(pt.y, 24, 492);
 
-    for (let i = 0; i < baseCount; i++) {
-      const ox = rand(-10, 10) * intensity;
-      const oy = rand(-10, 10) * intensity;
+    // Helper: coordinates near the impact point, kept inside the figure
+    const place = (ox, oy) => [
+      clamp(cx0 + ox, 22, 238),
+      clamp(cy0 + oy, 20, 496),
+    ];
 
-      if (tool.type === 'sharp') {
-        // Clean cut / slash
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        const len = rand(8, 18) * intensity;
+    // Blood-red coolant droplets left around the wound
+    const addDroplets = (count, spread) => {
+      for (let i = 0; i < count; i++) {
+        const [dx, dy] = place(rand(-spread, spread), rand(-spread, spread));
+        g.appendChild(make('circle', {
+          cx: dx.toFixed(1),
+          cy: dy.toFixed(1),
+          r: (rand(0.9, 2.0) * (0.8 + intensity * 0.25)).toFixed(1),
+          class: 'damage-blood',
+          opacity: rand(0.65, 0.95).toFixed(2),
+        }));
+      }
+    };
+
+    // Blood-red drips running down from the wound
+    const addDrips = (count, baseLen) => {
+      for (let i = 0; i < count; i++) {
+        const sx = clamp(cx0 + rand(-8, 8), 26, 232);
+        const sy = clamp(cy0 + rand(-4, 4), 24, 468);
+        const len = baseLen * rand(0.75, 1.3);
+        g.appendChild(make('line', {
+          x1: sx.toFixed(1),
+          y1: sy.toFixed(1),
+          x2: (sx + rand(-2.5, 2.5)).toFixed(1),
+          y2: Math.min(498, sy + len).toFixed(1),
+          stroke: 'rgba(190, 20, 32, 0.78)',
+          'stroke-width': rand(1.1, 2.2).toFixed(2),
+          'stroke-linecap': 'round',
+        }));
+        g.appendChild(make('circle', {
+          cx: (sx + rand(-1, 1)).toFixed(1),
+          cy: Math.min(498, sy + len).toFixed(1),
+          r: rand(0.9, 1.6).toFixed(1),
+          class: 'damage-blood',
+          opacity: '0.9',
+        }));
+      }
+    };
+
+    if (type === 'sharp') {
+      // ---- CUTS / SLASHES: deep crimson cuts with raw edges and blood drops ----
+      const slashes = 1 + (Math.random() < 0.65 ? 1 : 0) + (intensity > 1.25 ? 1 : 0);
+      for (let s = 0; s < slashes; s++) {
+        const [sx, sy] = place(rand(-9, 9) * intensity, rand(-9, 9) * intensity);
+        const len = rand(10, 19) * (0.75 + intensity * 0.35);
         const ang = rand(-Math.PI, Math.PI);
-        line.setAttribute('x1', (pt.x + ox - Math.cos(ang) * len).toFixed(1));
-        line.setAttribute('y1', (pt.y + oy - Math.sin(ang) * len).toFixed(1));
-        line.setAttribute('x2', (pt.x + ox + Math.cos(ang) * len).toFixed(1));
-        line.setAttribute('y2', (pt.y + oy + Math.sin(ang) * len).toFixed(1));
-        line.setAttribute('class', 'damage-mark');
-        line.style.stroke = '#2a1e10';
-        line.style.strokeWidth = (1.4 + rand(0, 1.2)).toFixed(2);
-        line.style.opacity = String(rand(0.45, 0.85));
-        g.appendChild(line);
+        const x1 = clamp(sx - Math.cos(ang) * len, 20, 240);
+        const y1 = clamp(sy - Math.sin(ang) * len, 18, 498);
+        const x2 = clamp(sx + Math.cos(ang) * len, 20, 240);
+        const y2 = clamp(sy + Math.sin(ang) * len, 18, 498);
 
-        // thin inner cut highlight
-        if (Math.random() < 0.6) {
-          const inner = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          inner.setAttribute('x1', (pt.x + ox - Math.cos(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('y1', (pt.y + oy - Math.sin(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('x2', (pt.x + ox + Math.cos(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('y2', (pt.y + oy + Math.sin(ang) * len * 0.7).toFixed(1));
-          inner.setAttribute('class', 'damage-mark');
-          inner.style.stroke = 'rgba(90, 70, 40, 0.8)';
-          inner.style.strokeWidth = '0.8';
-          inner.style.opacity = String(rand(0.3, 0.6));
-          g.appendChild(inner);
-        }
-      } else if (tool.type === 'power') {
-        // Jagged mechanical tear / notch
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const len = rand(7, 14) * intensity;
+        // inflamed red edge around the cut
+        g.appendChild(make('line', {
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          stroke: 'rgba(255, 45, 45, 0.38)',
+          'stroke-width': (4.2 + intensity * 1.1).toFixed(1),
+          'stroke-linecap': 'round',
+        }));
+        // deep cut
+        g.appendChild(make('line', {
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          class: 'damage-mark', stroke: '#6f0a12',
+          'stroke-width': (1.6 + rand(0, 0.9)).toFixed(2),
+          opacity: '0.92',
+        }));
+        // bright wet highlight inside the cut
+        g.appendChild(make('line', {
+          x1: (sx - Math.cos(ang) * len * 0.72).toFixed(1),
+          y1: (sy - Math.sin(ang) * len * 0.72).toFixed(1),
+          x2: (sx + Math.cos(ang) * len * 0.72).toFixed(1),
+          y2: (sy + Math.sin(ang) * len * 0.72).toFixed(1),
+          stroke: '#ff9a9a', 'stroke-width': '0.8', 'stroke-linecap': 'round', opacity: '0.85',
+        }));
+      }
+      addDroplets(2 + Math.floor(intensity), 11 * intensity);
+      addDrips(1 + (Math.random() < 0.35 ? 1 : 0), 14 + intensity * 6);
+
+    } else if (type === 'power') {
+      // ---- MECHANICAL TEARS: jagged ripped notch + dent + coolant ----
+      const tears = 1 + (Math.random() < 0.5 ? 1 : 0);
+      for (let t = 0; t < tears; t++) {
+        const [sx, sy] = place(rand(-7, 7) * intensity, rand(-7, 7) * intensity);
         const ang = rand(-Math.PI, Math.PI);
-        const x1 = pt.x + ox - Math.cos(ang) * len;
-        const y1 = pt.y + oy - Math.sin(ang) * len;
-        const x2 = pt.x + ox + Math.cos(ang) * len;
-        const y2 = pt.y + oy + Math.sin(ang) * len;
-        const mx = (x1 + x2) / 2 + rand(-4, 4);
-        const my = (y1 + y2) / 2 + rand(-4, 4);
-        path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${mx.toFixed(1)} ${my.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
-        path.setAttribute('class', 'damage-mark');
-        path.style.strokeWidth = (1.3 + rand(0, 1)).toFixed(2);
-        path.style.opacity = String(rand(0.35, 0.75));
-        g.appendChild(path);
-
-        if (Math.random() < 0.45) {
-          const dent = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-          dent.setAttribute('cx', (pt.x + ox).toFixed(1));
-          dent.setAttribute('cy', (pt.y + oy).toFixed(1));
-          dent.setAttribute('rx', (rand(2.5, 5) * intensity).toFixed(1));
-          dent.setAttribute('ry', (rand(2, 4.2) * intensity).toFixed(1));
-          dent.setAttribute('class', 'damage-dent');
-          dent.style.opacity = String(rand(0.25, 0.55));
-          g.appendChild(dent);
+        const len = rand(8, 14) * intensity;
+        const steps = 3 + Math.floor(rand(0, 2));
+        let d = '';
+        for (let s = 0; s <= steps; s++) {
+          const k = s / steps - 0.5;
+          const jitter = (s === 0 || s === steps) ? 0 : rand(-4, 4);
+          const x = clamp(sx + Math.cos(ang) * len * 2 * k - Math.sin(ang) * jitter, 20, 240);
+          const y = clamp(sy + Math.sin(ang) * len * 2 * k + Math.cos(ang) * jitter, 18, 498);
+          d += (s === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
         }
-      } else if (tool.type === 'energy') {
-        // Burn/scorch mark + small crack
-        const scorch = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        scorch.setAttribute('cx', (pt.x + ox).toFixed(1));
-        scorch.setAttribute('cy', (pt.y + oy).toFixed(1));
-        scorch.setAttribute('rx', (rand(4, 8) * intensity).toFixed(1));
-        scorch.setAttribute('ry', (rand(3, 6.5) * intensity).toFixed(1));
-        scorch.setAttribute('fill', 'rgba(45, 40, 32, 0.28)');
-        scorch.setAttribute('stroke', 'rgba(90, 78, 50, 0.5)');
-        scorch.setAttribute('stroke-width', '1');
-        scorch.style.opacity = String(rand(0.35, 0.7));
-        g.appendChild(scorch);
+        // raw torn edges
+        g.appendChild(make('path', {
+          d, fill: 'none', stroke: 'rgba(255, 50, 50, 0.4)', 'stroke-width': '4.4',
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        }));
+        // dark rip
+        g.appendChild(make('path', {
+          d, class: 'damage-tear', 'stroke-width': (2.0 + intensity * 0.5).toFixed(2), opacity: '0.95',
+        }));
+        // pale torn edge highlight
+        g.appendChild(make('path', {
+          d, fill: 'none', stroke: '#ffb0a0', 'stroke-width': '0.7', opacity: '0.65',
+          'stroke-linecap': 'round',
+        }));
+        // dented / ripped plate
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rand(4, 7) * intensity * 0.8).toFixed(1),
+          ry: (rand(3, 5.5) * intensity * 0.8).toFixed(1),
+          fill: 'rgba(40, 48, 58, 0.3)', stroke: 'rgba(20, 25, 32, 0.5)', 'stroke-width': '1',
+        }));
+      }
+      addDroplets(2 + Math.floor(intensity), 10 * intensity);
+      addDrips(1, 12 + intensity * 5);
 
-        const crack = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        const pts = [];
-        let cx = pt.x + ox + rand(-2, 2);
-        let cy = pt.y + oy + rand(-2, 2);
-        const segs = 2 + Math.floor(rand(0, 3));
-        for (let s = 0; s < segs; s++) {
-          pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
-          cx += rand(-7, 7) * intensity;
-          cy += rand(-7, 7) * intensity;
-        }
-        crack.setAttribute('points', pts.join(' '));
-        crack.setAttribute('class', 'damage-crack');
-        crack.style.opacity = String(rand(0.3, 0.65));
-        g.appendChild(crack);
-      } else if (tool.type === 'blast') {
-        // Blast crater + cracks
-        const crater = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        crater.setAttribute('cx', (pt.x + ox).toFixed(1));
-        crater.setAttribute('cy', (pt.y + oy).toFixed(1));
-        crater.setAttribute('rx', (rand(5, 10) * intensity).toFixed(1));
-        crater.setAttribute('ry', (rand(4, 8) * intensity).toFixed(1));
-        crater.setAttribute('fill', 'rgba(35, 28, 18, 0.22)');
-        crater.setAttribute('stroke', 'rgba(70, 52, 30, 0.55)');
-        crater.setAttribute('stroke-width', '1.2');
-        g.appendChild(crater);
-
-        const rays = 3 + Math.floor(rand(0, 3));
-        for (let r = 0; r < rays; r++) {
-          const crack = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-          const pts = [];
-          let cx = pt.x + ox;
-          let cy = pt.y + oy;
-          const ang = rand(0, Math.PI * 2);
-          const segs = 2 + Math.floor(rand(0, 2));
-          for (let s = 0; s < segs; s++) {
-            pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
-            cx += Math.cos(ang) * rand(4, 10) * intensity + rand(-3, 3);
-            cy += Math.sin(ang) * rand(4, 10) * intensity + rand(-3, 3);
-          }
-          crack.setAttribute('points', pts.join(' '));
-          crack.setAttribute('class', 'damage-crack');
-          crack.style.opacity = String(rand(0.35, 0.75));
-          g.appendChild(crack);
+    } else if (type === 'energy') {
+      // ---- BURNS / SCORCHES (or frost for cryo weapons) ----
+      const [sx, sy] = place(rand(-4, 4) * intensity, rand(-4, 4) * intensity);
+      if (isCryo) {
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rand(7, 10) * intensity).toFixed(1),
+          ry: (rand(5, 8) * intensity).toFixed(1),
+          fill: 'rgba(200, 238, 255, 0.4)', stroke: 'rgba(225, 246, 255, 0.85)', 'stroke-width': '1',
+        }));
+        for (let k = 0; k < 4; k++) {
+          const a = rand(0, Math.PI * 2);
+          const l = rand(4, 9) * intensity;
+          g.appendChild(make('line', {
+            x1: sx.toFixed(1), y1: sy.toFixed(1),
+            x2: (sx + Math.cos(a) * l).toFixed(1), y2: (sy + Math.sin(a) * l).toFixed(1),
+            stroke: '#eaf8ff', 'stroke-width': '1.1', 'stroke-linecap': 'round', opacity: '0.8',
+          }));
         }
       } else {
-        // Blunt / heavy dent
-        const dent = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        dent.setAttribute('cx', (pt.x + ox).toFixed(1));
-        dent.setAttribute('cy', (pt.y + oy).toFixed(1));
-        dent.setAttribute('rx', (rand(3.5, 7) * intensity).toFixed(1));
-        dent.setAttribute('ry', (rand(2.8, 5.5) * intensity).toFixed(1));
-        dent.setAttribute('class', 'damage-dent');
-        dent.style.opacity = String(rand(0.28, 0.6));
-        g.appendChild(dent);
-
-        // rim highlight
-        const rim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const rx = rand(3.5, 7) * intensity;
-        const ry = rand(2.8, 5.5) * intensity;
-        const sx = pt.x + ox - rx * 0.7;
-        const sy = pt.y + oy - ry * 0.2;
-        const ex = pt.x + ox + rx * 0.2;
-        const ey = pt.y + oy - ry * 0.8;
-        rim.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${(pt.x + ox - rx * 0.1).toFixed(1)} ${(pt.y + oy - ry).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-        rim.setAttribute('fill', 'none');
-        rim.setAttribute('stroke', 'rgba(90, 65, 30, 0.45)');
-        rim.setAttribute('stroke-width', '1');
-        g.appendChild(rim);
+        // scorched burn with glowing ember rim
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rand(6, 9) * intensity).toFixed(1),
+          ry: (rand(4.5, 7) * intensity).toFixed(1),
+          class: 'damage-soot', opacity: '0.9',
+        }));
+        g.appendChild(make('ellipse', {
+          cx: (sx + rand(-2, 2)).toFixed(1), cy: (sy + rand(-2, 2)).toFixed(1),
+          rx: (rand(2.5, 4.5) * intensity).toFixed(1),
+          ry: (rand(2, 3.5) * intensity).toFixed(1),
+          fill: 'rgba(8, 6, 5, 0.65)',
+        }));
+        // soot flecks around
+        const flecks = 3 + Math.floor(rand(0, 3));
+        for (let k = 0; k < flecks; k++) {
+          const a = rand(0, Math.PI * 2);
+          const r = rand(5, 11) * intensity;
+          g.appendChild(make('circle', {
+            cx: clamp(sx + Math.cos(a) * r, 22, 238).toFixed(1),
+            cy: clamp(sy + Math.sin(a) * r, 20, 496).toFixed(1),
+            r: rand(0.9, 2.1).toFixed(1),
+            fill: 'rgba(14, 10, 8, 0.65)',
+          }));
+        }
+        // glowing cracks
+        for (let c = 0; c < 2; c++) {
+          const pts = [];
+          let cx = sx;
+          let cy = sy;
+          const a0 = rand(0, Math.PI * 2);
+          const segs = 3 + Math.floor(rand(0, 2));
+          for (let s = 0; s < segs; s++) {
+            pts.push(clamp(cx, 20, 240).toFixed(1) + ',' + clamp(cy, 18, 498).toFixed(1));
+            cx += Math.cos(a0) * rand(4, 9) * intensity + rand(-4, 4);
+            cy += Math.sin(a0) * rand(4, 9) * intensity + rand(-4, 4);
+          }
+          g.appendChild(make('polyline', {
+            points: pts.join(' '), fill: 'none', stroke: '#ff7a2a',
+            'stroke-width': (1.2 + rand(0, 0.5)).toFixed(2),
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.85',
+          }));
+        }
       }
-    }
+      addDroplets(1 + Math.floor(intensity * 0.7), 9 * intensity);
 
-    // Red coolant stain that stays (visual trace)
-    const stain = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-    stain.setAttribute('cx', (pt.x + rand(-4, 4)).toFixed(1));
-    stain.setAttribute('cy', (pt.y + rand(-2, 6)).toFixed(1));
-    stain.setAttribute('rx', (rand(3, 7) * intensity).toFixed(1));
-    stain.setAttribute('ry', (rand(2, 5) * intensity).toFixed(1));
-    stain.setAttribute('fill', 'rgba(224, 45, 45, 0.24)');
-    stain.setAttribute('stroke', 'rgba(255, 120, 120, 0.22)');
-    stain.setAttribute('stroke-width', '0.8');
-    g.appendChild(stain);
+    } else if (type === 'blast') {
+      // ---- EXPLOSION MARKS: ragged soot burst + embers + cracks + coolant pool ----
+      const [sx, sy] = place(rand(-3, 3), rand(-3, 3));
+      const R = Math.min(26, rand(10, 14) * intensity * 0.8);
 
-    // Small drip line for coolant
-    if (Math.random() < 0.7) {
-      const drip = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      const dx = pt.x + rand(-5, 5);
-      const dy = pt.y + rand(0, 6);
-      drip.setAttribute('x1', dx.toFixed(1));
-      drip.setAttribute('y1', dy.toFixed(1));
-      drip.setAttribute('x2', (dx + rand(-2, 2)).toFixed(1));
-      drip.setAttribute('y2', (dy + rand(8, 20) * (0.6 + intensity * 0.2)).toFixed(1));
-      drip.setAttribute('stroke', 'rgba(235, 60, 60, 0.4)');
-      drip.setAttribute('stroke-width', (rand(1, 2.2)).toFixed(2));
-      drip.setAttribute('stroke-linecap', 'round');
-      g.appendChild(drip);
+      let star = '';
+      const spikes = 9 + Math.floor(rand(0, 4));
+      for (let k = 0; k < spikes * 2; k++) {
+        const a = (k / (spikes * 2)) * Math.PI * 2 + rand(-0.12, 0.12);
+        const rr = k % 2 === 0 ? R * rand(0.85, 1.2) : R * rand(0.4, 0.58);
+        const x = clamp(sx + Math.cos(a) * rr, 20, 240);
+        const y = clamp(sy + Math.sin(a) * rr, 18, 498);
+        star += (k === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      star += ' Z';
+      g.appendChild(make('path', {
+        d: star, fill: 'rgba(18, 13, 10, 0.42)', stroke: 'rgba(255, 100, 40, 0.35)', 'stroke-width': '1',
+      }));
+      g.appendChild(make('ellipse', {
+        cx: sx.toFixed(1), cy: sy.toFixed(1),
+        rx: (R * 0.55).toFixed(1), ry: (R * 0.45).toFixed(1),
+        fill: 'none', stroke: 'rgba(255, 130, 50, 0.55)', 'stroke-width': '1.4',
+      }));
+      g.appendChild(make('ellipse', {
+        cx: sx.toFixed(1), cy: sy.toFixed(1),
+        rx: (R * 0.42).toFixed(1), ry: (R * 0.34).toFixed(1),
+        fill: 'rgba(6, 4, 4, 0.72)',
+      }));
+
+      // radial cracks
+      const rays = 4 + Math.floor(rand(0, 3));
+      for (let r = 0; r < rays; r++) {
+        const a = (r / rays) * Math.PI * 2 + rand(-0.4, 0.4);
+        const pts = [];
+        let cx = sx + Math.cos(a) * R * 0.3;
+        let cy = sy + Math.sin(a) * R * 0.3;
+        for (let s = 0; s < 3; s++) {
+          pts.push(clamp(cx, 20, 240).toFixed(1) + ',' + clamp(cy, 18, 498).toFixed(1));
+          cx += Math.cos(a) * rand(5, 10) * intensity * 0.7 + rand(-3, 3);
+          cy += Math.sin(a) * rand(5, 10) * intensity * 0.7 + rand(-3, 3);
+        }
+        g.appendChild(make('polyline', {
+          points: pts.join(' '), class: 'damage-crack', opacity: rand(0.55, 0.85).toFixed(2),
+        }));
+      }
+
+      // embers
+      for (let e = 0; e < 4; e++) {
+        const a = rand(0, Math.PI * 2);
+        const rr = R * rand(0.5, 1.1);
+        g.appendChild(make('circle', {
+          cx: clamp(sx + Math.cos(a) * rr, 22, 238).toFixed(1),
+          cy: clamp(sy + Math.sin(a) * rr, 20, 496).toFixed(1),
+          r: rand(0.9, 2).toFixed(1),
+          fill: Math.random() < 0.5 ? '#ff8a3d' : '#ffd27a',
+          opacity: '0.9',
+        }));
+      }
+
+      // red coolant pool at the crater edge
+      g.appendChild(make('ellipse', {
+        cx: clamp(sx + rand(-4, 4), 24, 236).toFixed(1),
+        cy: clamp(sy + R * 0.45, 22, 492).toFixed(1),
+        rx: (rand(3, 6) * intensity * 0.7).toFixed(1),
+        ry: (rand(1.8, 3.2) * intensity * 0.7).toFixed(1),
+        fill: 'rgba(190, 20, 32, 0.45)', stroke: 'rgba(255, 120, 120, 0.3)', 'stroke-width': '0.8',
+      }));
+
+      addDroplets(3 + Math.floor(intensity), 14 * intensity);
+      addDrips(1 + (Math.random() < 0.5 ? 1 : 0), 14 + intensity * 4);
+
+    } else {
+      // ---- BLUNT / HEAVY: layered purple-red bruise, swelling, petechiae, splits ----
+      const hits = type === 'heavy' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 1;
+      for (let h = 0; h < hits; h++) {
+        const [sx, sy] = place(rand(-5, 5) * intensity, rand(-5, 5) * intensity);
+        const rx = Math.min(18, rand(5.5, 8.5) * intensity * 0.85);
+        const ry = rx * rand(0.62, 0.82);
+        const rotAngle = rand(-35, 35);
+        const rotT = `rotate(${rotAngle.toFixed(1)} ${sx.toFixed(1)} ${sy.toFixed(1)})`;
+
+        // bruised halo
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: (rx * 1.35).toFixed(1), ry: (ry * 1.35).toFixed(1),
+          fill: 'rgba(128, 42, 104, 0.24)', stroke: 'rgba(180, 60, 110, 0.32)',
+          'stroke-width': '1', transform: rotT,
+        }));
+        // purple-red bruise core
+        g.appendChild(make('ellipse', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1),
+          rx: rx.toFixed(1), ry: ry.toFixed(1),
+          class: 'damage-bruise', opacity: rand(0.55, 0.8).toFixed(2), transform: rotT,
+        }));
+        // dark center
+        g.appendChild(make('ellipse', {
+          cx: (sx + rand(-1, 1)).toFixed(1), cy: (sy + rand(-1, 1)).toFixed(1),
+          rx: (rx * 0.45).toFixed(1), ry: (ry * 0.45).toFixed(1),
+          fill: 'rgba(64, 14, 42, 0.45)', transform: rotT,
+        }));
+        // swelling highlight
+        g.appendChild(make('ellipse', {
+          cx: (sx - rx * 0.25).toFixed(1), cy: (sy - ry * 0.35).toFixed(1),
+          rx: (rx * 0.32).toFixed(1), ry: (ry * 0.2).toFixed(1),
+          fill: 'rgba(255, 150, 160, 0.28)', transform: rotT,
+        }));
+        // petechiae (tiny broken capillaries)
+        const petech = 2 + Math.floor(rand(0, 2));
+        for (let d = 0; d < petech; d++) {
+          const a = rand(0, Math.PI * 2);
+          const rr = rand(0.5, 1.1);
+          g.appendChild(make('circle', {
+            cx: clamp(sx + Math.cos(a) * rx * rr, 22, 238).toFixed(1),
+            cy: clamp(sy + Math.sin(a) * ry * rr, 20, 496).toFixed(1),
+            r: rand(0.6, 1.2).toFixed(1),
+            fill: 'rgba(122, 16, 38, 0.75)',
+          }));
+        }
+        // heavy hit: the skin / suit splits at the center of the bruise
+        if (type === 'heavy' || intensity > 1.45) {
+          g.appendChild(make('path', {
+            d: `M ${(sx - rx * 0.45).toFixed(1)} ${sy.toFixed(1)} ` +
+               `L ${(sx - rx * 0.1).toFixed(1)} ${(sy - ry * 0.12).toFixed(1)} ` +
+               `L ${(sx + rx * 0.2).toFixed(1)} ${(sy + ry * 0.08).toFixed(1)} ` +
+               `L ${(sx + rx * 0.55).toFixed(1)} ${(sy - ry * 0.05).toFixed(1)}`,
+            fill: 'none', stroke: '#6f0a12', 'stroke-width': '1.6',
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.85',
+          }));
+        }
+      }
+      addDroplets(1 + Math.floor(intensity * 0.7), 8 * intensity);
+      if (Math.random() < 0.65) addDrips(1, 9 + intensity * 4);
     }
 
     damageMarksEl.appendChild(g);
@@ -1276,7 +1456,9 @@
   }
 
   function fxLoop(now) {
-    const dt = Math.min(0.04, (now - lastFxTime) / 1000); // cap delta
+    // rAF timestamp can be slightly earlier than performance.now() captured
+    // when the loop was scheduled, so clamp the delta to a non-negative range.
+    const dt = clamp((now - lastFxTime) / 1000, 0, 0.04);
     lastFxTime = now;
 
     resizeFxCanvas();
@@ -1299,9 +1481,9 @@
 
       if (p.type === 'ring') {
         // expanding ring
-        const t = 1 - (p.life / p.maxLife);
-        const radius = p.size + t * 26;
-        const alpha = (1 - t) * 0.7;
+        const t = clamp(1 - (p.life / p.maxLife), 0, 1);
+        const radius = Math.max(0.5, p.size + t * 26);
+        const alpha = Math.max(0, (1 - t) * 0.7);
         fxCtx.beginPath();
         fxCtx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         fxCtx.strokeStyle = `rgba(255, 110, 110, ${alpha.toFixed(3)})`;
