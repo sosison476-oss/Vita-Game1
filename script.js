@@ -229,7 +229,7 @@
     }
     if (on) {
       ensureAudio();
-      setLog(on ? 'Звук включён. Манекен готов к озвучке испытаний.' : 'Звук выключен.');
+      setLog(on ? 'Звук включён. Вита готова к озвучке испытаний.' : 'Звук выключен.');
     } else {
       setLog('Звук выключен.');
     }
@@ -538,10 +538,10 @@
   function setStatus(broken) {
     if (broken) {
       statusPillEl.classList.add('broken');
-      statusTextEl.textContent = 'МАНЕКЕН ВЫВЕДЕН ИЗ СТРОЯ';
+      statusTextEl.textContent = 'ВИТА ВЫВЕДЕНА ИЗ СТРОЯ';
     } else {
       statusPillEl.classList.remove('broken');
-      statusTextEl.textContent = 'МАНЕКЕН ГОТОВ';
+      statusTextEl.textContent = 'ВИТА ГОТОВА';
     }
   }
 
@@ -554,7 +554,7 @@
   // --------------------------------------------------
   function handleDummyHit(clientX, clientY) {
     if (state.broken) {
-      setLog('Манекен выведен из строя. Нажмите <span class="log-tool">«Сброс»</span>, чтобы продолжить испытания.');
+      setLog('Вита выведена из строя. Нажмите <span class="log-tool">«Сброс»</span>, чтобы продолжить испытания.');
       pulseBrokenOverlay();
       return;
     }
@@ -803,7 +803,7 @@
     brokenSummaryEl.textContent =
       `Прочность исчерпана после ${state.hits} ударов (суммарный урон: ${state.totalDamage}). ` +
       `Последний инструмент: ${lastTool.name}.`;
-    setLog(`<span class="log-tool">Тест завершён.</span> Манекен VITA выведен из строя. Доступен сброс.`);
+    setLog(`<span class="log-tool">Тест завершён.</span> Вита выведена из строя. Доступен сброс.`);
 
     // burst of coolant
     const rect = dummyEl.getBoundingClientRect();

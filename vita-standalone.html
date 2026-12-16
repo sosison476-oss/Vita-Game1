@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VITA: 55 РёСЃРїС‹С‚Р°РЅРёР№</title>
+  <title>VITA: 55 испытаний</title>
   <meta name="description" content="VITA: 55 испытаний — браузерная игра-стенд с манекеном для краш-теста, 55 инструментами и физикой ударов.">
   <meta name="theme-color" content="#121417">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
 /* ===========================
-   VITA: 55 РёСЃРїС‹С‚Р°РЅРёР№ - styles
+   VITA: 55 испытаний - styles
    =========================== */
 :root {
   --bg: #121417;
@@ -1123,24 +1123,24 @@ kbd {
         </div>
         <div>
           <p class="brand-kicker">CRASH TEST FACILITY / LAB-07</p>
-          <h1>VITA: <span class="accent">55</span> РёСЃРїС‹С‚Р°РЅРёР№</h1>
+          <h1>VITA: <span class="accent">55</span> испытаний</h1>
         </div>
       </div>
       <div class="topbar-right">
         <div class="status-pill" id="statusPill">
           <span class="dot"></span>
-          <span id="statusText">РњРђРќР•РљР•Рќ Р“РћРўРћР’</span>
+          <span id="statusText">ВИТА ГОТОВА</span>
         </div>
-        <button class="btn btn-ghost btn-icon" id="soundBtn" type="button" title="Р—РІСѓРє: РІРєР»" aria-pressed="true">
+        <button class="btn btn-ghost btn-icon" id="soundBtn" type="button" title="Звук: вкл" aria-pressed="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" id="soundIcon">
             <path d="M4 9v6h3l4 4V5L7 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
             <path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <span id="soundBtnText">Р—РІСѓРє</span>
+          <span id="soundBtnText">Звук</span>
         </button>
-        <button class="btn btn-ghost" id="resetBtn" type="button" title="РЎР±СЂРѕСЃРёС‚СЊ РјР°РЅРµРєРµРЅ (R)">
+        <button class="btn btn-ghost" id="resetBtn" type="button" title="Сбросить Виту (R)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          РЎР±СЂРѕСЃ
+          Сброс
         </button>
       </div>
     </header>
@@ -1149,35 +1149,35 @@ kbd {
       <section class="panel panel-tools">
         <div class="panel-header">
           <div>
-            <p class="panel-kicker">РђР РЎР•РќРђР› РРЎРџР«РўРђРќРР™</p>
-            <h2>РРЅСЃС‚СЂСѓРјРµРЅС‚С‹ <span class="muted" id="toolCount">0/55</span></h2>
+            <p class="panel-kicker">АРСЕНАЛ ИСПЫТАНИЙ</p>
+            <h2>Инструменты <span class="muted" id="toolCount">0/55</span></h2>
           </div>
           <div class="panel-header-meta">
-            <span class="meta-tag" id="categoryTag">Р’РЎР•</span>
+            <span class="meta-tag" id="categoryTag">ВСЕ</span>
           </div>
         </div>
 
         <div class="filters" id="filters">
-          <button class="filter-btn active" data-filter="all">Р’СЃРµ</button>
-          <button class="filter-btn" data-filter="melee">РЈРґР°СЂРЅС‹Рµ</button>
-          <button class="filter-btn" data-filter="sharp">Р РµР¶СѓС‰РёРµ</button>
-          <button class="filter-btn" data-filter="power">РЎРёР»РѕРІС‹Рµ</button>
-          <button class="filter-btn" data-filter="energy">Р­РЅРµСЂРіРёСЏ</button>
-          <button class="filter-btn" data-filter="heavy">РўСЏР¶С‘Р»С‹Рµ</button>
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="melee">Ударные</button>
+          <button class="filter-btn" data-filter="sharp">Режущие</button>
+          <button class="filter-btn" data-filter="power">Силовые</button>
+          <button class="filter-btn" data-filter="energy">Энергия</button>
+          <button class="filter-btn" data-filter="heavy">Тяжёлые</button>
         </div>
 
-        <div class="tool-list" id="toolList" aria-label="РЎРїРёСЃРѕРє РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ">
+        <div class="tool-list" id="toolList" aria-label="Список инструментов">
           <!-- tools rendered by JS -->
         </div>
-        <p class="tools-hint">Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ Рё РЅР°Р¶РјРёС‚Рµ РЅР° РјР°РЅРµРєРµРЅ. РљР»Р°РІРёС€Рё: <kbd>R</kbd> СЃР±СЂРѕСЃ, <kbd>M</kbd> Р·РІСѓРє, <kbd>1</kbd>-<kbd>6</kbd> С„РёР»СЊС‚СЂС‹.</p>
+        <p class="tools-hint">Выберите инструмент и нажмите на манекен. Клавиши: <kbd>R</kbd> сброс, <kbd>M</kbd> звук, <kbd>1</kbd>-<kbd>6</kbd> фильтры.</p>
       </section>
 
       <section class="stage">
         <div class="stage-top">
           <div class="stat-block">
-            <p class="stat-label">РџР РћР§РќРћРЎРўР¬ РњРђРќР•РљР•РќРђ</p>
+            <p class="stat-label">ПРОЧНОСТЬ МАНЕКЕНА</p>
             <div class="durability-row">
-              <div class="durability-bar" aria-label="РџСЂРѕС‡РЅРѕСЃС‚СЊ">
+              <div class="durability-bar" aria-label="Прочность">
                 <div class="durability-fill" id="durabilityFill"></div>
                 <div class="durability-gloss"></div>
               </div>
@@ -1186,16 +1186,16 @@ kbd {
           </div>
           <div class="stat-cluster">
             <div class="mini-stat">
-              <p class="mini-stat-label">РЈР”РђР РћР’</p>
+              <p class="mini-stat-label">УДАРОВ</p>
               <p class="mini-stat-value" id="hitsValue">0</p>
             </div>
             <div class="mini-stat">
-              <p class="mini-stat-label">РЈР РћРќ</p>
+              <p class="mini-stat-label">УРОН</p>
               <p class="mini-stat-value" id="damageValue">0</p>
             </div>
             <div class="mini-stat">
-              <p class="mini-stat-label">РРќРЎРўР РЈРњР•РќРў</p>
-              <p class="mini-stat-value mini-stat-value-name" id="currentToolValue">вЂ”</p>
+              <p class="mini-stat-label">ИНСТРУМЕНТ</p>
+              <p class="mini-stat-value mini-stat-value-name" id="currentToolValue">—</p>
             </div>
           </div>
         </div>
@@ -1222,7 +1222,7 @@ kbd {
             </div>
 
             <!-- Crash test dummy (front view) SVG -->
-            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="РњР°РЅРµРєРµРЅ РґР»СЏ РєСЂР°С€-С‚РµСЃС‚РѕРІ VITA">
+            <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен для краш-тестов VITA">
               <defs>
                 <linearGradient id="skinGrad" x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0%" stop-color="#f2c94a"/>
@@ -1385,28 +1385,28 @@ kbd {
             <!-- broken overlay -->
             <div class="broken-overlay" id="brokenOverlay">
               <div class="broken-card">
-                <p class="broken-kicker">РўР•РЎРў Р—РђР’Р•Р РЁРЃРќ</p>
-                <p class="broken-title">РњРђРќР•РљР•Рќ Р’Р«Р’Р•Р”Р•Рќ РР— РЎРўР РћРЇ</p>
-                <p class="broken-sub" id="brokenSummary">РџСЂРѕС‡РЅРѕСЃС‚СЊ РёСЃС‡РµСЂРїР°РЅР°. Р“РѕС‚РѕРІ Рє СЃР±СЂРѕСЃСѓ.</p>
-                <button class="btn btn-primary" id="resetBtn2" type="button">РЎР±СЂРѕСЃРёС‚СЊ РјР°РЅРµРєРµРЅ</button>
+                <p class="broken-kicker">ТЕСТ ЗАВЕРШЁН</p>
+                <p class="broken-title">ВИТА ВЫВЕДЕНА ИЗ СТРОЯ</p>
+                <p class="broken-sub" id="brokenSummary">Прочность исчерпана. Готова к сбросу.</p>
+                <button class="btn btn-primary" id="resetBtn2" type="button">Сбросить Виту</button>
               </div>
             </div>
           </div>
 
           <div class="stage-footer">
             <div class="log">
-              <p class="log-label">Р–РЈР РќРђР› РРЎРџР«РўРђРќРР™</p>
-              <p class="log-line" id="logLine">РЎРёСЃС‚РµРјР° РіРѕС‚РѕРІР°. Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ РґР»СЏ РЅР°С‡Р°Р»Р° С‚РµСЃС‚Р°.</p>
+              <p class="log-label">ЖУРНАЛ ИСПЫТАНИЙ</p>
+              <p class="log-line" id="logLine">Система готова. Выберите инструмент для начала теста.</p>
             </div>
             <div class="selected-tool-card" id="selectedToolCard">
-              <div class="selected-tool-icon" id="selectedToolIcon">вљ™пёЏ</div>
+              <div class="selected-tool-icon" id="selectedToolIcon">⚙️</div>
               <div>
-                <p class="selected-tool-label">Р’Р«Р‘Р РђРќРћ</p>
-                <p class="selected-tool-name" id="selectedToolName">РќРёС‡РµРіРѕ РЅРµ РІС‹Р±СЂР°РЅРѕ</p>
+                <p class="selected-tool-label">ВЫБРАНО</p>
+                <p class="selected-tool-name" id="selectedToolName">Ничего не выбрано</p>
               </div>
               <div class="selected-tool-dmg">
-                <p class="selected-tool-label">РЈР РћРќ</p>
-                <p class="selected-tool-dmg-value" id="selectedToolDmg">вЂ”</p>
+                <p class="selected-tool-label">УРОН</p>
+                <p class="selected-tool-dmg-value" id="selectedToolDmg">—</p>
               </div>
             </div>
           </div>
@@ -1417,93 +1417,93 @@ kbd {
     <footer class="footer">
       <span>VITA CRASH TEST FACILITY</span>
       <span class="footer-sep">/</span>
-      <span>РЎРёРјСѓР»СЏС†РёСЏ РёСЃРїС‹С‚Р°РЅРёР№ РЅР° РїСЂРѕС‡РЅРѕСЃС‚СЊ</span>
+      <span>Симуляция испытаний на прочность</span>
       <span class="footer-sep">/</span>
-      <span class="footer-note">РЎРёРЅСЏСЏ Р¶РёРґРєРѕСЃС‚СЊ вЂ” С‚РµСЃС‚РѕРІС‹Р№ РѕС…Р»Р°Р¶РґР°СЋС‰РёР№ СЃРѕСЃС‚Р°РІ (coolant)</span>
+      <span class="footer-note">Синяя жидкость — тестовый охлаждающий состав (coolant)</span>
     </footer>
   </div>
 
   <script>
 /**
- * VITA: 55 РёСЃРїС‹С‚Р°РЅРёР№
- * РРЅС‚РµСЂР°РєС‚РёРІРЅС‹Р№ СЃС‚РµРЅРґ РёСЃРїС‹С‚Р°РЅРёР№ РјР°РЅРµРєРµРЅР° (РєСЂР°С€-С‚РµСЃС‚).
- * - 55 РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ
- * - РІРёРґ СЃРїРµСЂРµРґРё, СѓРґР°СЂС‹ РїРѕ РјР°РЅРµРєРµРЅСѓ
- * - СЌС„С„РµРєС‚С‹: СЃРёРЅСЏСЏ РѕС…Р»Р°Р¶РґР°СЋС‰Р°СЏ Р¶РёРґРєРѕСЃС‚СЊ (coolant) + РёСЃРєСЂС‹
- * - С€РєР°Р»Р° РїСЂРѕС‡РЅРѕСЃС‚Рё, Р¶СѓСЂРЅР°Р», СЃР±СЂРѕСЃ
+ * VITA: 55 испытаний
+ * Интерактивный стенд испытаний манекена (краш-тест).
+ * - 55 инструментов
+ * - вид спереди, удары по манекену
+ * - эффекты: синяя охлаждающая жидкость (coolant) + искры
+ * - шкала прочности, журнал, сброс
  */
 
 (() => {
   'use strict';
 
   // --------------------------------------------------
-  // DATA: 55 РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ
+  // DATA: 55 инструментов
   // --------------------------------------------------
   const TOOLS = [
-    // РЈРґР°СЂРЅС‹Рµ (melee) - 12
-    { id: 1,  name: 'РљСѓР»Р°Рє',              icon: 'рџ‘Љ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 2,  power: 0.6, type: 'blunt' },
-    { id: 2,  name: 'РџР°Р»РєР°',              icon: 'рџҐў',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 4,  power: 0.8, type: 'blunt' },
-    { id: 3,  name: 'Р‘РёС‚Р°',               icon: 'рџЏЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 6,  power: 1.0, type: 'blunt' },
-    { id: 4,  name: 'РњРѕР»РѕС‚РѕРє',            icon: 'рџ”Ё',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 7,  power: 1.05, type: 'blunt' },
-    { id: 5,  name: 'Р“Р°РµС‡РЅС‹Р№ РєР»СЋС‡',       icon: 'рџ”§',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 6,  power: 1.0, type: 'blunt' },
-    { id: 6,  name: 'РњРѕРЅС‚РёСЂРѕРІРєР°',         icon: 'рџЄ›',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 8,  power: 1.15, type: 'blunt' },
-    { id: 7,  name: 'РљСѓРІР°Р»РґР°',            icon: 'вљ’пёЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 12, power: 1.5, type: 'heavy' },
-    { id: 8,  name: 'РўСЂСѓР±Р°',              icon: 'рџ§±',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 7,  power: 1.1, type: 'blunt' },
-    { id: 9,  name: 'РЎРєРѕРІРѕСЂРѕРґР°',          icon: 'рџЌі',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 5,  power: 0.9, type: 'blunt' },
-    { id: 10, name: 'РљРёСЂРєР°',              icon: 'в›ЏпёЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 10, power: 1.3, type: 'sharp' },
-    { id: 11, name: 'Р¦РµРїСЊ',               icon: 'в›“пёЏ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 7,  power: 1.05, type: 'blunt' },
-    { id: 12, name: 'РџРѕР»РёС†РµР№СЃРєР°СЏ РґСѓР±РёРЅРєР°',icon: 'рџЄµ',  cat: 'melee',  catName: 'РЈРґР°СЂРЅРѕРµ',  dmg: 6,  power: 1.0, type: 'blunt' },
+    // Ударные (melee) - 12
+    { id: 1,  name: 'Кулак',              icon: '👊',  cat: 'melee',  catName: 'Ударное',  dmg: 2,  power: 0.6, type: 'blunt' },
+    { id: 2,  name: 'Палка',              icon: '🥢',  cat: 'melee',  catName: 'Ударное',  dmg: 4,  power: 0.8, type: 'blunt' },
+    { id: 3,  name: 'Бита',               icon: '🏏',  cat: 'melee',  catName: 'Ударное',  dmg: 6,  power: 1.0, type: 'blunt' },
+    { id: 4,  name: 'Молоток',            icon: '🔨',  cat: 'melee',  catName: 'Ударное',  dmg: 7,  power: 1.05, type: 'blunt' },
+    { id: 5,  name: 'Гаечный ключ',       icon: '🔧',  cat: 'melee',  catName: 'Ударное',  dmg: 6,  power: 1.0, type: 'blunt' },
+    { id: 6,  name: 'Монтировка',         icon: '🪛',  cat: 'melee',  catName: 'Ударное',  dmg: 8,  power: 1.15, type: 'blunt' },
+    { id: 7,  name: 'Кувалда',            icon: '⚒️',  cat: 'melee',  catName: 'Ударное',  dmg: 12, power: 1.5, type: 'heavy' },
+    { id: 8,  name: 'Труба',              icon: '🧱',  cat: 'melee',  catName: 'Ударное',  dmg: 7,  power: 1.1, type: 'blunt' },
+    { id: 9,  name: 'Сковорода',          icon: '🍳',  cat: 'melee',  catName: 'Ударное',  dmg: 5,  power: 0.9, type: 'blunt' },
+    { id: 10, name: 'Кирка',              icon: '⛏️',  cat: 'melee',  catName: 'Ударное',  dmg: 10, power: 1.3, type: 'sharp' },
+    { id: 11, name: 'Цепь',               icon: '⛓️',  cat: 'melee',  catName: 'Ударное',  dmg: 7,  power: 1.05, type: 'blunt' },
+    { id: 12, name: 'Полицейская дубинка',icon: '🪵',  cat: 'melee',  catName: 'Ударное',  dmg: 6,  power: 1.0, type: 'blunt' },
 
-    // Р РµР¶СѓС‰РёРµ / РєРѕР»СЋС‰РёРµ (sharp) - 10
-    { id: 13, name: 'РќРѕР¶',                icon: 'рџ”Є',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 6,  power: 0.9, type: 'sharp' },
-    { id: 14, name: 'РўРѕРїРѕСЂ',              icon: 'рџЄ“',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 11, power: 1.35, type: 'sharp' },
-    { id: 15, name: 'РњР°С‡РµС‚Рµ',             icon: 'рџ—ЎпёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 9,  power: 1.15, type: 'sharp' },
-    { id: 16, name: 'РљР°С‚Р°РЅР°',             icon: 'вљ”пёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 12, power: 1.4, type: 'sharp' },
-    { id: 17, name: 'РљРѕРїСЊС‘',              icon: 'рџ”±',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 10, power: 1.25, type: 'sharp' },
-    { id: 18, name: 'РЎС‚Р°РјРµСЃРєР°',           icon: 'рџЄљ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 5,  power: 0.85, type: 'sharp' },
-    { id: 19, name: 'РљРѕСЃР°',               icon: 'вљ”пёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 10, power: 1.25, type: 'sharp' },
-    { id: 20, name: 'Р›РµРґРѕСЂСѓР±',            icon: 'в›ЏпёЏ',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 9,  power: 1.2, type: 'sharp' },
-    { id: 21, name: 'РљСѓРєСЂРё',              icon: 'рџ”Є',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 10, power: 1.25, type: 'sharp' },
-    { id: 22, name: 'Р“РІРѕР·РґРѕРґС‘СЂ',          icon: 'рџ”§',  cat: 'sharp',  catName: 'Р РµР¶СѓС‰РµРµ',  dmg: 7,  power: 1.0, type: 'sharp' },
+    // Режущие / колющие (sharp) - 10
+    { id: 13, name: 'Нож',                icon: '🔪',  cat: 'sharp',  catName: 'Режущее',  dmg: 6,  power: 0.9, type: 'sharp' },
+    { id: 14, name: 'Топор',              icon: '🪓',  cat: 'sharp',  catName: 'Режущее',  dmg: 11, power: 1.35, type: 'sharp' },
+    { id: 15, name: 'Мачете',             icon: '🗡️',  cat: 'sharp',  catName: 'Режущее',  dmg: 9,  power: 1.15, type: 'sharp' },
+    { id: 16, name: 'Катана',             icon: '⚔️',  cat: 'sharp',  catName: 'Режущее',  dmg: 12, power: 1.4, type: 'sharp' },
+    { id: 17, name: 'Копьё',              icon: '🔱',  cat: 'sharp',  catName: 'Режущее',  dmg: 10, power: 1.25, type: 'sharp' },
+    { id: 18, name: 'Стамеска',           icon: '🪚',  cat: 'sharp',  catName: 'Режущее',  dmg: 5,  power: 0.85, type: 'sharp' },
+    { id: 19, name: 'Коса',               icon: '⚔️',  cat: 'sharp',  catName: 'Режущее',  dmg: 10, power: 1.25, type: 'sharp' },
+    { id: 20, name: 'Ледоруб',            icon: '⛏️',  cat: 'sharp',  catName: 'Режущее',  dmg: 9,  power: 1.2, type: 'sharp' },
+    { id: 21, name: 'Кукри',              icon: '🔪',  cat: 'sharp',  catName: 'Режущее',  dmg: 10, power: 1.25, type: 'sharp' },
+    { id: 22, name: 'Гвоздодёр',          icon: '🔧',  cat: 'sharp',  catName: 'Режущее',  dmg: 7,  power: 1.0, type: 'sharp' },
 
-    // РЎРёР»РѕРІС‹Рµ / РёРЅСЃС‚СЂСѓРјРµРЅС‚С‹ (power) - 12
-    { id: 23, name: 'Р”СЂРµР»СЊ',              icon: 'рџ› пёЏ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 8,  power: 1.1, type: 'power' },
-    { id: 24, name: 'РџРµСЂС„РѕСЂР°С‚РѕСЂ',         icon: 'рџ”©',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 12, power: 1.4, type: 'power' },
-    { id: 25, name: 'Р‘РѕР»РіР°СЂРєР°',           icon: 'рџ’ї',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 13, power: 1.45, type: 'power' },
-    { id: 26, name: 'Р¦РёСЂРєСѓР»СЏСЂРЅР°СЏ РїРёР»Р°',   icon: 'рџЄљ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 14, power: 1.5, type: 'power' },
-    { id: 27, name: 'Р­Р»РµРєС‚СЂРѕР»РѕР±Р·РёРє',      icon: 'рџЄљ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 9,  power: 1.15, type: 'power' },
-    { id: 28, name: 'РћС‚Р±РѕР№РЅС‹Р№ РјРѕР»РѕС‚РѕРє',   icon: 'рџ”Ё',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 16, power: 1.7, type: 'heavy' },
-    { id: 29, name: 'Р“РІРѕР·РґРµР·Р°Р±РёРІР°С‚РµР»СЊ',   icon: 'рџ“Њ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 11, power: 1.3, type: 'power' },
-    { id: 30, name: 'РЎРІР°СЂРѕС‡РЅС‹Р№ Р°РїРїР°СЂР°С‚',  icon: 'рџ”Ґ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 10, power: 1.2, type: 'energy' },
-    { id: 31, name: 'Р“Р°Р№РєРѕРІС‘СЂС‚',          icon: 'рџ”§',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 8,  power: 1.1, type: 'power' },
-    { id: 32, name: 'Р‘РµРЅР·РѕРїРёР»Р°',          icon: 'рџЄљ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 17, power: 1.75, type: 'power' },
-    { id: 33, name: 'РљСѓСЃС‚РѕСЂРµР·',           icon: 'вњ‚пёЏ',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 9,  power: 1.15, type: 'sharp' },
-    { id: 34, name: 'РџРЅРµРІРјРѕР·СѓР±РёР»Рѕ',       icon: 'рџ”©',  cat: 'power',  catName: 'РЎРёР»РѕРІРѕРµ',  dmg: 13, power: 1.45, type: 'power' },
+    // Силовые / инструменты (power) - 12
+    { id: 23, name: 'Дрель',              icon: '🛠️',  cat: 'power',  catName: 'Силовое',  dmg: 8,  power: 1.1, type: 'power' },
+    { id: 24, name: 'Перфоратор',         icon: '🔩',  cat: 'power',  catName: 'Силовое',  dmg: 12, power: 1.4, type: 'power' },
+    { id: 25, name: 'Болгарка',           icon: '💿',  cat: 'power',  catName: 'Силовое',  dmg: 13, power: 1.45, type: 'power' },
+    { id: 26, name: 'Циркулярная пила',   icon: '🪚',  cat: 'power',  catName: 'Силовое',  dmg: 14, power: 1.5, type: 'power' },
+    { id: 27, name: 'Электролобзик',      icon: '🪚',  cat: 'power',  catName: 'Силовое',  dmg: 9,  power: 1.15, type: 'power' },
+    { id: 28, name: 'Отбойный молоток',   icon: '🔨',  cat: 'power',  catName: 'Силовое',  dmg: 16, power: 1.7, type: 'heavy' },
+    { id: 29, name: 'Гвоздезабиватель',   icon: '📌',  cat: 'power',  catName: 'Силовое',  dmg: 11, power: 1.3, type: 'power' },
+    { id: 30, name: 'Сварочный аппарат',  icon: '🔥',  cat: 'power',  catName: 'Силовое',  dmg: 10, power: 1.2, type: 'energy' },
+    { id: 31, name: 'Гайковёрт',          icon: '🔧',  cat: 'power',  catName: 'Силовое',  dmg: 8,  power: 1.1, type: 'power' },
+    { id: 32, name: 'Бензопила',          icon: '🪚',  cat: 'power',  catName: 'Силовое',  dmg: 17, power: 1.75, type: 'power' },
+    { id: 33, name: 'Кусторез',           icon: '✂️',  cat: 'power',  catName: 'Силовое',  dmg: 9,  power: 1.15, type: 'sharp' },
+    { id: 34, name: 'Пневмозубило',       icon: '🔩',  cat: 'power',  catName: 'Силовое',  dmg: 13, power: 1.45, type: 'power' },
 
-    // Р­РЅРµСЂРіРµС‚РёС‡РµСЃРєРѕРµ (energy) - 11
-    { id: 35, name: 'Р­Р»РµРєС‚СЂРѕС€РѕРєРµСЂ',       icon: 'вљЎ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 8,  power: 1.1, type: 'energy' },
-    { id: 36, name: 'РўР°Р·РµСЂ',              icon: 'вљЎ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 10, power: 1.2, type: 'energy' },
-    { id: 37, name: 'Р›Р°Р·РµСЂРЅС‹Р№ СЂРµР·Р°Рє',     icon: 'рџ”ґ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 14, power: 1.5, type: 'energy' },
-    { id: 38, name: 'РџР»Р°Р·РјРµРЅРЅР°СЏ РіРѕСЂРµР»РєР°', icon: 'рџ”µ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 16, power: 1.65, type: 'energy' },
-    { id: 39, name: 'РРјРїСѓР»СЊСЃРЅР°СЏ РїСѓС€РєР°',   icon: 'рџ”·',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 15, power: 1.55, type: 'energy' },
-    { id: 40, name: 'РљР°С‚СѓС€РєР° РўРµСЃР»С‹',      icon: 'рџЊ©пёЏ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 13, power: 1.45, type: 'energy' },
-    { id: 41, name: 'Р—РІСѓРєРѕРІРѕР№ РёР·Р»СѓС‡Р°С‚РµР»СЊ',icon: 'рџ“ў',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 9,  power: 1.15, type: 'energy' },
-    { id: 42, name: 'РњРёРєСЂРѕРІРѕР»РЅРѕРІС‹Р№ Р»СѓС‡',  icon: 'рџ“Ў',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 12, power: 1.35, type: 'energy' },
-    { id: 43, name: 'РљСЂРёРѕ-Р±Р»Р°СЃС‚РµСЂ',       icon: 'вќ„пёЏ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 11, power: 1.25, type: 'energy' },
-    { id: 44, name: 'Р­РњР-Р·Р°СЂСЏРґ',          icon: 'рџ’ ',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 13, power: 1.4, type: 'energy' },
-    { id: 45, name: 'РРѕРЅРЅС‹Р№ СЂРµР·Р°Рє',       icon: 'рџџ¦',  cat: 'energy', catName: 'Р­РЅРµСЂРіРёСЏ',  dmg: 15, power: 1.55, type: 'energy' },
+    // Энергетическое (energy) - 11
+    { id: 35, name: 'Электрошокер',       icon: '⚡',  cat: 'energy', catName: 'Энергия',  dmg: 8,  power: 1.1, type: 'energy' },
+    { id: 36, name: 'Тазер',              icon: '⚡',  cat: 'energy', catName: 'Энергия',  dmg: 10, power: 1.2, type: 'energy' },
+    { id: 37, name: 'Лазерный резак',     icon: '🔴',  cat: 'energy', catName: 'Энергия',  dmg: 14, power: 1.5, type: 'energy' },
+    { id: 38, name: 'Плазменная горелка', icon: '🔵',  cat: 'energy', catName: 'Энергия',  dmg: 16, power: 1.65, type: 'energy' },
+    { id: 39, name: 'Импульсная пушка',   icon: '🔷',  cat: 'energy', catName: 'Энергия',  dmg: 15, power: 1.55, type: 'energy' },
+    { id: 40, name: 'Катушка Теслы',      icon: '🌩️',  cat: 'energy', catName: 'Энергия',  dmg: 13, power: 1.45, type: 'energy' },
+    { id: 41, name: 'Звуковой излучатель',icon: '📢',  cat: 'energy', catName: 'Энергия',  dmg: 9,  power: 1.15, type: 'energy' },
+    { id: 42, name: 'Микроволновый луч',  icon: '📡',  cat: 'energy', catName: 'Энергия',  dmg: 12, power: 1.35, type: 'energy' },
+    { id: 43, name: 'Крио-бластер',       icon: '❄️',  cat: 'energy', catName: 'Энергия',  dmg: 11, power: 1.25, type: 'energy' },
+    { id: 44, name: 'ЭМИ-заряд',          icon: '💠',  cat: 'energy', catName: 'Энергия',  dmg: 13, power: 1.4, type: 'energy' },
+    { id: 45, name: 'Ионный резак',       icon: '🟦',  cat: 'energy', catName: 'Энергия',  dmg: 15, power: 1.55, type: 'energy' },
 
-    // РўСЏР¶С‘Р»РѕРµ / Р±Р°Р»Р»РёСЃС‚РёРєР° (heavy) - 10
-    { id: 46, name: 'РџРЅРµРІРјР°С‚РёС‡РµСЃРєР°СЏ РїСѓС€РєР°',icon:'рџ’Ё', cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 10, power: 1.25, type: 'heavy' },
-    { id: 47, name: 'Р“Р°СЂРїСѓРЅ',             icon: 'рџЋЇ',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 12, power: 1.4, type: 'sharp' },
-    { id: 48, name: 'РђСЂР±Р°Р»РµС‚',            icon: 'рџЏ№',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 11, power: 1.3, type: 'sharp' },
-    { id: 49, name: 'Р”СЂРѕР±РѕРІРёРє',           icon: 'рџ”«',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 18, power: 1.8, type: 'heavy' },
-    { id: 50, name: 'Р“СЂР°РЅР°С‚РѕРјС‘С‚',         icon: 'рџљЂ',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 22, power: 2.0, type: 'blast' },
-    { id: 51, name: 'Р’Р·СЂС‹РІРЅРѕР№ Р·Р°СЂСЏРґ',     icon: 'рџ’Ј',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 24, power: 2.1, type: 'blast' },
-    { id: 52, name: 'Р РµР»СЊСЃРѕС‚СЂРѕРЅ',         icon: 'рџ§І',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 20, power: 1.9, type: 'energy' },
-    { id: 53, name: 'Р“РёРґСЂР°РІР»РёС‡РµСЃРєРёР№ РїСЂРµСЃСЃ',icon:'рџ—њпёЏ', cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 25, power: 2.2, type: 'heavy' },
-    { id: 54, name: 'РўР°СЂР°РЅРЅС‹Р№ РјРѕР»РѕС‚',     icon: 'рџ”Ё',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 20, power: 1.9, type: 'heavy' },
-    { id: 55, name: 'РџСЂРѕС‚РѕС‚РёРї X-55',      icon: 'вўпёЏ',  cat: 'heavy',  catName: 'РўСЏР¶С‘Р»РѕРµ',  dmg: 30, power: 2.4, type: 'blast' },
+    // Тяжёлое / баллистика (heavy) - 10
+    { id: 46, name: 'Пневматическая пушка',icon:'💨', cat: 'heavy',  catName: 'Тяжёлое',  dmg: 10, power: 1.25, type: 'heavy' },
+    { id: 47, name: 'Гарпун',             icon: '🎯',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 12, power: 1.4, type: 'sharp' },
+    { id: 48, name: 'Арбалет',            icon: '🏹',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 11, power: 1.3, type: 'sharp' },
+    { id: 49, name: 'Дробовик',           icon: '🔫',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 18, power: 1.8, type: 'heavy' },
+    { id: 50, name: 'Гранатомёт',         icon: '🚀',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 22, power: 2.0, type: 'blast' },
+    { id: 51, name: 'Взрывной заряд',     icon: '💣',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 24, power: 2.1, type: 'blast' },
+    { id: 52, name: 'Рельсотрон',         icon: '🧲',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 20, power: 1.9, type: 'energy' },
+    { id: 53, name: 'Гидравлический пресс',icon:'🗜️', cat: 'heavy',  catName: 'Тяжёлое',  dmg: 25, power: 2.2, type: 'heavy' },
+    { id: 54, name: 'Таранный молот',     icon: '🔨',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 20, power: 1.9, type: 'heavy' },
+    { id: 55, name: 'Прототип X-55',      icon: '☢️',  cat: 'heavy',  catName: 'Тяжёлое',  dmg: 30, power: 2.4, type: 'blast' },
   ];
 
   // --------------------------------------------------
@@ -1514,7 +1514,7 @@ kbd {
     durability: MAX_DURABILITY,
     hits: 0,
     totalDamage: 0,
-    selectedToolId: 3, // Р±РёС‚Р° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
+    selectedToolId: 3, // бита по умолчанию
     filter: 'all',
     broken: false,
     soundOn: true,
@@ -1616,14 +1616,14 @@ kbd {
 
   function categoryLabel(cat) {
     const map = {
-      all: 'Р’РЎР•',
-      melee: 'РЈР”РђР РќР«Р•',
-      sharp: 'Р Р•Р–РЈР©РР•',
-      power: 'РЎРР›РћР’Р«Р•',
-      energy: 'Р­РќР•Р Р“РРЇ',
-      heavy: 'РўРЇР–РЃР›Р«Р•'
+      all: 'ВСЕ',
+      melee: 'УДАРНЫЕ',
+      sharp: 'РЕЖУЩИЕ',
+      power: 'СИЛОВЫЕ',
+      energy: 'ЭНЕРГИЯ',
+      heavy: 'ТЯЖЁЛЫЕ'
     };
-    return map[cat] || 'Р’РЎР•';
+    return map[cat] || 'ВСЕ';
   }
 
   // --------------------------------------------------
@@ -1647,17 +1647,17 @@ kbd {
     if (soundBtn) {
       soundBtn.classList.toggle('muted', !on);
       soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      soundBtn.title = on ? 'Р—РІСѓРє: РІРєР»' : 'Р—РІСѓРє: РІС‹РєР»';
-      if (soundBtnText) soundBtnText.textContent = on ? 'Р—РІСѓРє' : 'Р‘РµР· Р·РІСѓРєР°';
+      soundBtn.title = on ? 'Звук: вкл' : 'Звук: выкл';
+      if (soundBtnText) soundBtnText.textContent = on ? 'Звук' : 'Без звука';
     }
     if (!on && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
     if (on) {
       ensureAudio();
-      setLog(on ? 'Р—РІСѓРє РІРєР»СЋС‡С‘РЅ. РњР°РЅРµРєРµРЅ РіРѕС‚РѕРІ Рє РѕР·РІСѓС‡РєРµ РёСЃРїС‹С‚Р°РЅРёР№.' : 'Р—РІСѓРє РІС‹РєР»СЋС‡РµРЅ.');
+      setLog(on ? 'Звук включён. Вита готова к озвучке испытаний.' : 'Звук выключен.');
     } else {
-      setLog('Р—РІСѓРє РІС‹РєР»СЋС‡РµРЅ.');
+      setLog('Звук выключен.');
     }
   }
 
@@ -1766,11 +1766,11 @@ kbd {
   // --------------------------------------------------
   // REACTIONS (funny "ouch" voice, no text speech)
   // --------------------------------------------------
-  const OUCH_LIGHT = ['РђР№!', 'РћР№!', 'РҐРµ!', 'РџС„!', 'Р©РµРє!'];
-  const OUCH_MED =   ['РђР№!', 'РћР№!', 'РђСѓ!', 'РђР№С‡!', 'РЈС„!', 'РћР№-Р№!', 'Р«С…!'];
-  const OUCH_HEAVY = ['РђРЈРЈ!', 'РђР™-Р™-Р™!', 'РћР™-РЃ-РЃ!', 'РђРЈР§!', 'РЈРЈР¤!', 'Р«Р«РҐ!'];
-  const OUCH_BLAST = ['РђРђРђРђ!', 'РЈРЈРЈР¤!', 'РђРЈРЈР§!', 'РћР™-РЃР™!'];
-  const OUCH_BROKEN = ['Р°-Р°-Р°Р№...', 'РѕР№-РѕР№...', 'СѓС„-С„...'];
+  const OUCH_LIGHT = ['Ай!', 'Ой!', 'Хе!', 'Пф!', 'Щек!'];
+  const OUCH_MED =   ['Ай!', 'Ой!', 'Ау!', 'Айч!', 'Уф!', 'Ой-й!', 'Ых!'];
+  const OUCH_HEAVY = ['АУУ!', 'АЙ-Й-Й!', 'ОЙ-Ё-Ё!', 'АУЧ!', 'УУФ!', 'ЫЫХ!'];
+  const OUCH_BLAST = ['АААА!', 'УУУФ!', 'АУУЧ!', 'ОЙ-ЁЙ!'];
+  const OUCH_BROKEN = ['а-а-ай...', 'ой-ой...', 'уф-ф...'];
 
   function pickOuch(tool) {
     if (state.broken) return OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
@@ -1933,7 +1933,7 @@ kbd {
     syncSelectedToolUI();
     const tool = getToolById(id);
     if (tool) {
-      setLog(`Р’С‹Р±СЂР°РЅ РёРЅСЃС‚СЂСѓРјРµРЅС‚: <span class="log-tool">${escapeHtml(tool.name)}</span> (СѓСЂРѕРЅ ${tool.dmg}). РќР°Р¶РјРёС‚Рµ РїРѕ РјР°РЅРµРєРµРЅСѓ РґР»СЏ СѓРґР°СЂР°.`);
+      setLog(`Выбран инструмент: <span class="log-tool">${escapeHtml(tool.name)}</span> (урон ${tool.dmg}). Нажмите по манекену для удара.`);
     }
   }
 
@@ -1964,10 +1964,10 @@ kbd {
   function setStatus(broken) {
     if (broken) {
       statusPillEl.classList.add('broken');
-      statusTextEl.textContent = 'РњРђРќР•РљР•Рќ Р’Р«Р’Р•Р”Р•Рќ РР— РЎРўР РћРЇ';
+      statusTextEl.textContent = 'ВИТА ВЫВЕДЕНА ИЗ СТРОЯ';
     } else {
       statusPillEl.classList.remove('broken');
-      statusTextEl.textContent = 'РњРђРќР•РљР•Рќ Р“РћРўРћР’';
+      statusTextEl.textContent = 'ВИТА ГОТОВА';
     }
   }
 
@@ -1980,7 +1980,7 @@ kbd {
   // --------------------------------------------------
   function handleDummyHit(clientX, clientY) {
     if (state.broken) {
-      setLog('РњР°РЅРµРєРµРЅ РІС‹РІРµРґРµРЅ РёР· СЃС‚СЂРѕСЏ. РќР°Р¶РјРёС‚Рµ <span class="log-tool">В«РЎР±СЂРѕСЃВ»</span>, С‡С‚РѕР±С‹ РїСЂРѕРґРѕР»Р¶РёС‚СЊ РёСЃРїС‹С‚Р°РЅРёСЏ.');
+      setLog('Вита выведена из строя. Нажмите <span class="log-tool">«Сброс»</span>, чтобы продолжить испытания.');
       pulseBrokenOverlay();
       return;
     }
@@ -2008,8 +2008,8 @@ kbd {
     // Log
     const remaining = Math.round((state.durability / MAX_DURABILITY) * 100);
     setLog(
-      `<span class="log-tool">${escapeHtml(tool.name)}</span>: СѓРґР°СЂ РЅР°РЅРµСЃС‘РЅ. ` +
-      `РЈСЂРѕРЅ <span class="log-dmg">-${dmg}</span>. РћСЃС‚Р°С‚РѕС‡РЅР°СЏ РїСЂРѕС‡РЅРѕСЃС‚СЊ: ${remaining}%.`
+      `<span class="log-tool">${escapeHtml(tool.name)}</span>: удар нанесён. ` +
+      `Урон <span class="log-dmg">-${dmg}</span>. Остаточная прочность: ${remaining}%.`
     );
 
     // Broken?
@@ -2227,9 +2227,9 @@ kbd {
     setStatus(true);
     dummyWrapEl.classList.add('broken');
     brokenSummaryEl.textContent =
-      `РџСЂРѕС‡РЅРѕСЃС‚СЊ РёСЃС‡РµСЂРїР°РЅР° РїРѕСЃР»Рµ ${state.hits} СѓРґР°СЂРѕРІ (СЃСѓРјРјР°СЂРЅС‹Р№ СѓСЂРѕРЅ: ${state.totalDamage}). ` +
-      `РџРѕСЃР»РµРґРЅРёР№ РёРЅСЃС‚СЂСѓРјРµРЅС‚: ${lastTool.name}.`;
-    setLog(`<span class="log-tool">РўРµСЃС‚ Р·Р°РІРµСЂС€С‘РЅ.</span> РњР°РЅРµРєРµРЅ VITA РІС‹РІРµРґРµРЅ РёР· СЃС‚СЂРѕСЏ. Р”РѕСЃС‚СѓРїРµРЅ СЃР±СЂРѕСЃ.`);
+      `Прочность исчерпана после ${state.hits} ударов (суммарный урон: ${state.totalDamage}). ` +
+      `Последний инструмент: ${lastTool.name}.`;
+    setLog(`<span class="log-tool">Тест завершён.</span> Вита выведена из строя. Доступен сброс.`);
 
     // burst of coolant
     const rect = dummyEl.getBoundingClientRect();
@@ -2264,7 +2264,7 @@ kbd {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     updateDurabilityUI();
     setStatus(false);
-    setLog('РЎРёСЃС‚РµРјР° СЃР±СЂРѕС€РµРЅР°. РњР°РЅРµРєРµРЅ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅ. Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ РґР»СЏ РЅР°С‡Р°Р»Р° С‚РµСЃС‚Р°.');
+    setLog('Система сброшена. Манекен восстановлен. Выберите инструмент для начала теста.');
   }
 
   // --------------------------------------------------
@@ -2824,7 +2824,7 @@ kbd {
     selectTool(state.selectedToolId);
     setSound(true); // sync UI
     ensureMotionLoop(); // idle animation / physics loop
-    setLog('РЎРёСЃС‚РµРјР° РіРѕС‚РѕРІР°. РњР°РЅРµРєРµРЅ VITA СѓСЃС‚Р°РЅРѕРІР»РµРЅ. Р’С‹Р±РµСЂРёС‚Рµ РёРЅСЃС‚СЂСѓРјРµРЅС‚ Рё РЅР°РЅРµСЃРёС‚Рµ СѓРґР°СЂ. (Р—РІСѓРє РјРѕР¶РЅРѕ РІС‹РєР»СЋС‡РёС‚СЊ РєРЅРѕРїРєРѕР№ РёР»Рё РєР»Р°РІРёС€РµР№ M)');
+    setLog('Система готова. Манекен VITA установлен. Выберите инструмент и нанесите удар. (Звук можно выключить кнопкой или клавишей M)');
   }
 
   if (document.readyState === 'loading') {
