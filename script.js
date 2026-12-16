@@ -3,7 +3,7 @@
  * Интерактивный стенд испытаний манекена (краш-тест).
  * - 55 инструментов
  * - вид спереди, удары по манекену
- * - эффекты: синяя охлаждающая жидкость (coolant) + искры
+ * - эффекты: красная охлаждающая жидкость (coolant) + искры
  * - шкала прочности, журнал, сброс
  */
 
@@ -168,6 +168,14 @@
   const facePhotoEl = document.getElementById('facePhoto');
   const facePhotoGroupEl = document.getElementById('facePhotoGroup');
   const faceDefaultEl = document.getElementById('faceDefault');
+
+  // Photo crop modal
+  const cropModal = document.getElementById('cropModal');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const cropCtx = cropCanvas ? cropCanvas.getContext('2d') : null;
+  const cropZoom = document.getElementById('cropZoom');
+  const cropApplyBtn = document.getElementById('cropApplyBtn');
+  const cropCancelBtn = document.getElementById('cropCancelBtn');
 
   // Dummy movable parts
   const dummyRoot = document.getElementById('dummyRoot');
@@ -349,11 +357,11 @@
   // --------------------------------------------------
   // REACTIONS (funny "ouch" voice, no text speech)
   // --------------------------------------------------
-  const OUCH_LIGHT = ['Ай!', 'Ой!', 'Хе!', 'Пф!', 'Щек!'];
-  const OUCH_MED =   ['Ай!', 'Ой!', 'Ау!', 'Айч!', 'Уф!', 'Ой-й!', 'Ых!'];
-  const OUCH_HEAVY = ['АУУ!', 'АЙ-Й-Й!', 'ОЙ-Ё-Ё!', 'АУЧ!', 'УУФ!', 'ЫЫХ!'];
-  const OUCH_BLAST = ['АААА!', 'УУУФ!', 'АУУЧ!', 'ОЙ-ЁЙ!'];
-  const OUCH_BROKEN = ['а-а-ай...', 'ой-ой...', 'уф-ф...'];
+  const OUCH_LIGHT = ['Ай!', 'Ой!', 'Ой-ой!', 'Не бей!', 'Щекотно!', 'Ты чего?', 'Хе!'];
+  const OUCH_MED =   ['Ай, больно!', 'Ой-ой-ой!', 'Ауч!', 'Не надо!', 'Хватит!', 'Ау!', 'Уф!'];
+  const OUCH_HEAVY = ['Ай-яй-яй!', 'Ой-ё-ёй!', 'Мама!', 'Я же железная!', 'Прекрати!', 'Ауч, больно!'];
+  const OUCH_BLAST = ['А-а-а!', 'Ой-ёй-ёй!', 'Мамочки!', 'Всё, хватит!', 'Караул!'];
+  const OUCH_BROKEN = ['а-а-ай...', 'ой-ой-ой...', 'я сломалась...', 'хватит...'];
 
   function pickOuch(tool) {
     if (state.broken) return OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
@@ -427,16 +435,69 @@
     }
   }
 
+  // Real speech (Web Speech API): Vita actually says the phrase out loud.
+  let voiceCache = [];
+
+  function refreshVoiceCache() {
+    try {
+      voiceCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    } catch (err) {
+      voiceCache = [];
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshVoiceCache();
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceCache);
+    } catch (err) {
+      // older browsers: voices appear lazily, refresh on each utterance
+    }
+  }
+
+  function pickRussianVoice() {
+    if (!voiceCache.length) refreshVoiceCache();
+    const ruVoices = voiceCache.filter(v => /^ru([-_]|$)/i.test(v.lang || ''));
+    if (!ruVoices.length) return null;
+    return ruVoices.find(v => /google|natural|premium/i.test(v.name)) ||
+      ruVoices.find(v => v.localService) ||
+      ruVoices[0];
+  }
+
+  function speakPhrase(text) {
+    if (!state.soundOn) return false;
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return false;
+    }
+    try {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ru-RU';
+      const voice = pickRussianVoice();
+      if (voice) utterance.voice = voice;
+      // Funny high-pitched cartoon voice
+      utterance.pitch = 1.45 + Math.random() * 0.4;
+      utterance.rate = 1.02 + Math.random() * 0.18;
+      utterance.volume = 1;
+      synth.speak(utterance);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   function sayForHit(tool) {
     const ouch = pickOuch(tool);
     showSpeech(ouch);
-    playFunnyVoice(tool);
+    if (!speakPhrase(ouch)) playFunnyVoice(tool);
   }
 
   function sayBroken() {
     const ouch = OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
     showSpeech(ouch);
-    // funny broken sound
+    if (speakPhrase(ouch)) return;
+    // funny broken sound (fallback when speech is unavailable)
     if (!state.soundOn) return;
     const ctx = ensureAudio();
     if (!ctx) return;
@@ -564,6 +625,9 @@
   function handleDummyHit(clientX, clientY) {
     if (state.broken) {
       setLog('Вита выведена из строя. Нажмите <span class="log-tool">«Сброс»</span>, чтобы продолжить испытания.');
+      const ouch = OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
+      showSpeech(ouch);
+      speakPhrase(ouch);
       pulseBrokenOverlay();
       return;
     }
@@ -1011,14 +1075,14 @@
       }
     }
 
-    // Blue coolant stain that stays (visual trace)
+    // Red coolant stain that stays (visual trace)
     const stain = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
     stain.setAttribute('cx', (pt.x + rand(-4, 4)).toFixed(1));
     stain.setAttribute('cy', (pt.y + rand(-2, 6)).toFixed(1));
     stain.setAttribute('rx', (rand(3, 7) * intensity).toFixed(1));
     stain.setAttribute('ry', (rand(2, 5) * intensity).toFixed(1));
-    stain.setAttribute('fill', 'rgba(79, 195, 247, 0.22)');
-    stain.setAttribute('stroke', 'rgba(120, 215, 255, 0.2)');
+    stain.setAttribute('fill', 'rgba(224, 45, 45, 0.24)');
+    stain.setAttribute('stroke', 'rgba(255, 120, 120, 0.22)');
     stain.setAttribute('stroke-width', '0.8');
     g.appendChild(stain);
 
@@ -1031,7 +1095,7 @@
       drip.setAttribute('y1', dy.toFixed(1));
       drip.setAttribute('x2', (dx + rand(-2, 2)).toFixed(1));
       drip.setAttribute('y2', (dy + rand(8, 20) * (0.6 + intensity * 0.2)).toFixed(1));
-      drip.setAttribute('stroke', 'rgba(90, 205, 250, 0.35)');
+      drip.setAttribute('stroke', 'rgba(235, 60, 60, 0.4)');
       drip.setAttribute('stroke-width', (rand(1, 2.2)).toFixed(2));
       drip.setAttribute('stroke-linecap', 'round');
       g.appendChild(drip);
@@ -1052,7 +1116,7 @@
     return svgP;
   }
   // --------------------------------------------------
-  // PARTICLES (blue coolant + sparks) on canvas
+  // PARTICLES (red coolant + sparks) on canvas
   // --------------------------------------------------
   const particles = [];
   let fxAnimId = null;
@@ -1082,7 +1146,7 @@
     const coolantCount = Math.floor(10 + power * 8);
     const sparkCount = Math.floor(4 + power * 3);
 
-    // Blue coolant droplets
+    // Red coolant droplets
     for (let i = 0; i < coolantCount; i++) {
       const angle = rand(-Math.PI * 0.9, -Math.PI * 0.1);
       const speed = rand(60, 220) * (0.6 + power * 0.3);
@@ -1112,7 +1176,7 @@
         life: rand(0.25, 0.55),
         maxLife: 0,
         size: rand(1.5, 3.5),
-        color: '#9be6ff',
+        color: '#ff9b9b',
         type: 'droplet',
         gravity: 700,
         drag: 0.97,
@@ -1120,7 +1184,7 @@
       });
     }
 
-    // Sparks (white/yellow/cyan)
+    // Sparks (white/yellow/red-hot)
     for (let i = 0; i < sparkCount; i++) {
       const angle = rand(0, Math.PI * 2);
       const speed = rand(80, 260) * (0.5 + power * 0.35);
@@ -1132,7 +1196,7 @@
         life: rand(0.15, 0.4),
         maxLife: 0,
         size: rand(1, 2.5),
-        color: Math.random() < 0.4 ? '#fff6b0' : (Math.random() < 0.5 ? '#b8f0ff' : '#ffffff'),
+        color: Math.random() < 0.4 ? '#ffe08a' : (Math.random() < 0.5 ? '#ffb3b3' : '#ffffff'),
         type: 'spark',
         gravity: 250,
         drag: 0.96,
@@ -1147,7 +1211,7 @@
       life: 0.35,
       maxLife: 0.35,
       size: 6 + power * 4,
-      color: 'rgba(140, 225, 255, 0.9)',
+      color: 'rgba(255, 110, 110, 0.9)',
       type: 'ring',
       gravity: 0,
       drag: 1,
@@ -1189,7 +1253,7 @@
   }
 
   function pickCoolantColor() {
-    const colors = ['#4fc3f7', '#6fd6ff', '#2aaee6', '#8be3ff', '#3bbef2', '#a4ecff'];
+    const colors = ['#ff4d4d', '#e63946', '#ff6b6b', '#ff2e2e', '#ff8a8a', '#c1121f'];
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
@@ -1240,7 +1304,7 @@
         const alpha = (1 - t) * 0.7;
         fxCtx.beginPath();
         fxCtx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        fxCtx.strokeStyle = `rgba(140, 225, 255, ${alpha.toFixed(3)})`;
+        fxCtx.strokeStyle = `rgba(255, 110, 110, ${alpha.toFixed(3)})`;
         fxCtx.lineWidth = 2;
         fxCtx.stroke();
         continue;
@@ -1350,7 +1414,125 @@
     applyFacePhoto(saved || null);
   }
 
-  function processFaceFile(file) {
+  // --------------------------------------------------
+  // PHOTO CROP MODAL (pan + zoom before applying)
+  // --------------------------------------------------
+  const CROP_W = FACE_PHOTO_WIDTH;
+  const CROP_H = Math.round(FACE_PHOTO_WIDTH * 88 / 60);
+  const crop = {
+    img: null,
+    baseScale: 1, // "cover" scale at zoom = 1
+    scale: 1,
+    zoom: 1,
+    tx: 0,
+    ty: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+  };
+
+  function isCropOpen() {
+    return !!(cropModal && !cropModal.hidden);
+  }
+
+  function clampCropOffset() {
+    if (!crop.img) return;
+    const dw = crop.img.naturalWidth * crop.scale;
+    const dh = crop.img.naturalHeight * crop.scale;
+    crop.tx = clamp(crop.tx, CROP_W - dw, 0);
+    crop.ty = clamp(crop.ty, CROP_H - dh, 0);
+  }
+
+  function drawCrop() {
+    if (!cropCtx || !crop.img) return;
+    const dw = crop.img.naturalWidth * crop.scale;
+    const dh = crop.img.naturalHeight * crop.scale;
+    cropCtx.save();
+    cropCtx.fillStyle = '#0d1013';
+    cropCtx.fillRect(0, 0, CROP_W, CROP_H);
+    cropCtx.imageSmoothingEnabled = true;
+    cropCtx.imageSmoothingQuality = 'high';
+    cropCtx.drawImage(crop.img, crop.tx, crop.ty, dw, dh);
+    cropCtx.restore();
+  }
+
+  function setCropZoom(newZoom) {
+    if (!crop.img) return;
+    const z = clamp(newZoom, 1, 4);
+    // Keep the center of the frame anchored while zooming
+    const cx = (CROP_W / 2 - crop.tx) / crop.scale;
+    const cy = (CROP_H / 2 - crop.ty) / crop.scale;
+    crop.zoom = z;
+    crop.scale = crop.baseScale * z;
+    crop.tx = CROP_W / 2 - cx * crop.scale;
+    crop.ty = CROP_H / 2 - cy * crop.scale;
+    clampCropOffset();
+    drawCrop();
+  }
+
+  function closeCropModal() {
+    if (!cropModal) return;
+    cropModal.hidden = true;
+    document.body.classList.remove('crop-open');
+    crop.img = null;
+    crop.dragging = false;
+  }
+
+  function applyCroppedCanvas() {
+    try {
+      // Draw onto a fresh canvas with an opaque background (fallback color) → JPEG
+      const out = document.createElement('canvas');
+      out.width = CROP_W;
+      out.height = CROP_H;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#e7bf52';
+      ctx.fillRect(0, 0, CROP_W, CROP_H);
+      ctx.drawImage(cropCanvas, 0, 0, CROP_W, CROP_H);
+      const dataUrl = out.toDataURL('image/jpeg', 0.86);
+      applyFacePhoto(dataUrl);
+      saveFacePhoto(dataUrl);
+      setLog('Фото установлено на лицо Виты. Нажмите на неё, чтобы продолжить испытания.');
+    } catch (err) {
+      console.warn('[VITA] Не удалось обработать фото', err);
+      setLog('Не удалось подготовить фото. Попробуйте другой файл.');
+    }
+  }
+
+  function applyFullImage(img) {
+    // Fallback when the crop modal is missing from the page
+    try {
+      const out = document.createElement('canvas');
+      out.width = CROP_W;
+      out.height = CROP_H;
+      const ctx = out.getContext('2d');
+      const targetRatio = CROP_W / CROP_H;
+      const srcRatio = img.width / img.height;
+      let sw, sh, sx, sy;
+      if (srcRatio > targetRatio) {
+        sh = img.height;
+        sw = sh * targetRatio;
+        sx = (img.width - sw) / 2;
+        sy = 0;
+      } else {
+        sw = img.width;
+        sh = sw / targetRatio;
+        sx = 0;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.fillStyle = '#e7bf52';
+      ctx.fillRect(0, 0, CROP_W, CROP_H);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, CROP_W, CROP_H);
+      const dataUrl = out.toDataURL('image/jpeg', 0.86);
+      applyFacePhoto(dataUrl);
+      saveFacePhoto(dataUrl);
+      setLog('Фото установлено на лицо Виты. Нажмите на неё, чтобы продолжить испытания.');
+    } catch (err) {
+      console.warn('[VITA] Не удалось обработать фото', err);
+      setLog('Не удалось подготовить фото. Попробуйте другой файл.');
+    }
+  }
+
+  function openCropForFile(file) {
     if (!file) return;
     if (!file.type || !file.type.startsWith('image/')) {
       setLog('Не удалось загрузить фото: выберите файл изображения (JPG, PNG, WebP…).');
@@ -1367,39 +1549,20 @@
         setLog('Не удалось открыть это изображение. Попробуйте JPG или PNG.');
       };
       img.onload = () => {
-        // Crop to face proportions (60:88) and downscale so it fits in localStorage
-        try {
-          const outW = FACE_PHOTO_WIDTH;
-          const outH = Math.round(outW * 88 / 60);
-          const canvas = document.createElement('canvas');
-          canvas.width = outW;
-          canvas.height = outH;
-          const ctx = canvas.getContext('2d');
-          const targetRatio = outW / outH;
-          const srcRatio = img.width / img.height;
-          let sw, sh, sx, sy;
-          if (srcRatio > targetRatio) {
-            sh = img.height;
-            sw = sh * targetRatio;
-            sx = (img.width - sw) / 2;
-            sy = 0;
-          } else {
-            sw = img.width;
-            sh = sw / targetRatio;
-            sx = 0;
-            sy = (img.height - sh) / 2;
-          }
-          ctx.fillStyle = '#e7bf52';
-          ctx.fillRect(0, 0, outW, outH);
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
-          applyFacePhoto(dataUrl);
-          saveFacePhoto(dataUrl);
-          setLog('Фото установлено на лицо Виты. Нажмите на неё, чтобы продолжить испытания.');
-        } catch (err) {
-          console.warn('[VITA] Не удалось обработать фото', err);
-          setLog('Не удалось подготовить фото. Попробуйте другой файл.');
+        if (!cropModal || !cropCanvas || !cropCtx) {
+          applyFullImage(img);
+          return;
         }
+        crop.img = img;
+        crop.baseScale = Math.max(CROP_W / img.naturalWidth, CROP_H / img.naturalHeight);
+        crop.zoom = 1;
+        crop.scale = crop.baseScale;
+        crop.tx = (CROP_W - img.naturalWidth * crop.scale) / 2;
+        crop.ty = (CROP_H - img.naturalHeight * crop.scale) / 2;
+        if (cropZoom) cropZoom.value = '1';
+        cropModal.hidden = false;
+        document.body.classList.add('crop-open');
+        drawCrop();
       };
       img.src = reader.result;
     };
@@ -1438,12 +1601,72 @@
       });
       faceInput.addEventListener('change', () => {
         const file = faceInput.files && faceInput.files[0];
-        if (file) processFaceFile(file);
+        if (file) openCropForFile(file);
         faceInput.value = '';
       });
     }
     if (faceClearBtn) {
       faceClearBtn.addEventListener('click', clearFacePhoto);
+    }
+
+    // Crop modal controls
+    if (cropApplyBtn) {
+      cropApplyBtn.addEventListener('click', () => {
+        if (crop.img && cropCanvas) {
+          drawCrop();
+          applyCroppedCanvas();
+        }
+        closeCropModal();
+      });
+    }
+    if (cropCancelBtn) {
+      cropCancelBtn.addEventListener('click', closeCropModal);
+    }
+    if (cropZoom) {
+      cropZoom.addEventListener('input', () => {
+        setCropZoom(parseFloat(cropZoom.value) || 1);
+      });
+    }
+    if (cropCanvas) {
+      cropCanvas.addEventListener('pointerdown', (e) => {
+        if (!crop.img) return;
+        e.preventDefault();
+        crop.dragging = true;
+        crop.lastX = e.clientX;
+        crop.lastY = e.clientY;
+        try { cropCanvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      });
+      cropCanvas.addEventListener('pointermove', (e) => {
+        if (!crop.dragging || !crop.img) return;
+        const rect = cropCanvas.getBoundingClientRect();
+        const k = CROP_W / Math.max(1, rect.width);
+        const dx = (e.clientX - crop.lastX) * k;
+        const dy = (e.clientY - crop.lastY) * k;
+        crop.lastX = e.clientX;
+        crop.lastY = e.clientY;
+        crop.tx += dx;
+        crop.ty += dy;
+        clampCropOffset();
+        drawCrop();
+      });
+      const endCropDrag = (e) => {
+        if (!crop.dragging) return;
+        crop.dragging = false;
+        try { cropCanvas.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      };
+      cropCanvas.addEventListener('pointerup', endCropDrag);
+      cropCanvas.addEventListener('pointercancel', endCropDrag);
+      cropCanvas.addEventListener('wheel', (e) => {
+        if (!crop.img) return;
+        e.preventDefault();
+        setCropZoom(crop.zoom * (e.deltaY < 0 ? 1.1 : 0.9));
+        if (cropZoom) cropZoom.value = String(crop.zoom);
+      }, { passive: false });
+    }
+    if (cropModal) {
+      cropModal.addEventListener('pointerdown', (e) => {
+        if (e.target === cropModal) closeCropModal();
+      });
     }
 
     // Sound toggle
@@ -1464,6 +1687,10 @@
 
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
+      if (isCropOpen()) {
+        if (e.key === 'Escape') closeCropModal();
+        return;
+      }
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
         return;
       }

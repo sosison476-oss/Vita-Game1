@@ -281,7 +281,7 @@
               </g>
             </svg>
 
-            <!-- Canvas for particles (blue fluid / sparks) -->
+            <!-- Canvas for particles (red fluid / sparks) -->
             <canvas class="fx-canvas" id="fxCanvas" width="520" height="640" aria-hidden="true"></canvas>
 
             <!-- hit marker -->
@@ -334,8 +334,25 @@
       <span class="footer-sep">/</span>
       <span>Симуляция испытаний на прочность</span>
       <span class="footer-sep">/</span>
-      <span class="footer-note">Синяя жидкость — тестовый охлаждающий состав (coolant)</span>
+      <span class="footer-note">Красная жидкость — тестовый охлаждающий состав (coolant)</span>
     </footer>
+  </div>
+
+  <!-- photo crop modal -->
+  <div class="crop-modal" id="cropModal" hidden>
+    <div class="crop-card" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+      <p class="crop-title" id="cropTitle">Обрезка фото</p>
+      <p class="crop-hint">Перетаскивай фото, чтобы выбрать лицо, и меняй масштаб ползунком или колесом мыши.</p>
+      <canvas class="crop-canvas" id="cropCanvas" width="360" height="528"></canvas>
+      <label class="crop-zoom-row" for="cropZoom">
+        <span class="crop-zoom-label">Масштаб</span>
+        <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1">
+      </label>
+      <div class="crop-actions">
+        <button class="btn btn-ghost" id="cropCancelBtn" type="button">Отмена</button>
+        <button class="btn btn-primary" id="cropApplyBtn" type="button">Применить</button>
+      </div>
+    </div>
   </div>
 
   <script src="script.js"></script>

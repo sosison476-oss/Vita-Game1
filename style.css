@@ -15,8 +15,8 @@
   --accent-soft: rgba(240, 180, 41, 0.12);
   --accent-glow: rgba(240, 180, 41, 0.35);
   --danger: #ff5f6d;
-  --coolant: #4fc3f7;
-  --coolant-deep: #1a8fc4;
+  --coolant: #ff4d4d;
+  --coolant-deep: #c1121f;
   --ok: #6ddc8b;
   --radius: 10px;
   --radius-sm: 6px;
@@ -1067,6 +1067,94 @@ kbd {
 }
 .face-controls [hidden] {
   display: none !important;
+}
+
+/* ============ PHOTO CROP MODAL ============ */
+body.crop-open {
+  overflow: hidden;
+}
+.crop-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(6, 8, 10, 0.82);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.crop-modal[hidden] {
+  display: none;
+}
+.crop-card {
+  width: min(380px, 100%);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 18px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line-light);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.crop-title {
+  margin: 0;
+  font-family: 'Tektur', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+.crop-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.crop-canvas {
+  display: block;
+  width: min(250px, 62vw);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 60 / 88;
+  margin: 0 auto;
+  border-radius: 18px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: #0d1013;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.crop-canvas:active {
+  cursor: grabbing;
+}
+.crop-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.crop-zoom-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 /* ============ RESPONSIVE ============ */
