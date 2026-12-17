@@ -1586,12 +1586,18 @@
   // --------------------------------------------------
   // DUMMY MOVEMENT (free walking around the arena: recoil + stagger + spring)
   // --------------------------------------------------
+  let arenaBoundsKey = '';
+  let arenaBoundsValue = null;
+
   function getArenaBounds() {
     // Available travel of Vita's standing spot across the whole arena
     // (relative to her default bottom-centered position).
     const wrap = dummyWrapEl;
     const wrapW = wrap ? wrap.clientWidth : 600;
     const wrapH = wrap ? wrap.clientHeight : 560;
+    // Recompute only when the layout could have changed (cheap for 60 fps).
+    const key = wrapW + 'x' + wrapH + '@' + window.innerWidth + 'x' + window.innerHeight;
+    if (arenaBoundsValue && key === arenaBoundsKey) return arenaBoundsValue;
     let dummyW = 205, dummyH = 410;
     if (dummyEl) {
       // Computed width/height are layout sizes in px (SVG elements have no
@@ -1617,7 +1623,9 @@
     const topLimit = Math.min(wrapH * 0.10, 60);
     const maxUp = Math.max(24, wrapH - padBottom - dummyH - topLimit);
     const maxDown = Math.max(6, padBottom - 10);
-    return { maxX, maxUp, maxDown, dummyW, dummyH, wrapW, wrapH };
+    arenaBoundsKey = key;
+    arenaBoundsValue = { maxX, maxUp, maxDown, dummyW, dummyH, wrapW, wrapH };
+    return arenaBoundsValue;
   }
 
   function applyHitReaction(clientX, clientY, tool) {
