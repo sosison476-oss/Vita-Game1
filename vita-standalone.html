@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VITA: 55 испытаний</title>
-  <meta name="description" content="VITA: 55 испытаний — браузерная игра-стенд с манекеном для краш-теста, 55 инструментами и физикой ударов.">
+  <meta name="description" content="VITA: 55 испытаний - браузерный стенд краш-тестов с манекеном-андроидом, 55 инструментами и физикой ударов.">
   <meta name="theme-color" content="#121417">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,10 +248,12 @@ h1 .accent {
 /* ============ LAYOUT ============ */
 .layout {
   display: grid;
-  grid-template-columns: 420px minmax(0, 1fr);
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  flex: 1;
+  /* Arena height: the "map" stays big (>= 760px) and grows with the screen */
+  height: clamp(760px, calc(100vh - 60px), 1000px);
   min-height: 0;
 }
 
@@ -267,8 +269,8 @@ h1 .accent {
   display: flex;
   flex-direction: column;
   padding: 18px 16px 14px;
-  min-height: 720px;
-  max-height: calc(100vh - 150px);
+  min-height: 0;
+  max-height: none;
 }
 
 .panel-header {
@@ -477,7 +479,7 @@ kbd {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 720px;
+  min-height: 0;
 }
 
 .stage-top {
@@ -582,7 +584,7 @@ kbd {
 /* ============ STAGE VIEWPORT ============ */
 .stage-viewport {
   flex: 1;
-  min-height: 560px;
+  min-height: 0;
   background: #101418;
   border: 1px solid #2a323a;
   border-radius: 8px;
@@ -625,16 +627,34 @@ kbd {
 .lab-floor {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 28%;
-  background: linear-gradient(180deg, transparent 0%, rgba(40, 50, 60, 0.25) 30%, rgba(35, 45, 55, 0.5) 100%);
-  border-top: 1px solid rgba(79, 195, 247, 0.08);
+  height: 38%;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 68%, rgba(79, 195, 247, 0.10) 0%, transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(40, 50, 60, 0.20) 16%, rgba(35, 45, 55, 0.55) 100%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 100%);
 }
+/* perspective floor grid: makes up/down movement across the arena read as depth */
 .lab-floor::before {
   content: '';
   position: absolute;
-  left: 5%; right: 5%; top: 30%;
+  left: -35%; right: -35%; top: 9%; bottom: -25%;
+  background-image:
+    linear-gradient(rgba(79, 195, 247, 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 195, 247, 0.28) 1px, transparent 1px);
+  background-size: 100% 46px, 68px 100%;
+  transform: perspective(520px) rotateX(61deg);
+  transform-origin: 50% 0%;
+  opacity: 0.8;
+}
+.lab-floor::after {
+  content: '';
+  position: absolute;
+  left: 5%; right: 5%; top: 14%;
   height: 1px;
-  background: rgba(240, 180, 41, 0.2);
+  background: rgba(240, 180, 41, 0.26);
+  box-shadow: 0 0 12px rgba(240, 180, 41, 0.18);
 }
 .lab-label {
   position: absolute;
@@ -666,43 +686,72 @@ kbd {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 30px 20px 20px;
-  min-height: 480px;
+  padding: 24px 18px 36px;
+  min-height: 0;
   user-select: none;
 }
 
-/* Movable dummy parts */
+/* Ground shadow under Vita's feet */
+.dummy-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  width: 150px;
+  height: 30px;
+  margin-left: -75px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.32) 45%, transparent 72%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+}
+
+/* Movable dummy parts.
+   Transform origins are set explicitly in SVG user units (viewBox 0 0 260 520)
+   so dynamically added damage marks never shift the rotation pivot. */
 #dummyRoot {
   transform-box: fill-box;
   transform-origin: 50% 75%;
 }
 #part-head {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-box: view-box;
+  transform-origin: 130px 150px;
 }
 #part-neck {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-box: view-box;
+  transform-origin: 130px 168px;
 }
 #part-left-arm {
-  transform-box: fill-box;
-  transform-origin: 66% 6%;
+  transform-box: view-box;
+  transform-origin: 84px 176px;
 }
 #part-right-arm {
-  transform-box: fill-box;
-  transform-origin: 34% 6%;
+  transform-box: view-box;
+  transform-origin: 176px 176px;
 }
 #part-left-leg {
-  transform-box: fill-box;
-  transform-origin: 50% 3%;
+  transform-box: view-box;
+  transform-origin: 106px 331px;
 }
 #part-right-leg {
-  transform-box: fill-box;
-  transform-origin: 50% 3%;
+  transform-box: view-box;
+  transform-origin: 154px 331px;
 }
 #part-torso {
-  transform-box: fill-box;
-  transform-origin: 50% 62%;
+  transform-box: view-box;
+  transform-origin: 130px 255px;
+}
+
+/* Torn-off limbs are animated by JS (fall + spin) */
+.limb-detached {
+  will-change: transform;
+}
+
+/* Damage layer (marks / stumps) must never intercept clicks */
+.damage-layer,
+.limb-stump {
+  pointer-events: none;
 }
 
 /* Speech bubble (dummy voice) */
@@ -754,9 +803,11 @@ kbd {
 }
 
 .dummy {
-  width: min(320px, 48vw);
+  /* Scales with both width and viewport height, leaving room for Vita
+     to roam up/down the arena even on short laptop screens. */
+  width: clamp(125px, min(13vw, 20vh), 205px);
   height: auto;
-  max-height: 560px;
+  max-height: none;
   position: relative;
   z-index: 5;
   cursor: crosshair;
@@ -850,10 +901,8 @@ kbd {
 /* FX canvas overlay */
 .fx-canvas {
   position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(520px, 100%);
+  inset: 0;
+  width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 10;
@@ -1196,7 +1245,7 @@ body.crop-open {
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1280px) {
   .layout {
-    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
   }
   .mini-stat-value-name { max-width: 160px; }
 }
@@ -1204,6 +1253,8 @@ body.crop-open {
 @media (max-width: 1020px) {
   .layout {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    height: auto;
   }
   .panel-tools {
     max-height: 420px;
@@ -1215,7 +1266,9 @@ body.crop-open {
     order: 1;
   }
   .stage-viewport {
-    min-height: 520px;
+    flex: none;
+    height: 660px;
+    min-height: 0;
   }
 }
 
@@ -1235,8 +1288,10 @@ body.crop-open {
   .stat-cluster { width: 100%; }
   .mini-stat { flex: 1; min-width: 0; padding: 10px 10px; }
   .mini-stat-value-name { max-width: 100%; font-size: 12px; }
-  .stage-viewport { min-height: 480px; }
-  .dummy { width: min(280px, 70vw); }
+  .stage-viewport { height: 640px; min-height: 0; }
+  .dummy-wrap { padding: 20px 12px 34px; }
+  .dummy { width: min(150px, 40vw); }
+  .dummy-shadow { bottom: 34px; width: 120px; height: 24px; margin-left: -60px; }
   .stage-footer { flex-direction: column; }
   .selected-tool-card { min-width: 0; width: 100%; }
   .footer-note { margin-left: 0; width: 100%; }
@@ -1250,7 +1305,8 @@ body.crop-open {
   .tool-item { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
   .tool-icon { width: 32px; height: 32px; font-size: 16px; }
   .tool-name { font-size: 12px; }
-  .dummy { width: min(250px, 74vw); }
+  .dummy { width: min(130px, 36vw); }
+  .stage-viewport { height: 580px; min-height: 0; }
   .broken-card { padding: 22px 20px; }
   .broken-title { font-size: 20px; }
 }
@@ -1362,6 +1418,9 @@ body.crop-open {
               <p class="speech-bubble-label">VITA MK-04</p>
               <p class="speech-bubble-text" id="speechText">...</p>
             </div>
+
+            <!-- Soft ground shadow that follows Vita across the arena -->
+            <div class="dummy-shadow" id="dummyGroundShadow" aria-hidden="true"></div>
 
             <!-- Crash test dummy (front view) SVG: humanoid "Vita" android -->
             <svg class="dummy" id="dummy" viewBox="0 0 260 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Манекен Вита — девушка-андроид для краш-тестов">
@@ -1755,8 +1814,9 @@ body.crop-open {
   };
 
   // Movement / recoil state
-  // baseX is the "standing spot": each hit shifts it sideways (stagger step),
-  // while offsetX/rot wiggle around it and spring back with a visible sway.
+  // baseX/baseY is Vita's "standing spot" on the arena floor: each hit knocks
+  // her to a new spot (stagger step across the map), while offsetX/offsetY/rot
+  // wiggle around it and spring back with a visible sway.
   const motion = {
     offsetX: 0,
     offsetY: 0,
@@ -1765,6 +1825,7 @@ body.crop-open {
     velY: 0,
     velRot: 0,
     baseX: 0,
+    baseY: 0,
     raf: null,
     lastTime: 0,
     idleTime: 0,
@@ -1800,6 +1861,7 @@ body.crop-open {
 
   const dummyEl = document.getElementById('dummy');
   const dummyWrapEl = document.getElementById('dummyWrap');
+  const dummyShadowEl = document.getElementById('dummyGroundShadow');
   const stageViewportEl = document.getElementById('stageViewport');
   const fxCanvas = document.getElementById('fxCanvas');
   const fxCtx = fxCanvas.getContext('2d');
@@ -1849,6 +1911,40 @@ body.crop-open {
   const partLeftLeg = document.getElementById('part-left-leg');
   const partRightLeg = document.getElementById('part-right-leg');
   const partTorso = document.getElementById('part-torso');
+  const partPelvis = document.getElementById('part-pelvis');
+
+  // --------------------------------------------------
+  // LIMB DAMAGE (dismemberment)
+  // Every limb has its own HP. When it drops to 0 the limb tears off,
+  // falls to the floor and leaves a stump with coolant.
+  // --------------------------------------------------
+  const LIMB_HP = 20;
+  const LIMB_ZONES = ['head', 'armL', 'armR', 'legL', 'legR'];
+  const LIMB_LAYER = {
+    head: partHead, armL: partLeftArm, armR: partRightArm, legL: partLeftLeg, legR: partRightLeg,
+  };
+  const PART_BY_ID = {
+    'part-head': 'head', 'part-neck': 'neck',
+    'part-left-arm': 'armL', 'part-right-arm': 'armR',
+    'part-left-leg': 'legL', 'part-right-leg': 'legR',
+    'part-torso': 'torso', 'part-pelvis': 'pelvis',
+  };
+  const ZONE_LAYER = {
+    head: partHead, neck: partNeck, armL: partLeftArm, armR: partRightArm,
+    legL: partLeftLeg, legR: partRightLeg, torso: partTorso, pelvis: partPelvis,
+  };
+  // Rotation / fall pivot for each detachable limb (SVG user units)
+  const LIMB_PIVOT = { head: [130, 150], armL: [84, 176], armR: [176, 176], legL: [106, 331], legR: [154, 331] };
+  const LIMB_LABEL = { head: 'Голова', armL: 'Левая рука', armR: 'Правая рука', legL: 'Левая нога', legR: 'Правая нога' };
+  const LIMB_SPRING = { head: 'head', armL: 'armL', armR: 'armR', legL: 'legL', legR: 'legR' };
+  const LIMB_FLOOR = 496;
+  const LIMB_MIN_X = 6;
+  const LIMB_MAX_X = 254;
+  const limbState = {};
+  LIMB_ZONES.forEach(z => { limbState[z] = { hp: LIMB_HP, detached: false, fall: null }; });
+  const stumpElements = {};
+  const markElements = [];
+  const dummyOrder = dummyRoot ? Array.from(dummyRoot.children) : [];
 
   // --------------------------------------------------
   // UTIL
@@ -2624,6 +2720,13 @@ body.crop-open {
   const OUCH_HEAVY = ['Ай-яй-яй!', 'Ой-ё-ёй!', 'Мама!', 'Я же железная!', 'Прекрати!', 'Ауч, больно!'];
   const OUCH_BLAST = ['А-а-а!', 'Ой-ёй-ёй!', 'Мамочки!', 'Всё, хватит!', 'Караул!'];
   const OUCH_BROKEN = ['а-а-ай...', 'ой-ой-ой...', 'я сломалась...', 'хватит...'];
+  const OUCH_DETACH = {
+    head:    ['Ой... где моя голова?', 'Ай-яй-яй, темнеет...', 'Я ещё тут?'],
+    armL:    ['А-а-а! Моя рука!', 'Ой-ё-ёй! Рука оторвалась!', 'Ай! Левая рука!'],
+    armR:    ['А-а-а! Правая рука!', 'Ой-ой-ой, рука!', 'Ауч! Рука отвалилась!'],
+    legL:    ['А-а-а! Нога!', 'Ой! Левая нога!', 'Ай-яй-яй, я почти упала!'],
+    legR:    ['А-а-а! Моя нога!', 'Ой-ё-ёй! Нога!', 'Ауч! Правая нога!'],
+  };
 
   function pickOuch(tool) {
     if (state.broken) return OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
@@ -2889,7 +2992,39 @@ body.crop-open {
   // --------------------------------------------------
   // HIT / DAMAGE
   // --------------------------------------------------
-  function handleDummyHit(clientX, clientY) {
+  // Which body part was clicked: first by the actual SVG element under the cursor,
+  // then (for transparent/empty spots) by geometric hit zones.
+  function resolveHitZone(targetEl, clientX, clientY) {
+    if (targetEl && targetEl.closest) {
+      const part = targetEl.closest('[id^="part-"]');
+      if (part && part.id && PART_BY_ID[part.id]) {
+        const zone = PART_BY_ID[part.id];
+        return { zone, group: ZONE_LAYER[zone] };
+      }
+    }
+    const pt = clientToSvgPoint(clientX, clientY);
+    if (!pt) return { zone: null, group: null };
+    const zone = zoneFromSvgPoint(pt);
+    if (!zone) return { zone: null, group: null };
+    return { zone, group: ZONE_LAYER[zone] };
+  }
+
+  // Geometric fallback: map an SVG point to a body zone.
+  function zoneFromSvgPoint(pt) {
+    const x = pt.x, y = pt.y;
+    if (y < 152) return (x >= 84 && x <= 176) ? 'head' : null;
+    if (x < 89 && y >= 158 && y <= 362) return 'armL';
+    if (x > 171 && y >= 158 && y <= 362) return 'armR';
+    if (y < 168) return (x >= 108 && x <= 152) ? 'neck' : 'torso';
+    if (y >= 326) {
+      if (x < 84 || x > 176) return null; // empty space beside the legs
+      return x < 130 ? 'legL' : 'legR';
+    }
+    if (y > 300) return (x >= 90 && x <= 170) ? 'pelvis' : null;
+    return 'torso';
+  }
+
+  function handleDummyHit(clientX, clientY, targetEl) {
     if (state.broken) {
       setLog('Вита выведена из строя. Нажмите <span class="log-tool">«Сброс»</span>, чтобы продолжить испытания.');
       const ouch = OUCH_BROKEN[Math.floor(Math.random() * OUCH_BROKEN.length)];
@@ -2901,6 +3036,15 @@ body.crop-open {
 
     const tool = getToolById(state.selectedToolId);
     if (!tool) return;
+
+    const hit = resolveHitZone(targetEl, clientX, clientY);
+    const zone = hit ? hit.zone : null;
+
+    // A limb that has already been torn off can't be hit again.
+    if (zone && limbState[zone] && limbState[zone].detached) {
+      setLog(`<span class="log-tool">${LIMB_LABEL[zone]}</span> уже оторвана — бей по оставшимся частям.`);
+      return;
+    }
 
     // Apply damage
     const dmg = tool.dmg;
@@ -2914,8 +3058,22 @@ body.crop-open {
     spawnHitMarker(clientX, clientY);
     spawnFloatDamage(clientX, clientY, dmg, tool.power >= 1.8);
     spawnParticles(clientX, clientY, tool);
-    addDamageMark(clientX, clientY, tool);
+    addDamageMark(clientX, clientY, tool, hit ? hit.group : null);
     sayForHit(tool);
+
+    // Limb HP: each limb tears off when its own HP drops to 0
+    let limbInfo = '';
+    if (zone && limbState[zone]) {
+      const st = limbState[zone];
+      st.hp = Math.max(0, st.hp - dmg);
+      if (st.hp <= 0) {
+        if (detachLimb(zone, tool)) {
+          limbInfo = ` <span class="log-dmg">${LIMB_LABEL[zone]} оторвана!</span>`;
+        }
+      } else {
+        limbInfo = ` ${LIMB_LABEL[zone]}: ${st.hp}/${LIMB_HP} HP.`;
+      }
+    }
 
     updateDurabilityUI();
 
@@ -2923,12 +3081,217 @@ body.crop-open {
     const remaining = Math.round((state.durability / MAX_DURABILITY) * 100);
     setLog(
       `<span class="log-tool">${escapeHtml(tool.name)}</span>: удар нанесён. ` +
-      `Урон <span class="log-dmg">-${dmg}</span>. Остаточная прочность: ${remaining}%.`
+      `Урон <span class="log-dmg">-${dmg}</span>. Остаточная прочность: ${remaining}%.` + limbInfo
     );
 
     // Broken?
     if (state.durability <= 0) {
       breakDummy(tool);
+    }
+  }
+
+  // --------------------------------------------------
+  // DISMEMBERMENT
+  // --------------------------------------------------
+  function svgToClient(x, y) {
+    const r = dummyEl.getBoundingClientRect();
+    return {
+      x: r.left + (x / 260) * r.width,
+      y: r.top + (y / 520) * r.height,
+    };
+  }
+
+  function playDetachSound() {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    // wet rip + metallic clank
+    playNoise({ duration: 0.26, gain: 0.15, decay: 0.17, highpass: 250, lowpass: 3000 });
+    playTone({ freq: 250, endFreq: 80, duration: 0.22, type: 'sawtooth', gain: 0.05 });
+    clang(410, 0.34, 0.045, 0.03).forEach(e => playToneShape(ctx, e));
+    playTone({ freq: 95, endFreq: 42, duration: 0.2, type: 'sine', gain: 0.13, when: 0.03 });
+  }
+
+  const STUMP_SPEC = {
+    head: { parent: 'neck',   x: 130, y: 136, rx: 11.5, ry: 5 },
+    armL: { parent: 'torso',  x: 92,  y: 182, rx: 5.8,  ry: 10 },
+    armR: { parent: 'torso',  x: 168, y: 182, rx: 5.8,  ry: 10 },
+    legL: { parent: 'pelvis', x: 111, y: 338, rx: 11.5, ry: 5.5 },
+    legR: { parent: 'pelvis', x: 149, y: 338, rx: 11.5, ry: 5.5 },
+  };
+
+  function addStump(zone) {
+    const spec = STUMP_SPEC[zone];
+    const parent = spec && ZONE_LAYER[spec.parent];
+    if (!parent || stumpElements[zone]) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'limb-stump');
+    g.setAttribute('pointer-events', 'none');
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      g.appendChild(el);
+      return el;
+    };
+    const { x, y, rx, ry } = spec;
+
+    // dark socket rim
+    add('ellipse', { cx: x, cy: y, rx: (rx * 1.3).toFixed(1), ry: (ry * 1.3).toFixed(1), fill: 'rgba(18,10,12,0.55)' });
+    // open socket
+    add('ellipse', { cx: x, cy: y, rx: rx.toFixed(1), ry: ry.toFixed(1), fill: '#3d0509' });
+    // coolant welling up
+    add('ellipse', { cx: x, cy: y, rx: (rx * 0.72).toFixed(1), ry: (ry * 0.68).toFixed(1), fill: '#a4111f' });
+    add('ellipse', { cx: (x - rx * 0.2).toFixed(1), cy: (y - ry * 0.15).toFixed(1), rx: (rx * 0.34).toFixed(1), ry: (ry * 0.28).toFixed(1), fill: 'rgba(255,125,125,0.45)' });
+    // torn edge highlight
+    add('path', {
+      d: `M ${(x - rx).toFixed(1)} ${y} Q ${x} ${(y - ry * 1.5).toFixed(1)} ${(x + rx).toFixed(1)} ${y}`,
+      fill: 'none', stroke: 'rgba(215,160,120,0.5)', 'stroke-width': '1.2', 'stroke-linecap': 'round',
+    });
+    // torn wires
+    for (let i = 0; i < 3; i++) {
+      const a = rand(0, Math.PI * 2), l = rand(3, 6);
+      add('line', {
+        x1: (x + Math.cos(a) * rx * 0.4).toFixed(1), y1: (y + Math.sin(a) * ry * 0.4).toFixed(1),
+        x2: (x + Math.cos(a) * (rx + l)).toFixed(1), y2: (y + Math.sin(a) * (ry + l)).toFixed(1),
+        stroke: '#1b1f24', 'stroke-width': '0.9', 'stroke-linecap': 'round',
+      });
+    }
+    parent.appendChild(g);
+    stumpElements[zone] = g;
+  }
+
+  function detachLimb(zone, tool) {
+    const st = limbState[zone];
+    if (!st || st.detached) return false;
+    const g = LIMB_LAYER[zone];
+    if (!g) return false;
+
+    st.detached = true;
+    st.hp = 0;
+
+    let bbox;
+    try { bbox = g.getBBox(); } catch (err) { bbox = { x: 0, y: 0, width: 260, height: 520 }; }
+
+    const [px, py] = LIMB_PIVOT[zone];
+    st.fall = {
+      dx: 0, dy: 0, ang: 0,
+      vx: (Math.random() < 0.5 ? -1 : 1) * rand(35, 100),
+      vy: rand(-150, -40),
+      va: (Math.random() < 0.5 ? -1 : 1) * rand(110, 300),
+      bbox: { x: bbox.x, y: bbox.y, w: bbox.width, h: bbox.height },
+      settled: false,
+    };
+
+    // stop the limb's own spring
+    const sp = limbs[LIMB_SPRING[zone]];
+    if (sp) { sp.a = 0; sp.v = 0; }
+    if (zone === 'head') { limbs.neck.a = 0; limbs.neck.v = 0; }
+
+    g.classList.add('limb-detached');
+    g.style.pointerEvents = 'none';
+    // bring to front so the limb is visible while it falls
+    if (dummyRoot) dummyRoot.appendChild(g);
+
+    addStump(zone);
+
+    // coolant + sparks at the joint
+    const c = svgToClient(px, py);
+    burstCoolant(c.x, c.y, 28, 1.5);
+    spawnParticles(c.x, c.y, { power: 2.1 });
+    playDetachSound();
+
+    const lines = OUCH_DETACH[zone] || OUCH_DETACH.armL;
+    const phrase = lines[Math.floor(Math.random() * lines.length)];
+    showSpeech(phrase);
+    speakPhrase(phrase);
+
+    ensureMotionLoop();
+    return true;
+  }
+
+  function restoreLimbs() {
+    for (const zone of LIMB_ZONES) {
+      const st = limbState[zone];
+      st.hp = LIMB_HP;
+      st.detached = false;
+      st.fall = null;
+      const g = LIMB_LAYER[zone];
+      if (g) {
+        g.classList.remove('limb-detached');
+        g.style.pointerEvents = '';
+        g.style.transform = '';
+      }
+      if (stumpElements[zone]) {
+        if (stumpElements[zone].parentNode) stumpElements[zone].parentNode.removeChild(stumpElements[zone]);
+        delete stumpElements[zone];
+      }
+    }
+    // restore original paint order (detached limbs were moved to the front)
+    if (dummyRoot) {
+      for (const el of dummyOrder) {
+        if (el && el.parentNode) dummyRoot.appendChild(el);
+      }
+    }
+    // remove damage marks attached to body parts
+    while (markElements.length) {
+      const m = markElements.pop();
+      if (m && m.parentNode) m.parentNode.removeChild(m);
+    }
+  }
+
+  // Rigid-body fall of torn-off limbs, driven from motionLoop.
+  function limbBox(f, zone) {
+    const [px, py] = LIMB_PIVOT[zone];
+    const a = f.ang * Math.PI / 180;
+    const cos = Math.cos(a), sin = Math.sin(a);
+    const b = f.bbox;
+    let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < 4; i++) {
+      const x = i < 2 ? b.x : b.x + b.w;
+      const y = i % 2 === 0 ? b.y : b.y + b.h;
+      const rx = px + (x - px) * cos - (y - py) * sin + f.dx;
+      const ry = py + (x - px) * sin + (y - py) * cos + f.dy;
+      if (rx < minX) minX = rx;
+      if (rx > maxX) maxX = rx;
+      if (ry > maxY) maxY = ry;
+    }
+    return { minX, maxX, maxY };
+  }
+
+  function stepFallenLimbs(dt) {
+    for (const zone of LIMB_ZONES) {
+      const f = limbState[zone].fall;
+      if (!f || f.settled) continue;
+      f.vy += 1900 * dt;
+      f.dx += f.vx * dt;
+      f.dy += f.vy * dt;
+      f.ang += f.va * dt;
+
+      const box = limbBox(f, zone);
+      // bounce on the floor
+      if (box.maxY > LIMB_FLOOR) {
+        f.dy -= (box.maxY - LIMB_FLOOR);
+        if (f.vy > 0) {
+          f.vy = -f.vy * 0.28;
+          f.va *= 0.55;
+          f.vx *= 0.7;
+          if (Math.abs(f.vy) < 60) {
+            f.vy = 0;
+            f.va = 0;
+            f.vx *= 0.35;
+            if (Math.abs(f.vx) < 14) { f.vx = 0; f.settled = true; }
+          }
+        }
+      }
+      // keep inside the stage horizontally
+      if (box.minX < LIMB_MIN_X) { f.dx += LIMB_MIN_X - box.minX; f.vx = Math.abs(f.vx) * 0.4; f.va *= 0.7; }
+      if (box.maxX > LIMB_MAX_X) { f.dx -= box.maxX - LIMB_MAX_X; f.vx = -Math.abs(f.vx) * 0.4; f.va *= 0.7; }
+
+      const g = LIMB_LAYER[zone];
+      if (g) {
+        g.style.transform = `translate(${f.dx.toFixed(2)}px, ${f.dy.toFixed(2)}px) rotate(${f.ang.toFixed(2)}deg)`;
+      }
     }
   }
 
@@ -2940,19 +3303,40 @@ body.crop-open {
   }
 
   // --------------------------------------------------
-  // DUMMY MOVEMENT (recoil / spring)
+  // DUMMY MOVEMENT (free walking around the arena: recoil + stagger + spring)
   // --------------------------------------------------
-  function getMaxShiftX() {
-    // How far the dummy can travel sideways without leaving the stage.
-    const stageW = stageViewportEl ? stageViewportEl.clientWidth : 600;
-    let dummyW = 300;
+  function getArenaBounds() {
+    // Available travel of Vita's standing spot across the whole arena
+    // (relative to her default bottom-centered position).
+    const wrap = dummyWrapEl;
+    const wrapW = wrap ? wrap.clientWidth : 600;
+    const wrapH = wrap ? wrap.clientHeight : 560;
+    let dummyW = 205, dummyH = 410;
     if (dummyEl) {
-      // Computed width is layout width in px (SVG elements have no offsetWidth,
-      // and getBoundingClientRect would grow when the figure is tilted).
-      const w = parseFloat(window.getComputedStyle(dummyEl).width);
+      // Computed width/height are layout sizes in px (SVG elements have no
+      // offsetWidth, and getBoundingClientRect grows when the figure is tilted).
+      const cs = window.getComputedStyle(dummyEl);
+      const w = parseFloat(cs.width);
+      const h = parseFloat(cs.height);
       if (w > 0) dummyW = w;
+      if (h > 0) dummyH = h;
     }
-    return clamp((stageW - dummyW) / 2 - 12, 16, 112);
+    const padX = Math.max(10, wrapW * 0.02);
+    // Extra side margin so a tilted figure (rotate up to ~24deg around 75% height)
+    // and the slight depth scale-up never poke outside the arena frame.
+    const rotMargin = dummyH * 0.12 + dummyW * 0.05;
+    const maxX = Math.max(20, (wrapW - dummyW) / 2 - padX - rotMargin);
+
+    let padBottom = 36;
+    if (wrap) {
+      const pb = parseFloat(window.getComputedStyle(wrap).paddingBottom);
+      if (!isNaN(pb)) padBottom = pb;
+    }
+    // Keep a small strip at the top clear for the speech bubble / chamber labels.
+    const topLimit = Math.min(wrapH * 0.10, 60);
+    const maxUp = Math.max(24, wrapH - padBottom - dummyH - topLimit);
+    const maxDown = Math.max(6, padBottom - 10);
+    return { maxX, maxUp, maxDown, dummyW, dummyH, wrapW, wrapH };
   }
 
   function applyHitReaction(clientX, clientY, tool) {
@@ -2962,45 +3346,51 @@ body.crop-open {
     const relX = clamp((clientX - centerX) / (rect.width * 0.5), -1, 1);
     const relY = clamp((clientY - centerY) / (rect.height * 0.5), -1, 1);
     const power = clamp(tool.power, 0.5, 2.6);
+    const bounds = getArenaBounds();
 
-    // Direction of the shove: away from the impact point.
-    // A hit on the left side throws her to the right and vice versa.
-    const dir = relX < -0.08 ? 1 : relX > 0.08 ? -1 : (Math.random() < 0.5 ? 1 : -1);
+    // Direction of the shove: away from the impact point in 2D.
+    // Left side → thrown right, right side → thrown left,
+    // top → pushed down/back, legs → lifted up/away across the map.
+    const dirX = relX < -0.08 ? 1 : relX > 0.08 ? -1 : (Math.random() < 0.5 ? 1 : -1);
+    let dirY = relY < -0.18 ? 1 : relY > 0.18 ? -1 : 0;
+    if (dirY === 0 && Math.random() < 0.45) dirY = Math.random() < 0.5 ? 1 : -1;
 
-    // 1) Stagger step: she moves sideways and stays on the new spot.
-    const maxShift = getMaxShiftX();
-    const stepPx = (9 + power * 13) * rand(0.85, 1.2);
-    motion.baseX = clamp(motion.baseX + dir * stepPx, -maxShift, maxShift);
+    // 1) Stagger step: she relocates across the arena floor and stays there.
+    const stepX = (14 + power * 20) * rand(0.85, 1.25);
+    const stepY = (10 + power * 14) * rand(0.85, 1.2);
+    motion.baseX = clamp(motion.baseX + dirX * stepX, -bounds.maxX, bounds.maxX);
+    motion.baseY = clamp(motion.baseY + dirY * stepY, -bounds.maxUp, bounds.maxDown);
 
-    // 2) Knockback wobble around the new spot (visible side-to-side sway).
-    motion.velX += dir * (210 + power * 185);
-    motion.velY += clamp(-relY * power * 55 + (relY > 0.45 ? power * 30 : 0), -70, 95);
-    motion.velRot += dir * (34 + power * 28) + rand(-6, 6);
+    // 2) Knockback velocity: she visibly slides/skips to the new spot,
+    //    overshoots a little and rocks to a stop there.
+    motion.velX += dirX * (225 + power * 200);
+    motion.velY += dirY * (185 + power * 165) + (dirY === 0 ? rand(-20, 20) : 0);
+    motion.velRot += dirX * (32 + power * 27) + rand(-6, 6);
 
     // Clamp velocities so it doesn't fly away
-    motion.velX = clamp(motion.velX, -720, 720);
-    motion.velY = clamp(motion.velY, -210, 230);
+    motion.velX = clamp(motion.velX, -760, 760);
+    motion.velY = clamp(motion.velY, -520, 420);
     motion.velRot = clamp(motion.velRot, -125, 125);
 
-    // Limb reactions (head/arms/legs) depending on hit zone
+    // Limb reactions (head/arms/legs) depending on hit zone & direction
     const headZone = relY < -0.35;
     const legZone = relY > 0.45;
     const hitLeft = relX < -0.05;
 
     // Head whiplash (lags behind the body shove)
-    limbs.head.v += -dir * power * 135 + rand(-35, 35) * power + (headZone ? -dir * power * 55 : 0);
-    limbs.neck.v += -dir * power * 70;
-    limbs.torso.v += dir * power * 80;
+    limbs.head.v += -dirX * power * 135 + rand(-35, 35) * power + (headZone ? -dirX * power * 55 : 0);
+    limbs.neck.v += -dirX * power * 70;
+    limbs.torso.v += dirX * power * 80 + dirY * power * 18;
 
     // Both arms lag behind the shove, the arm on the hit side flails more.
     const armKick = 95 * power + 30;
-    limbs.armL.v += dir * armKick * (hitLeft ? 1.35 : 1) + rand(-18, 18);
-    limbs.armR.v += dir * armKick * (hitLeft ? 1 : 1.3) + rand(-18, 18);
+    limbs.armL.v += dirX * armKick * (hitLeft ? 1.35 : 1) + rand(-18, 18);
+    limbs.armR.v += dirX * armKick * (hitLeft ? 1 : 1.3) + rand(-18, 18);
 
     // Legs "step": trailing leg kicks harder, legs buckle on a low hit.
     const legKick = 38 + power * 26;
-    limbs.legL.v += dir * legKick * (dir > 0 ? 1.25 : 0.7) + (legZone ? rand(-26, 26) : 0);
-    limbs.legR.v += dir * legKick * (dir < 0 ? 1.25 : 0.7) + (legZone ? rand(-26, 26) : 0);
+    limbs.legL.v += dirX * legKick * (dirX > 0 ? 1.25 : 0.7) - dirY * legKick * 0.45 + (legZone ? rand(-26, 26) : 0);
+    limbs.legR.v += dirX * legKick * (dirX < 0 ? 1.25 : 0.7) - dirY * legKick * 0.45 + (legZone ? rand(-26, 26) : 0);
 
     ensureMotionLoop();
   }
@@ -3029,13 +3419,14 @@ body.crop-open {
     const legLA = limbs.legL.a + legIdle + sway * 0.3;
     const legRA = limbs.legR.a - legIdle - sway * 0.3;
 
-    if (partHead) partHead.style.transform = `rotate(${headA.toFixed(2)}deg)`;
+    // Detached limbs are animated by stepFallenLimbs(), not by the springs.
+    if (partHead && !limbState.head.detached) partHead.style.transform = `rotate(${headA.toFixed(2)}deg)`;
     if (partNeck) partNeck.style.transform = `rotate(${neckA.toFixed(2)}deg)`;
     if (partTorso) partTorso.style.transform = `rotate(${torsoA.toFixed(2)}deg) translateY(${(breath * 0.15).toFixed(2)}px)`;
-    if (partLeftArm) partLeftArm.style.transform = `rotate(${armLA.toFixed(2)}deg)`;
-    if (partRightArm) partRightArm.style.transform = `rotate(${armRA.toFixed(2)}deg)`;
-    if (partLeftLeg) partLeftLeg.style.transform = `rotate(${legLA.toFixed(2)}deg)`;
-    if (partRightLeg) partRightLeg.style.transform = `rotate(${legRA.toFixed(2)}deg)`;
+    if (partLeftArm && !limbState.armL.detached) partLeftArm.style.transform = `rotate(${armLA.toFixed(2)}deg)`;
+    if (partRightArm && !limbState.armR.detached) partRightArm.style.transform = `rotate(${armRA.toFixed(2)}deg)`;
+    if (partLeftLeg && !limbState.legL.detached) partLeftLeg.style.transform = `rotate(${legLA.toFixed(2)}deg)`;
+    if (partRightLeg && !limbState.legR.detached) partRightLeg.style.transform = `rotate(${legRA.toFixed(2)}deg)`;
 
     // Keep the whole dummy slightly "alive"
     if (dummyRoot) {
@@ -3057,36 +3448,48 @@ body.crop-open {
     const dt = clamp((now - motion.lastTime) / 1000, 0, 0.032);
     motion.lastTime = now;
 
-    const maxShift = getMaxShiftX();
-    motion.baseX = clamp(motion.baseX, -maxShift, maxShift);
+    const b = getArenaBounds();
+    motion.baseX = clamp(motion.baseX, -b.maxX, b.maxX);
+    motion.baseY = clamp(motion.baseY, -b.maxUp, b.maxDown);
 
-    // Body: lightly damped spring around the standing spot → she rocks
-    // left-right a couple of times after every hit, then settles.
-    motion.velX += (-(motion.offsetX - motion.baseX) * 58 - motion.velX * 4.0) * dt;
-    motion.velY += (-motion.offsetY * 120 - motion.velY * 8.5) * dt;
-    motion.velRot += (-motion.rot * 48 - motion.velRot * 4.4) * dt;
+    // Body: soft spring around the standing spot → she travels visibly,
+    // slides a little past the spot and rocks to a stop there.
+    motion.velX += (-(motion.offsetX - motion.baseX) * 52 - motion.velX * 4.0) * dt;
+    motion.velY += (-(motion.offsetY - motion.baseY) * 44 - motion.velY * 4.4) * dt;
+    motion.velRot += (-motion.rot * 46 - motion.velRot * 4.3) * dt;
 
     motion.offsetX += motion.velX * dt;
     motion.offsetY += motion.velY * dt;
     motion.rot += motion.velRot * dt;
 
-    // Bounce off the invisible stage walls instead of leaving the frame
-    if (motion.offsetX > maxShift) {
-      motion.offsetX = maxShift;
+    // Bounce/stop at the arena walls instead of leaving the map
+    if (motion.offsetX > b.maxX) {
+      motion.offsetX = b.maxX;
       if (motion.velX > 0) motion.velX *= -0.35;
-    } else if (motion.offsetX < -maxShift) {
-      motion.offsetX = -maxShift;
+    } else if (motion.offsetX < -b.maxX) {
+      motion.offsetX = -b.maxX;
       if (motion.velX < 0) motion.velX *= -0.35;
     }
-    motion.offsetY = clamp(motion.offsetY, -40, 46);
+    if (motion.offsetY > b.maxDown) {
+      motion.offsetY = b.maxDown;
+      if (motion.velY > 0) motion.velY *= -0.3;
+    } else if (motion.offsetY < -b.maxUp) {
+      motion.offsetY = -b.maxUp;
+      if (motion.velY < 0) motion.velY *= -0.3;
+    }
     motion.rot = clamp(motion.rot, -24, 24);
 
-    // Settle body
-    if (Math.abs(motion.offsetX - motion.baseX) < 0.08 && Math.abs(motion.offsetY) < 0.08 && Math.abs(motion.rot) < 0.04 &&
+    // Settle body at its standing spot
+    if (Math.abs(motion.offsetX - motion.baseX) < 0.08 && Math.abs(motion.offsetY - motion.baseY) < 0.08 && Math.abs(motion.rot) < 0.04 &&
         Math.abs(motion.velX) < 0.1 && Math.abs(motion.velY) < 0.1 && Math.abs(motion.velRot) < 0.06) {
-      motion.offsetX = motion.baseX; motion.offsetY = 0; motion.rot = 0;
+      motion.offsetX = motion.baseX; motion.offsetY = motion.baseY; motion.rot = 0;
       motion.velX = 0; motion.velY = 0; motion.velRot = 0;
     }
+
+    // Depth scaling: farther (up/back) = a bit smaller, closer (down/front) = a bit bigger
+    const depthScale = motion.offsetY < 0
+      ? 1 + (motion.offsetY / b.maxUp) * 0.16
+      : 1 + (motion.offsetY / b.maxDown) * 0.05;
 
     // Limb springs (separate tuning for natural feel)
     stepSpring(limbs.head, 95, 7.5, dt, 42);
@@ -3097,8 +3500,16 @@ body.crop-open {
     stepSpring(limbs.legL, 82, 6.8, dt, 26);
     stepSpring(limbs.legR, 82, 6.8, dt, 26);
 
+    // Torn-off limbs fall and bounce on their own
+    stepFallenLimbs(dt);
+
     // Apply transforms
-    dummyEl.style.transform = `translate(${motion.offsetX.toFixed(2)}px, ${motion.offsetY.toFixed(2)}px) rotate(${motion.rot.toFixed(2)}deg)`;
+    dummyEl.style.transform = `translate(${motion.offsetX.toFixed(2)}px, ${motion.offsetY.toFixed(2)}px) rotate(${motion.rot.toFixed(2)}deg) scale(${depthScale.toFixed(3)})`;
+    if (dummyShadowEl) {
+      const shadowScale = (b.dummyW / 210) * depthScale;
+      dummyShadowEl.style.transform = `translate(${motion.offsetX.toFixed(2)}px, ${(motion.offsetY * 0.94).toFixed(2)}px) scale(${shadowScale.toFixed(3)})`;
+      dummyShadowEl.style.opacity = clamp(0.95 - (1 - depthScale) * 1.6, 0.5, 1).toFixed(2);
+    }
     applyLimbTransforms(now);
 
     // Keep running for idle animation (cheap)
@@ -3109,6 +3520,11 @@ body.crop-open {
     motion.offsetX = motion.offsetY = motion.rot = 0;
     motion.velX = motion.velY = motion.velRot = 0;
     motion.baseX = 0;
+    motion.baseY = 0;
+    if (dummyShadowEl) {
+      dummyShadowEl.style.transform = '';
+      dummyShadowEl.style.opacity = '';
+    }
     for (const k of Object.keys(limbs)) { limbs[k].a = 0; limbs[k].v = 0; }
     dummyEl.style.transform = '';
     if (dummyRoot) dummyRoot.style.transform = '';
@@ -3181,6 +3597,7 @@ body.crop-open {
     state.broken = false;
     dummyWrapEl.classList.remove('broken');
     damageMarksEl.innerHTML = '';
+    restoreLimbs();
     clearParticles();
     resetMotion();
     if (speechBubbleEl) speechBubbleEl.classList.remove('show');
@@ -3193,359 +3610,501 @@ body.crop-open {
   // --------------------------------------------------
   // DAMAGE MARKS (SVG on the dummy)
   // --------------------------------------------------
-  function addDamageMark(clientX, clientY, tool) {
+  // Weapon-specific mark styles. If a tool isn't listed here the default
+  // for its damage type is used (see DEFAULT_MARK_BY_TYPE).
+  const MARK_BY_ID = {
+    10: 'cut', 14: 'cut', 15: 'cut', 16: 'cut', 17: 'stab', 18: 'stab', 19: 'cut', 20: 'stab', 21: 'cut', 22: 'stab',
+    23: 'drill', 24: 'drill', 25: 'saw', 26: 'saw', 27: 'saw', 28: 'drill', 29: 'nail', 30: 'burn', 31: 'bruise',
+    32: 'saw', 33: 'saw', 34: 'drill',
+    35: 'shock', 36: 'shock', 37: 'burn', 38: 'burn', 39: 'burn', 40: 'shock', 41: 'bruise', 42: 'burn', 43: 'frost',
+    44: 'shock', 45: 'burn',
+    46: 'bullet', 47: 'stab', 48: 'stab', 49: 'bullet', 50: 'crater', 51: 'crater', 52: 'bullet', 53: 'heavy',
+    54: 'heavy', 55: 'crater',
+  };
+  const DEFAULT_MARK_BY_TYPE = {
+    sharp: 'cut', power: 'saw', energy: 'burn', blast: 'crater', heavy: 'heavy', blunt: 'bruise',
+  };
+
+  function addDamageMark(clientX, clientY, tool, layerGroup) {
     // Map click position to SVG coordinates
     const pt = clientToSvgPoint(clientX, clientY);
     if (!pt) return;
 
-    // Limit number of marks to keep DOM light
-    const maxMarks = 120;
-    while (damageMarksEl.children.length > maxMarks) {
-      damageMarksEl.removeChild(damageMarksEl.firstChild);
+    // Keep the DOM light: drop the oldest marks first.
+    const MAX_MARKS = 140;
+    while (markElements.length >= MAX_MARKS) {
+      const old = markElements.shift();
+      if (old && old.parentNode) old.parentNode.removeChild(old);
     }
 
     const NS = 'http://www.w3.org/2000/svg';
     const make = (tag, attrs) => {
       const el = document.createElementNS(NS, tag);
-      if (attrs) {
-        for (const k in attrs) el.setAttribute(k, attrs[k]);
-      }
+      if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+      g.appendChild(el);
       return el;
     };
 
-    const g = make('g');
+    // Marks live inside the body part that was hit, so they move (and fly off)
+    // together with that limb.
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'damage-layer');
+    g.setAttribute('pointer-events', 'none');
+
     const intensity = clamp(tool.power, 0.6, 2.6);
-    const type = tool.type || 'blunt';
-    const toolName = tool.name || '';
-    const isCryo = /крио|мороз|лёд|лед/i.test(toolName);
-    const cx0 = clamp(pt.x, 26, 234);
-    const cy0 = clamp(pt.y, 24, 492);
+    const kind = MARK_BY_ID[tool.id] || DEFAULT_MARK_BY_TYPE[tool.type] || 'bruise';
+    const cx = clamp(pt.x, 26, 234);
+    const cy = clamp(pt.y, 24, 494);
 
-    // Helper: coordinates near the impact point, kept inside the figure
-    const place = (ox, oy) => [
-      clamp(cx0 + ox, 22, 238),
-      clamp(cy0 + oy, 20, 496),
-    ];
+    const clampX = v => clamp(v, 12, 248);
+    const clampY = v => clamp(v, 12, 506);
 
-    // Blood-red coolant droplets left around the wound
-    const addDroplets = (count, spread) => {
+    // Organic closed blotch (smooth random blob — no perfect circles/ellipses).
+    const blob = (x, y, rx, ry, rough, n) => {
+      n = n || 9;
+      const rot = rand(0, Math.PI * 2);
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rot;
+        const k = 1 + rand(-rough, rough);
+        pts.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]);
+      }
+      let d = `M ${((pts[n - 1][0] + pts[0][0]) / 2).toFixed(1)} ${((pts[n - 1][1] + pts[0][1]) / 2).toFixed(1)} `;
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], q = pts[(i + 1) % n];
+        d += `Q ${p[0].toFixed(1)} ${p[1].toFixed(1)} ${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2).toFixed(1)} `;
+      }
+      return d + 'Z';
+    };
+
+    // Coolant trickle: tapered wet streak running down from (x, y).
+    const drip = (x, y, len, w, opacity) => {
+      const bend = rand(-2.4, 2.4);
+      const d = `M ${(x - w * 0.55).toFixed(1)} ${y.toFixed(1)} ` +
+        `C ${(x - w * 0.9 + bend * 0.3).toFixed(1)} ${(y + len * 0.45).toFixed(1)} ${(x - w * 0.5 + bend).toFixed(1)} ${(y + len * 0.8).toFixed(1)} ${(x + bend).toFixed(1)} ${(y + len).toFixed(1)} ` +
+        `C ${(x + w * 0.75 + bend).toFixed(1)} ${(y + len * 0.78).toFixed(1)} ${(x + w * 0.85 + bend * 0.3).toFixed(1)} ${(y + len * 0.42).toFixed(1)} ${(x + w * 0.55).toFixed(1)} ${y.toFixed(1)} Z`;
+      make('path', { d, fill: '#a8101c', opacity: (opacity == null ? 0.78 : opacity).toFixed(2) });
+      make('path', {
+        d: `M ${(x - w * 0.15).toFixed(1)} ${(y + len * 0.15).toFixed(1)} Q ${(x + bend * 0.5).toFixed(1)} ${(y + len * 0.5).toFixed(1)} ${(x + bend).toFixed(1)} ${(y + len * 0.82).toFixed(1)}`,
+        fill: 'none', stroke: 'rgba(255,150,150,0.4)', 'stroke-width': (w * 0.35).toFixed(2), 'stroke-linecap': 'round',
+      });
+    };
+
+    // Fine spray: tiny tapered streaks flying away from the wound.
+    const spatter = (x, y, count, spread, scale) => {
+      scale = scale || 1;
       for (let i = 0; i < count; i++) {
-        const [dx, dy] = place(rand(-spread, spread), rand(-spread, spread));
-        g.appendChild(make('circle', {
-          cx: dx.toFixed(1),
-          cy: dy.toFixed(1),
-          r: (rand(0.9, 2.0) * (0.8 + intensity * 0.25)).toFixed(1),
-          class: 'damage-blood',
-          opacity: rand(0.65, 0.95).toFixed(2),
-        }));
+        const a = rand(0, Math.PI * 2);
+        const d0 = rand(spread * 0.35, spread);
+        const sx = clamp(x + Math.cos(a) * d0, 12, 248);
+        const sy = clamp(y + Math.sin(a) * d0 * 0.85, 12, 506);
+        const len = rand(1.4, 3.4) * scale;
+        const w = rand(0.45, 0.95) * scale;
+        const ux = Math.cos(a), uy = Math.sin(a);
+        const nx = -uy, ny = ux;
+        const d = `M ${(sx - ux * len).toFixed(1)} ${(sy - uy * len).toFixed(1)} ` +
+          `L ${(sx + nx * w).toFixed(1)} ${(sy + ny * w).toFixed(1)} ` +
+          `L ${(sx + ux * len * 0.55).toFixed(1)} ${(sy + uy * len * 0.55).toFixed(1)} ` +
+          `L ${(sx - nx * w).toFixed(1)} ${(sy - ny * w).toFixed(1)} Z`;
+        make('path', { d, fill: '#b3121f', opacity: rand(0.5, 0.85).toFixed(2) });
       }
     };
 
-    // Blood-red drips running down from the wound
-    const addDrips = (count, baseLen) => {
-      for (let i = 0; i < count; i++) {
-        const sx = clamp(cx0 + rand(-8, 8), 26, 232);
-        const sy = clamp(cy0 + rand(-4, 4), 24, 468);
-        const len = baseLen * rand(0.75, 1.3);
-        g.appendChild(make('line', {
-          x1: sx.toFixed(1),
-          y1: sy.toFixed(1),
-          x2: (sx + rand(-2.5, 2.5)).toFixed(1),
-          y2: Math.min(498, sy + len).toFixed(1),
-          stroke: 'rgba(190, 20, 32, 0.78)',
-          'stroke-width': rand(1.1, 2.2).toFixed(2),
-          'stroke-linecap': 'round',
-        }));
-        g.appendChild(make('circle', {
-          cx: (sx + rand(-1, 1)).toFixed(1),
-          cy: Math.min(498, sy + len).toFixed(1),
-          r: rand(0.9, 1.6).toFixed(1),
-          class: 'damage-blood',
-          opacity: '0.9',
-        }));
-      }
+    // Cut/slash: reddened skin + dark gaping wound + wet inner glow + torn bright edge.
+    const slash = (x1, y1, x2, y2, opts) => {
+      opts = opts || {};
+      const depth = opts.depth == null ? 1 : opts.depth;
+      const L = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      const nx = -uy, ny = ux;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const bulge = L * rand(0.06, 0.11);
+      const gap = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${(mx + nx * bulge).toFixed(1)} ${(my + ny * bulge).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)} ` +
+        `Q ${(mx - nx * bulge * 0.32).toFixed(1)} ${(my - ny * bulge * 0.32).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+      // inflamed skin around the cut
+      make('path', {
+        d: gap, fill: 'none', stroke: `rgba(214,62,72,${(0.22 * depth).toFixed(2)})`,
+        'stroke-width': (5.5 * depth).toFixed(1), 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+      });
+      // open wound
+      make('path', { d: gap, fill: '#4c060c', stroke: '#2a0306', 'stroke-width': '0.5' });
+      // wet inner glow
+      make('path', {
+        d: `M ${(x1 + ux * L * 0.12).toFixed(1)} ${(y1 + uy * L * 0.12).toFixed(1)} Q ${(mx + nx * bulge * 0.45).toFixed(1)} ${(my + ny * bulge * 0.45).toFixed(1)} ${(x2 - ux * L * 0.12).toFixed(1)} ${(y2 - uy * L * 0.12).toFixed(1)}`,
+        fill: 'none', stroke: 'rgba(190,28,38,0.9)', 'stroke-width': (1.1 * depth).toFixed(2), 'stroke-linecap': 'round',
+      });
+      // torn bright edge
+      make('path', {
+        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${(mx + nx * bulge).toFixed(1)} ${(my + ny * bulge).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+        fill: 'none', stroke: 'rgba(255,170,170,0.55)', 'stroke-width': (0.7 * depth).toFixed(2), 'stroke-linecap': 'round',
+      });
+      // peeled skin flake on one edge
+      const f = rand(0.3, 0.7);
+      const fx = x1 + ux * L * f, fy = y1 + uy * L * f;
+      const fl = rand(2.2, 4.2);
+      make('path', {
+        d: `M ${(fx + nx * bulge * 0.15).toFixed(1)} ${(fy + ny * bulge * 0.15).toFixed(1)} ` +
+          `L ${(fx + nx * (bulge * 0.15 + fl)).toFixed(1)} ${(fy + ny * (bulge * 0.15 + fl)).toFixed(1)} ` +
+          `L ${(fx + ux * fl * 0.9 + nx * bulge * 0.15).toFixed(1)} ${(fy + uy * fl * 0.9 + ny * bulge * 0.15).toFixed(1)} Z`,
+        fill: 'rgba(240,200,170,0.45)', stroke: 'rgba(120,60,40,0.4)', 'stroke-width': '0.4',
+      });
     };
 
-    if (type === 'sharp') {
-      // ---- CUTS / SLASHES: deep crimson cuts with raw edges and blood drops ----
-      const slashes = 1 + (Math.random() < 0.65 ? 1 : 0) + (intensity > 1.25 ? 1 : 0);
-      for (let s = 0; s < slashes; s++) {
-        const [sx, sy] = place(rand(-9, 9) * intensity, rand(-9, 9) * intensity);
-        const len = rand(10, 19) * (0.75 + intensity * 0.35);
+    if (kind === 'cut') {
+      // ---- SLASHES: deep crimson cuts with raw edges and coolant ----------------------------------
+      const cnt = 1 + (Math.random() < 0.45 ? 1 : 0) + (intensity > 1.35 ? 1 : 0);
+      for (let i = 0; i < cnt; i++) {
+        const len = rand(11, 19) * (0.75 + intensity * 0.4);
         const ang = rand(-Math.PI, Math.PI);
-        const x1 = clamp(sx - Math.cos(ang) * len, 20, 240);
-        const y1 = clamp(sy - Math.sin(ang) * len, 18, 498);
-        const x2 = clamp(sx + Math.cos(ang) * len, 20, 240);
-        const y2 = clamp(sy + Math.sin(ang) * len, 18, 498);
-
-        // inflamed red edge around the cut
-        g.appendChild(make('line', {
-          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
-          stroke: 'rgba(255, 45, 45, 0.38)',
-          'stroke-width': (4.2 + intensity * 1.1).toFixed(1),
-          'stroke-linecap': 'round',
-        }));
-        // deep cut
-        g.appendChild(make('line', {
-          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
-          class: 'damage-mark', stroke: '#6f0a12',
-          'stroke-width': (1.6 + rand(0, 0.9)).toFixed(2),
-          opacity: '0.92',
-        }));
-        // bright wet highlight inside the cut
-        g.appendChild(make('line', {
-          x1: (sx - Math.cos(ang) * len * 0.72).toFixed(1),
-          y1: (sy - Math.sin(ang) * len * 0.72).toFixed(1),
-          x2: (sx + Math.cos(ang) * len * 0.72).toFixed(1),
-          y2: (sy + Math.sin(ang) * len * 0.72).toFixed(1),
-          stroke: '#ff9a9a', 'stroke-width': '0.8', 'stroke-linecap': 'round', opacity: '0.85',
-        }));
+        const ox = i ? rand(-4, 4) : 0, oy = i ? rand(-4, 4) : 0;
+        const mx = clampX(cx + ox), my = clampY(cy + oy);
+        const dx = Math.cos(ang) * len * 0.5, dy = Math.sin(ang) * len * 0.5;
+        slash(clampX(mx - dx), clampY(my - dy), clampX(mx + dx), clampY(my + dy), { depth: 0.85 + intensity * 0.14 });
       }
-      addDroplets(2 + Math.floor(intensity), 11 * intensity);
-      addDrips(1 + (Math.random() < 0.35 ? 1 : 0), 14 + intensity * 6);
+      spatter(cx, cy, 2 + Math.floor(intensity * 1.2), 9 + intensity * 3.5, 0.9);
+      const nDrip = 1 + (Math.random() < 0.35 ? 1 : 0);
+      for (let i = 0; i < nDrip; i++) {
+        drip(clamp(cx + rand(-5, 5), 16, 244), clamp(cy + rand(1, 4), 14, 500), rand(10, 22) * (0.7 + intensity * 0.3), rand(0.8, 1.3), 0.8);
+      }
 
-    } else if (type === 'power') {
-      // ---- MECHANICAL TEARS: jagged ripped notch + dent + coolant ----
-      const tears = 1 + (Math.random() < 0.5 ? 1 : 0);
-      for (let t = 0; t < tears; t++) {
-        const [sx, sy] = place(rand(-7, 7) * intensity, rand(-7, 7) * intensity);
-        const ang = rand(-Math.PI, Math.PI);
-        const len = rand(8, 14) * intensity;
-        const steps = 3 + Math.floor(rand(0, 2));
-        let d = '';
-        for (let s = 0; s <= steps; s++) {
-          const k = s / steps - 0.5;
-          const jitter = (s === 0 || s === steps) ? 0 : rand(-4, 4);
-          const x = clamp(sx + Math.cos(ang) * len * 2 * k - Math.sin(ang) * jitter, 20, 240);
-          const y = clamp(sy + Math.sin(ang) * len * 2 * k + Math.cos(ang) * jitter, 18, 498);
-          d += (s === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
+    } else if (kind === 'stab') {
+      // ---- PUNCTURE / STAB WOUND: narrow slit + dark puncture + trickle -----------------------------
+      const len = rand(7, 11) * (0.8 + intensity * 0.35);
+      const ang = Math.PI / 2 + rand(-0.55, 0.55);
+      const dx = Math.cos(ang) * len * 0.5, dy = Math.sin(ang) * len * 0.5;
+      const rr = 6.5 * (0.7 + intensity * 0.35);
+      make('path', { d: blob(cx, cy, rr, rr * 0.9, 0.25, 8), fill: 'rgba(120,36,64,0.25)' });
+      slash(clampX(cx - dx), clampY(cy - dy), clampX(cx + dx), clampY(cy + dy), { depth: 0.75 + intensity * 0.1 });
+      // dark puncture at the center
+      make('path', { d: blob(cx, cy, 1.9, 2.6, 0.25, 6), fill: '#1c0305' });
+      spatter(cx, cy, 2 + Math.floor(intensity), 7 + intensity * 2, 0.75);
+      if (Math.random() < 0.75) {
+        drip(clamp(cx + rand(-2, 2), 16, 244), clamp(cy + 2, 14, 500), rand(9, 20) * (0.7 + intensity * 0.3), rand(0.7, 1.15), 0.82);
+      }
+
+    } else if (kind === 'nail') {
+      // ---- NAIL: punctured plate + bent nail sticking out -------------------------------------------
+      make('path', { d: blob(cx, cy, 4.4, 4.4, 0.28, 8), fill: 'rgba(70,20,20,0.35)', stroke: 'rgba(40,20,18,0.55)', 'stroke-width': '0.7' });
+      make('path', { d: blob(cx, cy, 1.5, 1.5, 0.25, 6), fill: '#0d0605' });
+      const a = rand(0, Math.PI * 2), L = rand(6, 10);
+      const nx = cx + Math.cos(a) * L, ny = cy + Math.sin(a) * L;
+      make('line', { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: nx.toFixed(1), y2: ny.toFixed(1), stroke: '#b9c1c9', 'stroke-width': '1.5', 'stroke-linecap': 'round' });
+      make('line', { x1: (cx + 0.4).toFixed(1), y1: (cy + 0.4).toFixed(1), x2: nx.toFixed(1), y2: ny.toFixed(1), stroke: 'rgba(20,24,28,0.55)', 'stroke-width': '0.5', 'stroke-linecap': 'round' });
+      make('circle', { cx: nx.toFixed(1), cy: ny.toFixed(1), r: '1.7', fill: '#8f98a1', stroke: '#2a3037', 'stroke-width': '0.5' });
+      for (let i = 0; i < 2; i++) {
+        const la = rand(0, Math.PI * 2), ll = rand(4, 8);
+        make('polyline', {
+          points: `${cx.toFixed(1)},${cy.toFixed(1)} ${(cx + Math.cos(la) * ll * 0.5 + rand(-1.5, 1.5)).toFixed(1)},${(cy + Math.sin(la) * ll * 0.5 + rand(-1.5, 1.5)).toFixed(1)} ${(cx + Math.cos(la) * ll).toFixed(1)},${(cy + Math.sin(la) * ll).toFixed(1)}`,
+          fill: 'none', stroke: 'rgba(40,24,20,0.6)', 'stroke-width': '0.7', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+        });
+      }
+      if (Math.random() < 0.5) drip(clamp(cx + rand(-2, 2), 16, 244), clamp(cy + 2, 14, 500), rand(6, 13), rand(0.55, 0.85), 0.75);
+
+    } else if (kind === 'drill') {
+      // ---- DRILL / JACKHAMMER: drilled hole with torn metal rim, shavings and cracks ---------------
+      const r0 = 2.2 * (0.85 + intensity * 0.22);
+      make('path', { d: blob(cx, cy, r0 * 3.2, r0 * 3.0, 0.25, 9), fill: 'rgba(40,30,26,0.2)' });
+      make('path', { d: blob(cx, cy, r0 * 1.45, r0 * 1.4, 0.22, 8), fill: '#5a4a44' });
+      make('path', { d: blob(cx, cy, r0 * 1.45, r0 * 1.4, 0.22, 8), fill: 'none', stroke: 'rgba(225,235,240,0.55)', 'stroke-width': '0.8' });
+      make('path', { d: blob(cx, cy, r0, r0, 0.12, 7), fill: '#0a0505' });
+      // spiral shavings
+      const nShav = 5 + Math.floor(rand(0, 3));
+      for (let i = 0; i < nShav; i++) {
+        const a = rand(0, Math.PI * 2), rr = rand(r0 * 1.7, r0 * 3.4);
+        const sx = clampX(cx + Math.cos(a) * rr), sy = clampY(cy + Math.sin(a) * rr);
+        const aa = rand(0, Math.PI * 2), l = rand(2.5, 5);
+        make('path', {
+          d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} q ${(Math.cos(aa) * l).toFixed(1)} ${(Math.sin(aa) * l * 0.4).toFixed(1)} ${(Math.cos(aa + 1.3) * l).toFixed(1)} ${(Math.sin(aa + 1.3) * l).toFixed(1)}`,
+          fill: 'none', stroke: Math.random() < 0.5 ? 'rgba(200,208,214,0.75)' : 'rgba(120,128,136,0.7)', 'stroke-width': '0.9', 'stroke-linecap': 'round',
+        });
+      }
+      // hairline cracks
+      for (let i = 0; i < 3; i++) {
+        const a = rand(0, Math.PI * 2);
+        const pts = [`${cx.toFixed(1)},${cy.toFixed(1)}`];
+        let px = cx, py = cy;
+        for (let s = 0; s < 3; s++) {
+          px = clampX(px + Math.cos(a + rand(-0.5, 0.5)) * rand(2.5, 5));
+          py = clampY(py + Math.sin(a + rand(-0.5, 0.5)) * rand(2.5, 5));
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
         }
-        // raw torn edges
-        g.appendChild(make('path', {
-          d, fill: 'none', stroke: 'rgba(255, 50, 50, 0.4)', 'stroke-width': '4.4',
-          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-        }));
-        // dark rip
-        g.appendChild(make('path', {
-          d, class: 'damage-tear', 'stroke-width': (2.0 + intensity * 0.5).toFixed(2), opacity: '0.95',
-        }));
-        // pale torn edge highlight
-        g.appendChild(make('path', {
-          d, fill: 'none', stroke: '#ffb0a0', 'stroke-width': '0.7', opacity: '0.65',
-          'stroke-linecap': 'round',
-        }));
-        // dented / ripped plate
-        g.appendChild(make('ellipse', {
-          cx: sx.toFixed(1), cy: sy.toFixed(1),
-          rx: (rand(4, 7) * intensity * 0.8).toFixed(1),
-          ry: (rand(3, 5.5) * intensity * 0.8).toFixed(1),
-          fill: 'rgba(40, 48, 58, 0.3)', stroke: 'rgba(20, 25, 32, 0.5)', 'stroke-width': '1',
-        }));
+        make('polyline', { points: pts.join(' '), fill: 'none', stroke: 'rgba(44,26,22,0.7)', 'stroke-width': '0.7', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
       }
-      addDroplets(2 + Math.floor(intensity), 10 * intensity);
-      addDrips(1, 12 + intensity * 5);
+      if (Math.random() < 0.6) drip(clamp(cx + rand(-2, 2), 16, 244), clamp(cy + 2, 14, 500), rand(8, 16), rand(0.6, 1.0), 0.78);
 
-    } else if (type === 'energy') {
-      // ---- BURNS / SCORCHES (or frost for cryo weapons) ----
-      const [sx, sy] = place(rand(-4, 4) * intensity, rand(-4, 4) * intensity);
-      if (isCryo) {
-        g.appendChild(make('ellipse', {
-          cx: sx.toFixed(1), cy: sy.toFixed(1),
-          rx: (rand(7, 10) * intensity).toFixed(1),
-          ry: (rand(5, 8) * intensity).toFixed(1),
-          fill: 'rgba(200, 238, 255, 0.4)', stroke: 'rgba(225, 246, 255, 0.85)', 'stroke-width': '1',
-        }));
-        for (let k = 0; k < 4; k++) {
-          const a = rand(0, Math.PI * 2);
-          const l = rand(4, 9) * intensity;
-          g.appendChild(make('line', {
-            x1: sx.toFixed(1), y1: sy.toFixed(1),
-            x2: (sx + Math.cos(a) * l).toFixed(1), y2: (sy + Math.sin(a) * l).toFixed(1),
-            stroke: '#eaf8ff', 'stroke-width': '1.1', 'stroke-linecap': 'round', opacity: '0.8',
-          }));
+    } else if (kind === 'saw') {
+      // ---- SAW / GRINDER: ragged zipper-like tear ---------------------------------------------------
+      const len = rand(16, 28) * (0.7 + intensity * 0.42);
+      const ang = rand(-Math.PI, Math.PI);
+      const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
+      const teeth = 6 + Math.floor(len / 4);
+      // inflamed band
+      make('line', {
+        x1: (cx - ux * len / 2).toFixed(1), y1: (cy - uy * len / 2).toFixed(1),
+        x2: (cx + ux * len / 2).toFixed(1), y2: (cy + uy * len / 2).toFixed(1),
+        stroke: 'rgba(214,62,72,0.2)', 'stroke-width': '9', 'stroke-linecap': 'round',
+      });
+      const pts = [];
+      for (let i = 0; i <= teeth; i++) {
+        const k = i / teeth - 0.5;
+        const t = k * len;
+        const tooth = (i % 2 === 0 ? 1 : -1) * rand(1.4, 2.6) * (1 - Math.abs(k) * 1.2);
+        pts.push([clampX(cx + ux * t + nx * tooth), clampY(cy + uy * t + ny * tooth)]);
+      }
+      const toPath = (arr) => arr.map((p, i) => (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const jag = toPath(pts);
+      // wide dark gouge
+      make('path', { d: jag, fill: 'none', stroke: '#3a060b', 'stroke-width': (2.6 + intensity * 0.7).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      // bright tearing inside
+      make('path', { d: jag, fill: 'none', stroke: 'rgba(200,40,50,0.85)', 'stroke-width': (1.05 + intensity * 0.2).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      // pale torn lip
+      make('path', {
+        d: toPath(pts.map(p => [p[0] + nx * 1.3, p[1] + ny * 1.3])),
+        fill: 'none', stroke: 'rgba(255,185,175,0.45)', 'stroke-width': '0.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      });
+      // shavings / crumbs
+      for (let i = 0; i < 5; i++) {
+        const t = rand(-0.5, 0.5) * len, s = rand(-4, 4);
+        const fx = clampX(cx + ux * t + nx * s), fy = clampY(cy + uy * t + ny * s);
+        make('line', {
+          x1: fx.toFixed(1), y1: fy.toFixed(1), x2: (fx + rand(-2.5, 2.5)).toFixed(1), y2: (fy + rand(0.5, 3)).toFixed(1),
+          stroke: 'rgba(190,198,206,0.6)', 'stroke-width': '0.8', 'stroke-linecap': 'round',
+        });
+      }
+      spatter(cx, cy, 3 + Math.floor(intensity), 10 + intensity * 2.5, 0.8);
+      if (Math.random() < 0.7) drip(clamp(cx + rand(-4, 4), 16, 244), clamp(cy + 2, 14, 500), rand(9, 18), rand(0.75, 1.1), 0.8);
+
+    } else if (kind === 'bullet') {
+      // ---- BULLET / PELLETS: dark holes with torn rims, cracks, soot and leaking coolant -----------
+      const isPellets = tool.id === 49 || /дробовик|пневматическ/i.test(tool.name || '');
+      const holes = [];
+      if (isPellets) {
+        const n = 6 + Math.floor(rand(0, 3));
+        const spread = rand(8, 13) * (0.75 + intensity * 0.2);
+        make('path', { d: blob(cx, cy, spread * 1.7, spread * 1.4, 0.3, 11), fill: 'rgba(28,22,18,0.26)' });
+        for (let i = 0; i < n; i++) {
+          const a = rand(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * spread;
+          holes.push([clampX(cx + Math.cos(a) * rr), clampY(cy + Math.sin(a) * rr * 0.9), rand(1.1, 1.9)]);
         }
       } else {
-        // scorched burn with glowing ember rim
-        g.appendChild(make('ellipse', {
-          cx: sx.toFixed(1), cy: sy.toFixed(1),
-          rx: (rand(6, 9) * intensity).toFixed(1),
-          ry: (rand(4.5, 7) * intensity).toFixed(1),
-          class: 'damage-soot', opacity: '0.9',
-        }));
-        g.appendChild(make('ellipse', {
-          cx: (sx + rand(-2, 2)).toFixed(1), cy: (sy + rand(-2, 2)).toFixed(1),
-          rx: (rand(2.5, 4.5) * intensity).toFixed(1),
-          ry: (rand(2, 3.5) * intensity).toFixed(1),
-          fill: 'rgba(8, 6, 5, 0.65)',
-        }));
-        // soot flecks around
-        const flecks = 3 + Math.floor(rand(0, 3));
-        for (let k = 0; k < flecks; k++) {
+        const r = 2.2 + intensity * 0.55;
+        make('path', { d: blob(cx, cy, r * 3.2, r * 2.8, 0.3, 10), fill: 'rgba(28,22,18,0.28)' });
+        holes.push([cx, cy, r]);
+      }
+      for (const h of holes) {
+        const hx = h[0], hy = h[1], r = h[2];
+        // dark torn rim
+        make('path', { d: blob(hx, hy, r * 1.75, r * 1.6, 0.26, 8), fill: '#3a2420' });
+        // the hole itself
+        make('path', { d: blob(hx, hy, r, r, 0.14, 7), fill: '#080404' });
+        // metal lip highlight
+        make('path', {
+          d: `M ${(hx - r * 1.5).toFixed(1)} ${(hy - r * 0.2).toFixed(1)} Q ${hx.toFixed(1)} ${(hy - r * 1.9).toFixed(1)} ${(hx + r * 1.5).toFixed(1)} ${(hy - r * 0.3).toFixed(1)}`,
+          fill: 'none', stroke: 'rgba(240,200,180,0.4)', 'stroke-width': '0.7', 'stroke-linecap': 'round',
+        });
+        // radial cracks
+        for (let c = 0; c < 3; c++) {
           const a = rand(0, Math.PI * 2);
-          const r = rand(5, 11) * intensity;
-          g.appendChild(make('circle', {
-            cx: clamp(sx + Math.cos(a) * r, 22, 238).toFixed(1),
-            cy: clamp(sy + Math.sin(a) * r, 20, 496).toFixed(1),
-            r: rand(0.9, 2.1).toFixed(1),
-            fill: 'rgba(14, 10, 8, 0.65)',
-          }));
-        }
-        // glowing cracks
-        for (let c = 0; c < 2; c++) {
-          const pts = [];
-          let cx = sx;
-          let cy = sy;
-          const a0 = rand(0, Math.PI * 2);
-          const segs = 3 + Math.floor(rand(0, 2));
-          for (let s = 0; s < segs; s++) {
-            pts.push(clamp(cx, 20, 240).toFixed(1) + ',' + clamp(cy, 18, 498).toFixed(1));
-            cx += Math.cos(a0) * rand(4, 9) * intensity + rand(-4, 4);
-            cy += Math.sin(a0) * rand(4, 9) * intensity + rand(-4, 4);
+          const pts = [`${hx.toFixed(1)},${hy.toFixed(1)}`];
+          let px = hx, py = hy;
+          for (let s = 0; s < 3; s++) {
+            px = clampX(px + Math.cos(a + rand(-0.45, 0.45)) * rand(r * 1.1, r * 2.2));
+            py = clampY(py + Math.sin(a + rand(-0.45, 0.45)) * rand(r * 1.1, r * 2.2));
+            pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
           }
-          g.appendChild(make('polyline', {
-            points: pts.join(' '), fill: 'none', stroke: '#ff7a2a',
-            'stroke-width': (1.2 + rand(0, 0.5)).toFixed(2),
-            'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.85',
-          }));
+          make('polyline', {
+            points: pts.join(' '), fill: 'none', stroke: 'rgba(34,22,18,0.72)',
+            'stroke-width': (0.7 / Math.sqrt(r / 2)).toFixed(2), 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+          });
         }
       }
-      addDroplets(1 + Math.floor(intensity * 0.7), 9 * intensity);
-
-    } else if (type === 'blast') {
-      // ---- EXPLOSION MARKS: ragged soot burst + embers + cracks + coolant pool ----
-      const [sx, sy] = place(rand(-3, 3), rand(-3, 3));
-      const R = Math.min(26, rand(10, 14) * intensity * 0.8);
-
-      let star = '';
-      const spikes = 9 + Math.floor(rand(0, 4));
-      for (let k = 0; k < spikes * 2; k++) {
-        const a = (k / (spikes * 2)) * Math.PI * 2 + rand(-0.12, 0.12);
-        const rr = k % 2 === 0 ? R * rand(0.85, 1.2) : R * rand(0.4, 0.58);
-        const x = clamp(sx + Math.cos(a) * rr, 20, 240);
-        const y = clamp(sy + Math.sin(a) * rr, 18, 498);
-        star += (k === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
-      }
-      star += ' Z';
-      g.appendChild(make('path', {
-        d: star, fill: 'rgba(18, 13, 10, 0.42)', stroke: 'rgba(255, 100, 40, 0.35)', 'stroke-width': '1',
-      }));
-      g.appendChild(make('ellipse', {
-        cx: sx.toFixed(1), cy: sy.toFixed(1),
-        rx: (R * 0.55).toFixed(1), ry: (R * 0.45).toFixed(1),
-        fill: 'none', stroke: 'rgba(255, 130, 50, 0.55)', 'stroke-width': '1.4',
-      }));
-      g.appendChild(make('ellipse', {
-        cx: sx.toFixed(1), cy: sy.toFixed(1),
-        rx: (R * 0.42).toFixed(1), ry: (R * 0.34).toFixed(1),
-        fill: 'rgba(6, 4, 4, 0.72)',
-      }));
-
-      // radial cracks
-      const rays = 4 + Math.floor(rand(0, 3));
-      for (let r = 0; r < rays; r++) {
-        const a = (r / rays) * Math.PI * 2 + rand(-0.4, 0.4);
-        const pts = [];
-        let cx = sx + Math.cos(a) * R * 0.3;
-        let cy = sy + Math.sin(a) * R * 0.3;
-        for (let s = 0; s < 3; s++) {
-          pts.push(clamp(cx, 20, 240).toFixed(1) + ',' + clamp(cy, 18, 498).toFixed(1));
-          cx += Math.cos(a) * rand(5, 10) * intensity * 0.7 + rand(-3, 3);
-          cy += Math.sin(a) * rand(5, 10) * intensity * 0.7 + rand(-3, 3);
-        }
-        g.appendChild(make('polyline', {
-          points: pts.join(' '), class: 'damage-crack', opacity: rand(0.55, 0.85).toFixed(2),
-        }));
+      // coolant leaks from the lowest hole(s)
+      const lowest = holes.reduce((a, b) => (b[1] > a[1] ? b : a));
+      const nD = isPellets ? 3 : 2;
+      for (let i = 0; i < nD; i++) {
+        drip(clamp(lowest[0] + rand(-4, 4), 16, 244), clamp(lowest[1] + rand(1, 3), 14, 500), rand(10, 24) * (0.65 + intensity * 0.28), rand(0.85, 1.4), 0.82);
       }
 
-      // embers
-      for (let e = 0; e < 4; e++) {
+    } else if (kind === 'shock') {
+      // ---- ELECTRIC BURN: charred entry/exit points linked by a lightning scar ---------------------
+      const r = 3.2 * (0.75 + intensity * 0.25);
+      const a = rand(0, Math.PI * 2), dist = rand(9, 16) * (0.8 + intensity * 0.22);
+      const ex = clampX(cx + Math.cos(a) * dist), ey = clampY(cy + Math.sin(a) * dist * 0.7);
+      make('path', { d: blob(cx, cy, r * 1.5, r * 1.35, 0.3, 9), fill: 'rgba(26,17,13,0.6)', stroke: 'rgba(255,170,70,0.5)', 'stroke-width': '0.8' });
+      make('path', { d: blob(ex, ey, r * 1.2, r * 1.1, 0.3, 8), fill: 'rgba(26,17,13,0.55)', stroke: 'rgba(255,170,70,0.42)', 'stroke-width': '0.8' });
+      // lightning scar
+      const segs = 6;
+      const pts = [[cx, cy]];
+      for (let i = 1; i < segs; i++) {
+        const k = i / segs;
+        const jitter = rand(-4, 4) * (1 - Math.abs(k - 0.5));
+        pts.push([cx + (ex - cx) * k - Math.sin(a) * jitter, cy + (ey - cy) * k + Math.cos(a) * jitter]);
+      }
+      pts.push([ex, ey]);
+      const arc = pts.map((p, i) => (i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      make('path', { d: arc, fill: 'none', stroke: 'rgba(255,190,90,0.55)', 'stroke-width': '2.4', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      make('path', { d: arc, fill: 'none', stroke: '#ffe6a8', 'stroke-width': '0.8', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      // feathering branches
+      for (let i = 0; i < 4; i++) {
+        const p = pts[1 + Math.floor(rand(0, pts.length - 2))];
+        const ba = a + (Math.random() < 0.5 ? 1 : -1) * rand(0.7, 1.4);
+        const bl = rand(3, 7);
+        const ba2 = ba + rand(-0.6, 0.6);
+        make('path', {
+          d: `M ${p[0].toFixed(1)} ${p[1].toFixed(1)} l ${(Math.cos(ba) * bl * 0.5).toFixed(1)} ${(Math.sin(ba) * bl * 0.5).toFixed(1)} l ${(Math.cos(ba2) * bl * 0.5).toFixed(1)} ${(Math.sin(ba2) * bl * 0.5).toFixed(1)}`,
+          fill: 'none', stroke: 'rgba(255,205,130,0.7)', 'stroke-width': '0.65', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        });
+      }
+      // soot specks
+      for (let i = 0; i < 4; i++) {
+        const sa = rand(0, Math.PI * 2), sr = rand(r * 1.5, r * 3);
+        make('path', { d: blob(clampX(cx + Math.cos(sa) * sr), clampY(cy + Math.sin(sa) * sr), rand(0.5, 1.1), rand(0.4, 0.9), 0.3, 5), fill: 'rgba(24,16,12,0.6)' });
+      }
+
+    } else if (kind === 'burn') {
+      // ---- THERMAL / PLASMA BURN: charred patch, glowing cracks, ash ---------------------------------
+      const rr = rand(5.5, 8.5) * (0.72 + intensity * 0.32);
+      make('path', { d: blob(cx, cy, rr * 1.9, rr * 1.7, 0.25, 10), fill: 'rgba(150,80,36,0.14)' });
+      make('path', { d: blob(cx, cy, rr * 1.35, rr * 1.2, 0.28, 9), fill: 'rgba(26,15,11,0.68)', stroke: 'rgba(255,120,45,0.5)', 'stroke-width': '1' });
+      make('path', { d: blob(cx + rand(-1, 1), cy + rand(-1, 1), rr * 0.65, rr * 0.58, 0.25, 8), fill: 'rgba(7,4,3,0.78)' });
+      // glowing cracks
+      const n = 2 + (intensity > 1.4 ? 1 : 0);
+      for (let c = 0; c < n; c++) {
         const a = rand(0, Math.PI * 2);
-        const rr = R * rand(0.5, 1.1);
-        g.appendChild(make('circle', {
-          cx: clamp(sx + Math.cos(a) * rr, 22, 238).toFixed(1),
-          cy: clamp(sy + Math.sin(a) * rr, 20, 496).toFixed(1),
-          r: rand(0.9, 2).toFixed(1),
-          fill: Math.random() < 0.5 ? '#ff8a3d' : '#ffd27a',
-          opacity: '0.9',
-        }));
+        let px = cx, py = cy;
+        const pts = [];
+        for (let s = 0; s < 4; s++) {
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+          px += Math.cos(a + rand(-0.7, 0.7)) * rand(3, 6) * (0.7 + intensity * 0.25);
+          py += Math.sin(a + rand(-0.7, 0.7)) * rand(3, 6) * (0.7 + intensity * 0.25);
+        }
+        const d = pts.map((p, i) => (i === 0 ? 'M ' : 'L ') + p).join(' ');
+        make('path', { d, fill: 'none', stroke: 'rgba(255,120,40,0.85)', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        make('path', { d, fill: 'none', stroke: '#ffd27a', 'stroke-width': '0.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      }
+      // ash flakes
+      for (let i = 0; i < 5; i++) {
+        const a = rand(0, Math.PI * 2), rr2 = rr * rand(1.1, 2.2);
+        make('path', { d: blob(clampX(cx + Math.cos(a) * rr2), clampY(cy + Math.sin(a) * rr2), rand(0.6, 1.3), rand(0.45, 1.0), 0.3, 5), fill: 'rgba(20,13,10,0.62)' });
+      }
+      if (Math.random() < 0.35) drip(clamp(cx + rand(-3, 3), 16, 244), clamp(cy + 3, 14, 500), rand(6, 11), rand(0.5, 0.8), 0.6);
+
+    } else if (kind === 'frost') {
+      // ---- CRYO FROST: pale frozen patch with branching ice crystals --------------------------------
+      const rr = rand(7, 11) * (0.72 + intensity * 0.3);
+      make('path', { d: blob(cx, cy, rr * 1.5, rr * 1.35, 0.25, 10), fill: 'rgba(200,236,255,0.2)', stroke: 'rgba(232,248,255,0.55)', 'stroke-width': '0.8' });
+      make('path', { d: blob(cx, cy, rr * 0.8, rr * 0.72, 0.22, 9), fill: 'rgba(220,244,255,0.3)' });
+      const arms = 5 + Math.floor(rand(0, 2));
+      for (let i = 0; i < arms; i++) {
+        const a = (i / arms) * Math.PI * 2 + rand(-0.25, 0.25);
+        const l = rr * rand(0.7, 1.25);
+        const ex = clampX(cx + Math.cos(a) * l), ey = clampY(cy + Math.sin(a) * l);
+        make('line', { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: ex.toFixed(1), y2: ey.toFixed(1), stroke: 'rgba(240,252,255,0.8)', 'stroke-width': '1', 'stroke-linecap': 'round' });
+        for (let b = 0; b < 2; b++) {
+          const k = 0.45 + b * 0.28;
+          const bx = cx + Math.cos(a) * l * k, by = cy + Math.sin(a) * l * k;
+          const ba = a + (b ? 0.9 : -0.9), bl = l * 0.26 * rand(0.65, 0.95);
+          make('line', {
+            x1: bx.toFixed(1), y1: by.toFixed(1), x2: (bx + Math.cos(ba) * bl).toFixed(1), y2: (by + Math.sin(ba) * bl).toFixed(1),
+            stroke: 'rgba(225,246,255,0.72)', 'stroke-width': '0.65', 'stroke-linecap': 'round',
+          });
+        }
+      }
+      // frost dust
+      for (let i = 0; i < 6; i++) {
+        const a = rand(0, Math.PI * 2), rr2 = rr * rand(0.3, 1.5);
+        make('path', { d: blob(clampX(cx + Math.cos(a) * rr2), clampY(cy + Math.sin(a) * rr2), rand(0.4, 0.8), rand(0.4, 0.8), 0.2, 5), fill: 'rgba(245,253,255,0.85)' });
       }
 
-      // red coolant pool at the crater edge
-      g.appendChild(make('ellipse', {
-        cx: clamp(sx + rand(-4, 4), 24, 236).toFixed(1),
-        cy: clamp(sy + R * 0.45, 22, 492).toFixed(1),
-        rx: (rand(3, 6) * intensity * 0.7).toFixed(1),
-        ry: (rand(1.8, 3.2) * intensity * 0.7).toFixed(1),
-        fill: 'rgba(190, 20, 32, 0.45)', stroke: 'rgba(255, 120, 120, 0.3)', 'stroke-width': '0.8',
-      }));
-
-      addDroplets(3 + Math.floor(intensity), 14 * intensity);
-      addDrips(1 + (Math.random() < 0.5 ? 1 : 0), 14 + intensity * 4);
+    } else if (kind === 'crater') {
+      // ---- EXPLOSION: ragged scorched star, crater, cracks, embers, spilled coolant ------------------
+      const rr = Math.min(30, rand(13, 19) * (0.65 + intensity * 0.3));
+      const spikes = 10 + Math.floor(rand(0, 5));
+      let star = '';
+      for (let k = 0; k < spikes * 2; k++) {
+        const a = (k / (spikes * 2)) * Math.PI * 2 + rand(-0.15, 0.15);
+        const rad = k % 2 === 0 ? rr * rand(0.8, 1.25) : rr * rand(0.38, 0.56);
+        star += (k === 0 ? 'M ' : 'L ') + clampX(cx + Math.cos(a) * rad).toFixed(1) + ' ' + clampY(cy + Math.sin(a) * rad).toFixed(1) + ' ';
+      }
+      star += 'Z';
+      make('path', { d: star, fill: 'rgba(20,14,11,0.5)', stroke: 'rgba(255,115,45,0.45)', 'stroke-width': '1', 'stroke-linejoin': 'round' });
+      make('path', { d: blob(cx, cy, rr * 0.72, rr * 0.6, 0.3, 11), fill: 'rgba(30,20,16,0.55)' });
+      make('path', { d: blob(cx, cy, rr * 0.42, rr * 0.36, 0.24, 9), fill: 'rgba(5,3,3,0.85)', stroke: 'rgba(255,130,50,0.5)', 'stroke-width': '0.9' });
+      // radial cracks
+      for (let r = 0; r < 5; r++) {
+        const a = (r / 5) * Math.PI * 2 + rand(-0.5, 0.5);
+        let px = cx + Math.cos(a) * rr * 0.4, py = cy + Math.sin(a) * rr * 0.4;
+        const pts = [`${px.toFixed(1)},${py.toFixed(1)}`];
+        for (let s = 0; s < 3; s++) {
+          px = clampX(px + Math.cos(a + rand(-0.4, 0.4)) * rr * rand(0.28, 0.5));
+          py = clampY(py + Math.sin(a + rand(-0.4, 0.4)) * rr * rand(0.28, 0.5));
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+        }
+        make('polyline', { points: pts.join(' '), fill: 'none', stroke: 'rgba(16,10,8,0.8)', 'stroke-width': '1.1', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      }
+      // embers
+      for (let e = 0; e < 6; e++) {
+        const a = rand(0, Math.PI * 2), rr2 = rr * rand(0.45, 1.15);
+        const ex = clampX(cx + Math.cos(a) * rr2), ey = clampY(cy + Math.sin(a) * rr2);
+        make('path', { d: blob(ex, ey, rand(0.7, 1.5), rand(0.5, 1), 0.2, 5), fill: Math.random() < 0.5 ? '#ff8a3d' : '#ffd27a', opacity: '0.9' });
+      }
+      // spilled coolant pool at the bottom edge
+      const poolY = clampY(cy + rr * 0.55);
+      make('path', {
+        d: blob(clampX(cx + rand(-4, 4)), poolY, rr * rand(0.35, 0.55), rr * rand(0.12, 0.2), 0.3, 10),
+        fill: 'rgba(150,16,26,0.7)', stroke: 'rgba(255,110,110,0.3)', 'stroke-width': '0.7',
+      });
+      for (let i = 0; i < 2; i++) drip(clamp(cx + rand(-6, 6), 16, 244), poolY, rand(10, 20) * (0.6 + intensity * 0.25), rand(0.8, 1.3), 0.78);
+      spatter(cx, cy, 4, rr * 1.6, 1);
 
     } else {
-      // ---- BLUNT / HEAVY: layered purple-red bruise, swelling, petechiae, splits ----
-      const hits = type === 'heavy' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 1;
-      for (let h = 0; h < hits; h++) {
-        const [sx, sy] = place(rand(-5, 5) * intensity, rand(-5, 5) * intensity);
-        const rx = Math.min(18, rand(5.5, 8.5) * intensity * 0.85);
-        const ry = rx * rand(0.62, 0.82);
-        const rotAngle = rand(-35, 35);
-        const rotT = `rotate(${rotAngle.toFixed(1)} ${sx.toFixed(1)} ${sy.toFixed(1)})`;
-
-        // bruised halo
-        g.appendChild(make('ellipse', {
-          cx: sx.toFixed(1), cy: sy.toFixed(1),
-          rx: (rx * 1.35).toFixed(1), ry: (ry * 1.35).toFixed(1),
-          fill: 'rgba(128, 42, 104, 0.24)', stroke: 'rgba(180, 60, 110, 0.32)',
-          'stroke-width': '1', transform: rotT,
-        }));
-        // purple-red bruise core
-        g.appendChild(make('ellipse', {
-          cx: sx.toFixed(1), cy: sy.toFixed(1),
-          rx: rx.toFixed(1), ry: ry.toFixed(1),
-          class: 'damage-bruise', opacity: rand(0.55, 0.8).toFixed(2), transform: rotT,
-        }));
-        // dark center
-        g.appendChild(make('ellipse', {
-          cx: (sx + rand(-1, 1)).toFixed(1), cy: (sy + rand(-1, 1)).toFixed(1),
-          rx: (rx * 0.45).toFixed(1), ry: (ry * 0.45).toFixed(1),
-          fill: 'rgba(64, 14, 42, 0.45)', transform: rotT,
-        }));
+      // ---- BLUNT / HEAVY: layered organic bruise, swelling, broken capillaries, plate split -----------
+      const count = kind === 'heavy' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 1;
+      for (let h = 0; h < count; h++) {
+        const bx = clampX(cx + (h ? rand(-6, 6) : 0)), by = clampY(cy + (h ? rand(-6, 6) : 0));
+        const rx = rand(6, 10) * intensity * (kind === 'heavy' ? 1.05 : 0.82);
+        const ry = rx * rand(0.68, 0.92);
+        // swollen reddened halo
+        make('path', { d: blob(bx, by, rx * 1.6, ry * 1.6, 0.18, 11), fill: 'rgba(176,52,84,0.14)' });
+        // outer bruise (red-violet)
+        make('path', { d: blob(bx, by, rx * 1.18, ry * 1.18, 0.2, 11), fill: 'rgba(146,36,72,0.3)' });
+        // inner bruise
+        make('path', { d: blob(bx + rand(-1, 1), by + rand(-1, 1), rx * 0.82, ry * 0.82, 0.22, 10), fill: 'rgba(104,24,72,0.38)' });
+        // deep core
+        make('path', { d: blob(bx + rand(-1, 1), by + rand(-1, 1), rx * 0.42, ry * 0.42, 0.24, 8), fill: 'rgba(64,14,44,0.5)' });
         // swelling highlight
-        g.appendChild(make('ellipse', {
-          cx: (sx - rx * 0.25).toFixed(1), cy: (sy - ry * 0.35).toFixed(1),
-          rx: (rx * 0.32).toFixed(1), ry: (ry * 0.2).toFixed(1),
-          fill: 'rgba(255, 150, 160, 0.28)', transform: rotT,
-        }));
-        // petechiae (tiny broken capillaries)
-        const petech = 2 + Math.floor(rand(0, 2));
-        for (let d = 0; d < petech; d++) {
-          const a = rand(0, Math.PI * 2);
-          const rr = rand(0.5, 1.1);
-          g.appendChild(make('circle', {
-            cx: clamp(sx + Math.cos(a) * rx * rr, 22, 238).toFixed(1),
-            cy: clamp(sy + Math.sin(a) * ry * rr, 20, 496).toFixed(1),
-            r: rand(0.6, 1.2).toFixed(1),
-            fill: 'rgba(122, 16, 38, 0.75)',
-          }));
-        }
-        // heavy hit: the skin / suit splits at the center of the bruise
-        if (type === 'heavy' || intensity > 1.45) {
-          g.appendChild(make('path', {
-            d: `M ${(sx - rx * 0.45).toFixed(1)} ${sy.toFixed(1)} ` +
-               `L ${(sx - rx * 0.1).toFixed(1)} ${(sy - ry * 0.12).toFixed(1)} ` +
-               `L ${(sx + rx * 0.2).toFixed(1)} ${(sy + ry * 0.08).toFixed(1)} ` +
-               `L ${(sx + rx * 0.55).toFixed(1)} ${(sy - ry * 0.05).toFixed(1)}`,
-            fill: 'none', stroke: '#6f0a12', 'stroke-width': '1.6',
-            'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.85',
-          }));
+        make('path', {
+          d: `M ${(bx - rx * 0.62).toFixed(1)} ${(by - ry * 0.08).toFixed(1)} Q ${(bx - rx * 0.3).toFixed(1)} ${(by - ry * 0.74).toFixed(1)} ${(bx + rx * 0.28).toFixed(1)} ${(by - ry * 0.62).toFixed(1)}`,
+          fill: 'none', stroke: 'rgba(255,190,196,0.3)', 'stroke-width': '1.3', 'stroke-linecap': 'round',
+        });
+        // broken capillaries (tiny strokes)
+        for (let d = 0; d < 4; d++) {
+          const a = rand(0, Math.PI * 2), rr = rand(0.3, 1.05);
+          const px = bx + Math.cos(a) * rx * rr, py = by + Math.sin(a) * ry * rr;
+          const aa = rand(0, Math.PI * 2), l = rand(1.2, 3);
+          make('line', {
+            x1: px.toFixed(1), y1: py.toFixed(1), x2: (px + Math.cos(aa) * l).toFixed(1), y2: (py + Math.sin(aa) * l).toFixed(1),
+            stroke: 'rgba(110,14,36,0.65)', 'stroke-width': '0.6', 'stroke-linecap': 'round',
+          });
         }
       }
-      addDroplets(1 + Math.floor(intensity * 0.7), 8 * intensity);
-      if (Math.random() < 0.65) addDrips(1, 9 + intensity * 4);
+      // heavy: the plating / skin splits in the middle of the bruise
+      if (kind === 'heavy' || intensity > 1.75) {
+        const L = rand(10, 18) * (0.7 + intensity * 0.22);
+        const a = rand(-0.9, 0.9) + (Math.random() < 0.5 ? 0 : Math.PI / 2);
+        const x1 = clampX(cx - Math.cos(a) * L * 0.5), y1 = clampY(cy - Math.sin(a) * L * 0.5);
+        const x2 = clampX(cx + Math.cos(a) * L * 0.5), y2 = clampY(cy + Math.sin(a) * L * 0.5);
+        make('path', {
+          d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${((x1 + x2) / 2 + rand(-1.5, 1.5)).toFixed(1)} ${((y1 + y2) / 2 + rand(-2, 2)).toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+          fill: 'none', stroke: '#4a060d', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        });
+      }
+      if (kind === 'heavy' && Math.random() < 0.5) drip(clamp(cx + rand(-4, 4), 16, 244), clamp(cy + 3, 14, 500), rand(8, 15), rand(0.7, 1.0), 0.75);
     }
 
-    damageMarksEl.appendChild(g);
+    const host = layerGroup || damageMarksEl;
+    if (host) host.appendChild(g);
+    markElements.push(g);
   }
 
   function clientToSvgPoint(clientX, clientY) {
@@ -4033,7 +4592,7 @@ body.crop-open {
     // Click on dummy
     dummyEl.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      handleDummyHit(e.clientX, e.clientY);
+      handleDummyHit(e.clientX, e.clientY, e.target);
     });
 
     // Reset

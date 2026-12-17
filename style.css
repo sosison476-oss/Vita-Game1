@@ -236,10 +236,12 @@ h1 .accent {
 /* ============ LAYOUT ============ */
 .layout {
   display: grid;
-  grid-template-columns: 420px minmax(0, 1fr);
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  flex: 1;
+  /* Arena height: the "map" stays big (>= 760px) and grows with the screen */
+  height: clamp(760px, calc(100vh - 60px), 1000px);
   min-height: 0;
 }
 
@@ -255,8 +257,8 @@ h1 .accent {
   display: flex;
   flex-direction: column;
   padding: 18px 16px 14px;
-  min-height: 720px;
-  max-height: calc(100vh - 150px);
+  min-height: 0;
+  max-height: none;
 }
 
 .panel-header {
@@ -465,7 +467,7 @@ kbd {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 720px;
+  min-height: 0;
 }
 
 .stage-top {
@@ -570,7 +572,7 @@ kbd {
 /* ============ STAGE VIEWPORT ============ */
 .stage-viewport {
   flex: 1;
-  min-height: 560px;
+  min-height: 0;
   background: #101418;
   border: 1px solid #2a323a;
   border-radius: 8px;
@@ -613,16 +615,34 @@ kbd {
 .lab-floor {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 28%;
-  background: linear-gradient(180deg, transparent 0%, rgba(40, 50, 60, 0.25) 30%, rgba(35, 45, 55, 0.5) 100%);
-  border-top: 1px solid rgba(79, 195, 247, 0.08);
+  height: 38%;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 68%, rgba(79, 195, 247, 0.10) 0%, transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(40, 50, 60, 0.20) 16%, rgba(35, 45, 55, 0.55) 100%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 100%);
 }
+/* perspective floor grid: makes up/down movement across the arena read as depth */
 .lab-floor::before {
   content: '';
   position: absolute;
-  left: 5%; right: 5%; top: 30%;
+  left: -35%; right: -35%; top: 9%; bottom: -25%;
+  background-image:
+    linear-gradient(rgba(79, 195, 247, 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 195, 247, 0.28) 1px, transparent 1px);
+  background-size: 100% 46px, 68px 100%;
+  transform: perspective(520px) rotateX(61deg);
+  transform-origin: 50% 0%;
+  opacity: 0.8;
+}
+.lab-floor::after {
+  content: '';
+  position: absolute;
+  left: 5%; right: 5%; top: 14%;
   height: 1px;
-  background: rgba(240, 180, 41, 0.2);
+  background: rgba(240, 180, 41, 0.26);
+  box-shadow: 0 0 12px rgba(240, 180, 41, 0.18);
 }
 .lab-label {
   position: absolute;
@@ -654,43 +674,72 @@ kbd {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 30px 20px 20px;
-  min-height: 480px;
+  padding: 24px 18px 36px;
+  min-height: 0;
   user-select: none;
 }
 
-/* Movable dummy parts */
+/* Ground shadow under Vita's feet */
+.dummy-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  width: 150px;
+  height: 30px;
+  margin-left: -75px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.32) 45%, transparent 72%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+}
+
+/* Movable dummy parts.
+   Transform origins are set explicitly in SVG user units (viewBox 0 0 260 520)
+   so dynamically added damage marks never shift the rotation pivot. */
 #dummyRoot {
   transform-box: fill-box;
   transform-origin: 50% 75%;
 }
 #part-head {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-box: view-box;
+  transform-origin: 130px 150px;
 }
 #part-neck {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-box: view-box;
+  transform-origin: 130px 168px;
 }
 #part-left-arm {
-  transform-box: fill-box;
-  transform-origin: 66% 6%;
+  transform-box: view-box;
+  transform-origin: 84px 176px;
 }
 #part-right-arm {
-  transform-box: fill-box;
-  transform-origin: 34% 6%;
+  transform-box: view-box;
+  transform-origin: 176px 176px;
 }
 #part-left-leg {
-  transform-box: fill-box;
-  transform-origin: 50% 3%;
+  transform-box: view-box;
+  transform-origin: 106px 331px;
 }
 #part-right-leg {
-  transform-box: fill-box;
-  transform-origin: 50% 3%;
+  transform-box: view-box;
+  transform-origin: 154px 331px;
 }
 #part-torso {
-  transform-box: fill-box;
-  transform-origin: 50% 62%;
+  transform-box: view-box;
+  transform-origin: 130px 255px;
+}
+
+/* Torn-off limbs are animated by JS (fall + spin) */
+.limb-detached {
+  will-change: transform;
+}
+
+/* Damage layer (marks / stumps) must never intercept clicks */
+.damage-layer,
+.limb-stump {
+  pointer-events: none;
 }
 
 /* Speech bubble (dummy voice) */
@@ -742,9 +791,11 @@ kbd {
 }
 
 .dummy {
-  width: min(320px, 48vw);
+  /* Scales with both width and viewport height, leaving room for Vita
+     to roam up/down the arena even on short laptop screens. */
+  width: clamp(125px, min(13vw, 20vh), 205px);
   height: auto;
-  max-height: 560px;
+  max-height: none;
   position: relative;
   z-index: 5;
   cursor: crosshair;
@@ -838,10 +889,8 @@ kbd {
 /* FX canvas overlay */
 .fx-canvas {
   position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(520px, 100%);
+  inset: 0;
+  width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 10;
@@ -1184,7 +1233,7 @@ body.crop-open {
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1280px) {
   .layout {
-    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
   }
   .mini-stat-value-name { max-width: 160px; }
 }
@@ -1192,6 +1241,8 @@ body.crop-open {
 @media (max-width: 1020px) {
   .layout {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    height: auto;
   }
   .panel-tools {
     max-height: 420px;
@@ -1203,7 +1254,9 @@ body.crop-open {
     order: 1;
   }
   .stage-viewport {
-    min-height: 520px;
+    flex: none;
+    height: 660px;
+    min-height: 0;
   }
 }
 
@@ -1223,8 +1276,10 @@ body.crop-open {
   .stat-cluster { width: 100%; }
   .mini-stat { flex: 1; min-width: 0; padding: 10px 10px; }
   .mini-stat-value-name { max-width: 100%; font-size: 12px; }
-  .stage-viewport { min-height: 480px; }
-  .dummy { width: min(280px, 70vw); }
+  .stage-viewport { height: 640px; min-height: 0; }
+  .dummy-wrap { padding: 20px 12px 34px; }
+  .dummy { width: min(150px, 40vw); }
+  .dummy-shadow { bottom: 34px; width: 120px; height: 24px; margin-left: -60px; }
   .stage-footer { flex-direction: column; }
   .selected-tool-card { min-width: 0; width: 100%; }
   .footer-note { margin-left: 0; width: 100%; }
@@ -1238,7 +1293,8 @@ body.crop-open {
   .tool-item { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
   .tool-icon { width: 32px; height: 32px; font-size: 16px; }
   .tool-name { font-size: 12px; }
-  .dummy { width: min(250px, 74vw); }
+  .dummy { width: min(130px, 36vw); }
+  .stage-viewport { height: 580px; min-height: 0; }
   .broken-card { padding: 22px 20px; }
   .broken-title { font-size: 20px; }
 }
