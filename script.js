@@ -1061,9 +1061,14 @@
     if (!voiceCache.length) refreshVoiceCache();
     const ruVoices = voiceCache.filter(v => /^ru([-_]|$)/i.test(v.lang || ''));
     if (!ruVoices.length) return null;
-    return ruVoices.find(v => /google|natural|premium/i.test(v.name)) ||
-      ruVoices.find(v => v.localService) ||
-      ruVoices[0];
+    // Prefer a female Russian voice: Milena / Katya / Alena (macOS, iOS),
+    // Irina / Svetlana / Daria (Windows), Google русский (female), etc.
+    const femaleRe = /milena|alena|alyona|katya|irina|svetlana|daria|oksana|tatyana|yulia|elena|anna|female|женск|google/i;
+    const maleRe = /pavel|dmitry|dmitri|yuri|artem|ivan|maxim|maksim|aleksey|alexey|male|мужск/i;
+    const female = ruVoices.find(v => femaleRe.test(v.name || '') && !maleRe.test(v.name || ''));
+    if (female) return female;
+    const notMale = ruVoices.find(v => !maleRe.test(v.name || ''));
+    return notMale || ruVoices[0];
   }
 
   function speakPhrase(text) {
@@ -1078,9 +1083,9 @@
       utterance.lang = 'ru-RU';
       const voice = pickRussianVoice();
       if (voice) utterance.voice = voice;
-      // Funny high-pitched cartoon voice
-      utterance.pitch = 1.45 + Math.random() * 0.4;
-      utterance.rate = 1.02 + Math.random() * 0.18;
+      // Natural female voice: just slightly above normal pitch, no cartoon squeak
+      utterance.pitch = 1.06 + Math.random() * 0.08;
+      utterance.rate = 0.98 + Math.random() * 0.08;
       utterance.volume = 1;
       synth.speak(utterance);
       return true;
