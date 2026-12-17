@@ -302,50 +302,649 @@
     src.stop(t0 + duration);
   }
 
+  // --------------------------------------------------
+  // WEAPON SOUND LIBRARY (Web Audio synthesis, no files)
+  // Every tool has its own recognisable sound signature.
+  // --------------------------------------------------
+  let sharedNoiseBuffer = null;
+
+  function getNoiseBuffer(ctx) {
+    if (sharedNoiseBuffer && sharedNoiseBuffer.sampleRate === ctx.sampleRate) {
+      return sharedNoiseBuffer;
+    }
+    const len = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    sharedNoiseBuffer = buf;
+    return buf;
+  }
+
+  // Shared compressor so multi-layer weapon sounds never clip.
+  function weaponOut(ctx) {
+    if (!ctx.__vitaOut) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 12;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.12;
+      comp.connect(ctx.destination);
+      ctx.__vitaOut = comp;
+    }
+    return ctx.__vitaOut;
+  }
+
+  // A single synthesised tone event (sweep, envelope, vibrato, tremolo, filter).
+  function playToneShape(ctx, e) {
+    const dur = Math.max(0.02, e.dur || 0.15);
+    const t0 = ctx.currentTime + Math.max(0, e.when || 0);
+    const osc = ctx.createOscillator();
+    osc.type = e.type || 'sine';
+    const f0 = Math.max(20, e.freq || 440);
+    osc.frequency.setValueAtTime(f0, t0);
+    if (e.endFreq != null) {
+      const f1 = Math.max(20, e.endFreq);
+      if (e.lin) osc.frequency.linearRampToValueAtTime(f1, t0 + dur);
+      else osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    }
+    if (e.vibratoRate) {
+      const vl = ctx.createOscillator();
+      const vg = ctx.createGain();
+      vl.frequency.value = e.vibratoRate;
+      vg.gain.value = e.vibratoDepth || f0 * 0.05;
+      vl.connect(vg).connect(osc.frequency);
+      vl.start(t0);
+      vl.stop(t0 + dur + 0.03);
+    }
+    let node = osc;
+    if (e.lp || e.bp) {
+      const flt = ctx.createBiquadFilter();
+      flt.type = e.bp ? 'bandpass' : 'lowpass';
+      flt.frequency.setValueAtTime(Math.max(20, e.bp || e.lp), t0);
+      const fEnd = e.bpEnd || e.lpEnd;
+      if (fEnd) flt.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd), t0 + dur);
+      flt.Q.value = e.q != null ? e.q : 0.9;
+      node.connect(flt);
+      node = flt;
+    }
+    const g = ctx.createGain();
+    const peak = Math.max(0.0003, e.gain || 0.08);
+    const attack = Math.min(Math.max(0.001, e.attack != null ? e.attack : 0.004), dur * 0.5);
+    const hold = Math.max(0, Math.min(e.hold || 0, dur - attack - 0.01));
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+    if (hold > 0) g.gain.setValueAtTime(peak, t0 + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    node.connect(g);
+    let tail = g;
+    if (e.tremoloRate) {
+      const amp = ctx.createGain();
+      amp.gain.value = 1;
+      const tl = ctx.createOscillator();
+      const tg = ctx.createGain();
+      tl.type = e.tremoloType || 'sine';
+      tl.frequency.value = e.tremoloRate;
+      tg.gain.value = e.tremoloDepth != null ? e.tremoloDepth : 0.5;
+      tl.connect(tg).connect(amp.gain);
+      tl.start(t0);
+      tl.stop(t0 + dur + 0.03);
+      g.connect(amp);
+      tail = amp;
+    }
+    tail.connect(weaponOut(ctx));
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  }
+
+  // A single synthesised noise event (filtered noise with envelope, sweeps, tremolo).
+  function playNoiseShape(ctx, e) {
+    const dur = Math.max(0.02, e.dur || 0.15);
+    const t0 = ctx.currentTime + Math.max(0, e.when || 0);
+    const src = ctx.createBufferSource();
+    src.buffer = getNoiseBuffer(ctx);
+    src.loop = true;
+    src.playbackRate.setValueAtTime(e.rate || 1, t0);
+    if (e.rateEnd) src.playbackRate.exponentialRampToValueAtTime(Math.max(0.05, e.rateEnd), t0 + dur);
+    let node = src;
+    if (e.bp) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.setValueAtTime(e.bp, t0);
+      if (e.bpEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, e.bpEnd), t0 + dur);
+      f.Q.value = e.q != null ? e.q : 1.1;
+      node.connect(f);
+      node = f;
+    }
+    if (e.hp) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.setValueAtTime(e.hp, t0);
+      if (e.hpEnd) f.frequency.exponentialRampToValueAtTime(Math.max(20, e.hpEnd), t0 + dur);
+      node.connect(f);
+      node = f;
+    }
+    if (e.lp) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(e.lp, t0);
+      if (e.lpEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, e.lpEnd), t0 + dur);
+      node.connect(f);
+      node = f;
+    }
+    const g = ctx.createGain();
+    const peak = Math.max(0.0003, e.gain || 0.08);
+    const attack = Math.min(Math.max(0.001, e.attack != null ? e.attack : 0.004), dur * 0.5);
+    const hold = Math.max(0, Math.min(e.hold || 0, dur - attack - 0.01));
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+    if (hold > 0) g.gain.setValueAtTime(peak, t0 + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    node.connect(g);
+    let tail = g;
+    if (e.tremoloRate) {
+      const amp = ctx.createGain();
+      amp.gain.value = 1;
+      const tl = ctx.createOscillator();
+      const tg = ctx.createGain();
+      tl.type = e.tremoloType || 'square';
+      tl.frequency.value = e.tremoloRate;
+      tg.gain.value = e.tremoloDepth != null ? e.tremoloDepth : 0.6;
+      tl.connect(tg).connect(amp.gain);
+      tl.start(t0);
+      tl.stop(t0 + dur + 0.03);
+      g.connect(amp);
+      tail = amp;
+    }
+    tail.connect(weaponOut(ctx));
+    src.start(t0, Math.random() * 1.5);
+    src.stop(t0 + dur + 0.05);
+  }
+
+  // Tiny descriptor builders used by the weapon table below.
+  const T = (freq, endFreq, dur, type, gain, when, extra) =>
+    Object.assign({ k: 't', freq, endFreq, dur, type: type || 'sine', gain: gain || 0.08, when: when || 0 }, extra || {});
+  const N = (dur, gain, when, extra) =>
+    Object.assign({ k: 'n', dur: dur || 0.15, gain: gain || 0.08, when: when || 0 }, extra || {});
+
+  // Metallic clang: a base pitch plus inharmonic partials with decreasing level.
+  function clang(base, dur, gain, when, opts) {
+    opts = opts || {};
+    const ratios = opts.ratios || [1, 2.01, 2.76, 3.4, 4.9];
+    const out = [];
+    ratios.forEach((r, i) => {
+      const f = base * r;
+      out.push(T(f, f * (opts.bend || 0.992), dur * (1 - i * 0.13), opts.type || (i === 0 ? 'triangle' : 'sine'), gain / (1 + i * 0.85), (when || 0) + i * 0.001, { attack: 0.002, lp: opts.lp || 7500 }));
+    });
+    return out;
+  }
+
+  // Rapid repeated events (chain rattle, jackhammer, taser bursts, ricochets...).
+  function repeats(makeEvent, count, step, when) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const ev = makeEvent(i);
+      (Array.isArray(ev) ? ev : [ev]).forEach(e => {
+        e.when = (e.when || 0) + (when || 0) + i * step;
+        out.push(e);
+      });
+    }
+    return out;
+  }
+
+  function playList(ctx, list) {
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (e.k === 't') playToneShape(ctx, e);
+      else playNoiseShape(ctx, e);
+    }
+  }
+
+  // Tool id -> list of synthesised sound events (one unique sound per weapon).
+  const WEAPON_SOUNDS = {};
+  // --- Ударные (melee): 1-12 ---
+  Object.assign(WEAPON_SOUNDS, {
+    // 1. Кулак — глухой удар
+    1: [
+      T(150, 55, 0.12, 'sine', 0.22),
+      T(220, 90, 0.05, 'triangle', 0.08),
+      N(0.09, 0.12, 0, { lp: 900, lpEnd: 300 })
+    ],
+    // 2. Палка — деревянный стук
+    2: [
+      T(340, 210, 0.07, 'triangle', 0.18),
+      T(510, 380, 0.05, 'triangle', 0.09),
+      T(900, 700, 0.03, 'square', 0.04),
+      N(0.06, 0.1, 0, { bp: 1100, bpEnd: 500, q: 2 }),
+      N(0.05, 0.07, 0, { lp: 500 })
+    ],
+    // 3. Бита — тяжёлый деревянный хлёст
+    3: [
+      T(210, 95, 0.11, 'triangle', 0.2),
+      T(420, 300, 0.07, 'triangle', 0.11),
+      N(0.09, 0.14, 0, { bp: 800, bpEnd: 250, q: 1.2 }),
+      N(0.05, 0.09, 0, { hp: 1800, lp: 5000 })
+    ],
+    // 4. Молоток — звонкий удар молотка по металлу
+    4: [
+      ...clang(640, 0.16, 0.12, 0, { ratios: [1, 2.32, 3.86, 5.1], lp: 6500 }),
+      T(140, 60, 0.1, 'sine', 0.18),
+      N(0.07, 0.1, 0, { bp: 1500, bpEnd: 600 })
+    ],
+    // 5. Гаечный ключ — высокий металлический клац
+    5: [
+      ...clang(1480, 0.22, 0.1, 0, { ratios: [1, 1.48, 2.33, 3.17, 4.62], lp: 9000 }),
+      N(0.05, 0.08, 0, { hp: 2500, lp: 9000 }),
+      T(160, 70, 0.07, 'sine', 0.12)
+    ],
+    // 6. Монтировка — тяжёлый стальной лязг
+    6: [
+      ...clang(520, 0.32, 0.13, 0, { ratios: [1, 1.73, 2.61, 3.56, 5.12], lp: 7000 }),
+      T(110, 48, 0.14, 'sine', 0.2),
+      N(0.09, 0.12, 0, { lp: 1400 })
+    ],
+    // 7. Кувалда — мощный низкий бум
+    7: [
+      T(78, 30, 0.26, 'sine', 0.3),
+      T(150, 55, 0.14, 'triangle', 0.14),
+      N(0.22, 0.2, 0, { lp: 900, lpEnd: 180 }),
+      ...clang(190, 0.3, 0.07, 0.01, { ratios: [1, 1.7, 2.9, 4.3] })
+    ],
+    // 8. Труба — гулкий «бонг» трубы
+    8: [
+      ...clang(268, 0.5, 0.12, 0, { ratios: [1, 2.76, 5.4, 8.1], lp: 5000, bend: 0.997 }),
+      T(120, 60, 0.1, 'sine', 0.15),
+      N(0.07, 0.09, 0, { bp: 900, bpEnd: 400 })
+    ],
+    // 9. Сковорода — чугунное «дзынь»
+    9: [
+      ...clang(930, 0.38, 0.1, 0, { ratios: [1, 1.52, 2.41, 3.02, 4.18, 5.63], lp: 9500, bend: 0.994 }),
+      N(0.05, 0.07, 0, { hp: 3000, lp: 9000 }),
+      T(130, 60, 0.07, 'sine', 0.13)
+    ],
+    // 10. Кирка — острый металлический «тюк» с крошкой
+    10: [
+      ...clang(1900, 0.14, 0.08, 0, { ratios: [1, 1.61, 2.84, 4.1], lp: 9000 }),
+      T(120, 45, 0.13, 'sine', 0.2),
+      N(0.12, 0.12, 0, { bp: 2400, bpEnd: 700, q: 0.9 })
+    ],
+    // 11. Цепь — дребезжащий лязг звенетьев
+    11: [
+      ...repeats((i) => [
+        ...clang(1500 + (i % 3) * 240, 0.09, 0.055, 0, { ratios: [1, 1.63, 2.71, 3.9], lp: 9000 }),
+        N(0.03, 0.04, 0, { hp: 3000 })
+      ], 6, 0.032, 0),
+      T(140, 65, 0.1, 'sine', 0.13),
+      N(0.08, 0.08, 0, { bp: 1200, bpEnd: 400 })
+    ],
+    // 12. Полицейская дубинка — резиновый шлепок
+    12: [
+      T(170, 70, 0.11, 'sine', 0.2),
+      T(300, 180, 0.05, 'triangle', 0.07),
+      N(0.08, 0.14, 0, { bp: 950, bpEnd: 350, q: 1.4 })
+    ]
+  });
+
+  // --- Режущие (sharp): 13-22 ---
+  Object.assign(WEAPON_SOUNDS, {
+    // 13. Нож — быстрый свист клинка
+    13: [
+      N(0.14, 0.12, 0, { bp: 2200, bpEnd: 5200, q: 1.1 }),
+      T(2300, 1200, 0.08, 'sine', 0.04, 0.01),
+      T(180, 80, 0.08, 'sine', 0.12, 0.03),
+      N(0.1, 0.07, 0.03, { hp: 1500 })
+    ],
+    // 14. Топор — тяжёлый разруб
+    14: [
+      N(0.12, 0.16, 0, { bp: 700, bpEnd: 220, q: 0.9 }),
+      T(150, 55, 0.13, 'sine', 0.22),
+      ...clang(720, 0.14, 0.06, 0.01, { ratios: [1, 1.9, 3.1, 4.6] }),
+      N(0.08, 0.08, 0, { hp: 1200, lp: 5000 })
+    ],
+    // 15. Мачете — широкий замах и удар
+    15: [
+      N(0.2, 0.11, 0, { bp: 1400, bpEnd: 4200, q: 1.2 }),
+      T(1750, 1150, 0.14, 'sine', 0.045, 0.045),
+      T(160, 65, 0.09, 'sine', 0.15, 0.09),
+      N(0.07, 0.08, 0.09, { bp: 800, bpEnd: 300 })
+    ],
+    // 16. Катана — певучее «шин»
+    16: [
+      N(0.22, 0.09, 0, { hp: 2200, hpEnd: 5000 }),
+      T(2700, 3900, 0.3, 'sine', 0.06, 0.03, { attack: 0.01, hold: 0.08 }),
+      T(4050, 4300, 0.2, 'sine', 0.02, 0.04),
+      T(150, 65, 0.08, 'sine', 0.12, 0.12),
+      N(0.08, 0.07, 0.12, { bp: 1000, bpEnd: 350 })
+    ],
+    // 17. Копьё — свист и колющий удар
+    17: [
+      N(0.09, 0.1, 0, { bp: 1200, bpEnd: 3200, q: 1.5 }),
+      T(1500, 2700, 0.07, 'triangle', 0.05, 0.01),
+      T(130, 50, 0.11, 'sine', 0.2, 0.06),
+      N(0.06, 0.09, 0.06, { bp: 700, bpEnd: 300 })
+    ],
+    // 18. Стамеска — короткий скоблящий «чик»
+    18: [
+      ...clang(2100, 0.1, 0.04, 0, { ratios: [1, 1.47, 2.3] }),
+      N(0.07, 0.11, 0, { bp: 2600, bpEnd: 1300, q: 2.2 }),
+      T(1100, 620, 0.07, 'triangle', 0.08),
+      T(160, 70, 0.07, 'sine', 0.12, 0.02)
+    ],
+    // 19. Коса — длинный размашистый взмах
+    19: [
+      N(0.26, 0.1, 0, { bp: 900, bpEnd: 3000, q: 1.3 }),
+      T(1900, 2600, 0.16, 'sine', 0.04, 0.12, { attack: 0.01 }),
+      N(0.09, 0.1, 0.2, { bp: 800, bpEnd: 300 }),
+      T(150, 60, 0.1, 'sine', 0.15, 0.2)
+    ],
+    // 20. Ледоруб — звонкий удар с ледяным хрустом
+    20: [
+      ...clang(2550, 0.18, 0.075, 0, { ratios: [1, 1.58, 2.64, 3.8], lp: 10000 }),
+      N(0.06, 0.12, 0, { hp: 3500, lp: 10000 }),
+      N(0.16, 0.1, 0.01, { bp: 1800, bpEnd: 600, q: 1.8 }),
+      T(120, 50, 0.1, 'sine', 0.16)
+    ],
+    // 21. Кукри — тяжёлый изогнутый клинок
+    21: [
+      N(0.15, 0.1, 0, { bp: 1100, bpEnd: 3400, q: 1.2 }),
+      T(1250, 880, 0.12, 'sine', 0.04, 0.05),
+      T(145, 55, 0.12, 'sine', 0.2, 0.07),
+      N(0.08, 0.11, 0.07, { bp: 750, bpEnd: 260 })
+    ],
+    // 22. Гвоздодёр — скрип рычага и лязг
+    22: [
+      T(330, 250, 0.14, 'sawtooth', 0.045, 0, { vibratoRate: 28, vibratoDepth: 40, bp: 950, bpEnd: 1400, q: 3 }),
+      ...clang(880, 0.22, 0.09, 0.11, { ratios: [1, 1.72, 2.58, 3.63] }),
+      T(130, 55, 0.1, 'sine', 0.16, 0.11),
+      N(0.06, 0.08, 0.11, { hp: 2000 })
+    ]
+  });
+  // --- Силовые (power): 23-34 ---
+  Object.assign(WEAPON_SOUNDS, {
+    // 23. Дрель — визжащий электроинструмент
+    23: [
+      T(130, 60, 0.09, 'sine', 0.14),
+      T(148, 280, 0.38, 'sawtooth', 0.075, 0, { attack: 0.02, hold: 0.16, tremoloRate: 38, tremoloDepth: 0.55, bp: 1200, bpEnd: 2100, q: 1.6 }),
+      T(296, 560, 0.36, 'square', 0.03, 0, { attack: 0.02, tremoloRate: 38, tremoloDepth: 0.55, bp: 2200, q: 2 }),
+      N(0.36, 0.06, 0, { bp: 2400, bpEnd: 3600, q: 1.4, tremoloRate: 38, attack: 0.02 })
+    ],
+    // 24. Перфоратор — дробящий низкий тарахт
+    24: [
+      T(70, 45, 0.14, 'sine', 0.2),
+      T(95, 120, 0.42, 'square', 0.07, 0, { tremoloRate: 46, tremoloDepth: 0.7, bp: 600, bpEnd: 900, q: 1.1, attack: 0.01 }),
+      N(0.42, 0.13, 0, { bp: 800, bpEnd: 500, q: 0.8, tremoloRate: 46, tremoloType: 'square', tremoloDepth: 0.8, attack: 0.01 }),
+      T(180, 110, 0.3, 'sawtooth', 0.035, 0, { tremoloRate: 46, bp: 1600, q: 2 })
+    ],
+    // 25. Болгарка — высокий вой диска и сноп искр
+    25: [
+      N(0.06, 0.09, 0.02, { hp: 5000 }),
+      T(940, 1250, 0.42, 'sawtooth', 0.055, 0, { attack: 0.015, hold: 0.14, tremoloRate: 64, tremoloDepth: 0.35, bp: 2800, bpEnd: 3800, q: 2.2 }),
+      T(1260, 1480, 0.4, 'square', 0.022, 0, { attack: 0.02, bp: 4000, q: 3, tremoloRate: 64 }),
+      N(0.42, 0.13, 0, { hp: 3200, bp: 5200, bpEnd: 6500, q: 0.9, attack: 0.02, tremoloRate: 64, tremoloType: 'sawtooth', tremoloDepth: 0.4 })
+    ],
+    // 26. Циркулярная пила — рёв диска
+    26: [
+      T(110, 60, 0.11, 'sine', 0.17),
+      T(255, 330, 0.42, 'sawtooth', 0.07, 0, { attack: 0.015, hold: 0.12, tremoloRate: 82, tremoloDepth: 0.65, bp: 1500, bpEnd: 2200, q: 1.5 }),
+      N(0.42, 0.14, 0, { bp: 1800, bpEnd: 2600, q: 1.1, attack: 0.015, tremoloRate: 82, tremoloType: 'square', tremoloDepth: 0.6 }),
+      T(520, 660, 0.38, 'square', 0.025, 0, { attack: 0.02, tremoloRate: 82, bp: 2600, q: 2 })
+    ],
+    // 27. Электролобзик — писк и быстрый ход пилки
+    27: [
+      T(120, 60, 0.1, 'sine', 0.15),
+      T(300, 420, 0.32, 'sawtooth', 0.06, 0, { attack: 0.015, hold: 0.08, tremoloRate: 56, tremoloDepth: 0.6, bp: 1700, bpEnd: 2500, q: 1.8 }),
+      N(0.32, 0.11, 0, { bp: 2300, bpEnd: 3200, q: 1.4, attack: 0.015, tremoloRate: 56, tremoloDepth: 0.65 })
+    ],
+    // 28. Отбойный молоток — мощная низкочастотная долбёжка
+    28: [
+      T(48, 34, 0.2, 'sine', 0.26),
+      T(62, 62, 0.5, 'square', 0.1, 0, { attack: 0.005, hold: 0.2, tremoloRate: 40, tremoloDepth: 0.8, bp: 380, q: 0.8 }),
+      N(0.5, 0.18, 0, { lp: 700, lpEnd: 350, attack: 0.005, hold: 0.15, tremoloRate: 40, tremoloType: 'square', tremoloDepth: 0.85 }),
+      N(0.1, 0.1, 0, { bp: 1500, bpEnd: 600 }),
+      ...clang(320, 0.2, 0.04, 0, { ratios: [1, 1.6, 2.7] })
+    ],
+    // 29. Гвоздезабиватель — пневматический «пш-так»
+    29: [
+      N(0.06, 0.16, 0, { hp: 1800, lp: 9000 }),
+      T(520, 180, 0.05, 'square', 0.06),
+      T(120, 55, 0.11, 'sine', 0.2, 0.025),
+      N(0.08, 0.12, 0.025, { bp: 850, bpEnd: 300, q: 1.2 }),
+      ...clang(1700, 0.09, 0.045, 0.025, { ratios: [1, 1.5, 2.4] })
+    ],
+    // 30. Сварочный аппарат — треск дуги и шипение
+    30: [
+      N(0.42, 0.12, 0, { hp: 2000, bp: 3600, bpEnd: 5000, q: 0.9, attack: 0.01, hold: 0.1, tremoloRate: 68, tremoloType: 'sawtooth', tremoloDepth: 0.65 }),
+      T(100, 100, 0.4, 'sawtooth', 0.05, 0, { attack: 0.01, hold: 0.1, tremoloRate: 100, tremoloDepth: 0.7, bp: 700, bpEnd: 950, q: 2 }),
+      T(2400, 1900, 0.2, 'sine', 0.03, 0, { attack: 0.005, vibratoRate: 34, vibratoDepth: 300 }),
+      N(0.08, 0.08, 0.01, { hp: 4500 })
+    ],
+    // 31. Гайковёрт — трещотка «тр-тр-тр»
+    31: [
+      T(115, 60, 0.1, 'sine', 0.16),
+      T(210, 250, 0.36, 'sawtooth', 0.07, 0, { attack: 0.01, hold: 0.1, tremoloRate: 24, tremoloType: 'square', tremoloDepth: 0.8, bp: 1100, bpEnd: 1400, q: 1.5 }),
+      N(0.36, 0.12, 0, { bp: 1600, bpEnd: 1100, q: 1.2, tremoloRate: 24, tremoloType: 'square', tremoloDepth: 0.85, attack: 0.008 }),
+      ...repeats((i) => [...clang(900 + i * 60, 0.07, 0.045, 0, { ratios: [1, 1.55, 2.4] })], 5, 0.045, 0.02)
+    ],
+    // 32. Бензопила — рокот мотора и визг цепи
+    32: [
+      T(130, 55, 0.12, 'sine', 0.18),
+      N(0.12, 0.14, 0, { bp: 700, bpEnd: 350 }),
+      T(82, 98, 0.52, 'sawtooth', 0.085, 0, { attack: 0.02, hold: 0.2, tremoloRate: 17, tremoloDepth: 0.6, bp: 520, bpEnd: 700, q: 1.3 }),
+      T(164, 196, 0.5, 'square', 0.04, 0, { attack: 0.02, tremoloRate: 17, tremoloDepth: 0.6, bp: 1000, bpEnd: 1300, q: 1.5 }),
+      N(0.52, 0.12, 0, { bp: 850, bpEnd: 1200, q: 0.9, attack: 0.02, hold: 0.15, tremoloRate: 17, tremoloType: 'sawtooth', tremoloDepth: 0.55 })
+    ],
+    // 33. Кусторез — стрекотание ножей
+    33: [
+      T(180, 80, 0.08, 'sine', 0.14),
+      T(340, 400, 0.3, 'square', 0.055, 0, { attack: 0.01, tremoloRate: 48, tremoloType: 'square', tremoloDepth: 0.75, bp: 1400, bpEnd: 1800, q: 1.5 }),
+      N(0.3, 0.12, 0, { bp: 2800, bpEnd: 3400, q: 1.6, attack: 0.01, tremoloRate: 48, tremoloType: 'square', tremoloDepth: 0.8 }),
+      N(0.05, 0.09, 0.02, { hp: 3500 })
+    ],
+    // 34. Пневмозубило — пневматическая дрожь и звон
+    34: [
+      T(100, 55, 0.12, 'sine', 0.17),
+      N(0.42, 0.13, 0, { bp: 2600, bpEnd: 1900, q: 1.3, attack: 0.01, hold: 0.12, tremoloRate: 40, tremoloType: 'square', tremoloDepth: 0.8 }),
+      T(150, 190, 0.4, 'sawtooth', 0.055, 0, { attack: 0.01, hold: 0.12, tremoloRate: 40, tremoloDepth: 0.8, bp: 1000, q: 1.6 }),
+      ...clang(1200, 0.4, 0.045, 0, { ratios: [1, 1.62, 2.57], bend: 0.98 })
+    ]
+  });
+
+  // --- Энергия (energy): 35-45 ---
+  Object.assign(WEAPON_SOUNDS, {
+    // 35. Электрошокер — резкий электрический разряд
+    35: [
+      T(110, 60, 0.12, 'sine', 0.14),
+      N(0.26, 0.15, 0, { hp: 2200, bp: 3600, bpEnd: 2800, q: 0.8, tremoloRate: 86, tremoloType: 'square', tremoloDepth: 0.75 }),
+      T(1900, 240, 0.24, 'sawtooth', 0.06, 0, { bp: 2400, bpEnd: 700, q: 1.4, tremoloRate: 86, tremoloDepth: 0.5 }),
+      T(520, 160, 0.22, 'square', 0.04, 0.01, { tremoloRate: 86, tremoloDepth: 0.6 })
+    ],
+    // 36. Тазер — серия быстрых разрядов
+    36: [
+      T(110, 60, 0.12, 'sine', 0.14),
+      ...repeats(() => [
+        T(480, 150, 0.055, 'square', 0.075, 0, { bp: 1200, q: 1.4 }),
+        N(0.055, 0.13, 0, { hp: 2400, bp: 3100, q: 0.9 })
+      ], 5, 0.062, 0),
+      T(180, 90, 0.3, 'sawtooth', 0.035, 0, { tremoloRate: 26, tremoloDepth: 0.6, bp: 900, q: 1.2 })
+    ],
+    // 37. Лазерный резак — нисходящий луч и шипение
+    37: [
+      T(110, 55, 0.11, 'sine', 0.14, 0.02),
+      T(3300, 520, 0.3, 'sawtooth', 0.055, 0, { bp: 3400, bpEnd: 1200, q: 1.8 }),
+      T(2500, 420, 0.3, 'sine', 0.05, 0, { vibratoRate: 42, vibratoDepth: 120 }),
+      N(0.32, 0.09, 0, { hp: 4000, bp: 5200, bpEnd: 3000, q: 0.9 })
+    ],
+    // 38. Плазменная горелка — гудящее пламя
+    38: [
+      T(65, 45, 0.14, 'sine', 0.18),
+      N(0.46, 0.15, 0, { bp: 620, bpEnd: 900, q: 0.7, attack: 0.02, hold: 0.16, tremoloRate: 30, tremoloType: 'sawtooth', tremoloDepth: 0.35 }),
+      N(0.44, 0.07, 0, { hp: 3000, bp: 5000, q: 0.8, attack: 0.02, tremoloRate: 30 }),
+      T(138, 96, 0.42, 'square', 0.045, 0, { attack: 0.02, hold: 0.14, bp: 900, q: 1.6, vibratoRate: 13, vibratoDepth: 14 })
+    ],
+    // 39. Импульсная пушка — «пиу» с низким толчком
+    39: [
+      T(1700, 180, 0.2, 'sine', 0.1, 0, { hold: 0.02 }),
+      T(850, 90, 0.18, 'square', 0.045, 0, { bp: 1200, bpEnd: 400, q: 1.5 }),
+      T(95, 38, 0.18, 'sine', 0.22, 0.01),
+      N(0.12, 0.1, 0, { hp: 2500, lp: 8000 })
+    ],
+    // 40. Катушка Теслы — трещащие молнии
+    40: [
+      T(120, 60, 0.1, 'sine', 0.13),
+      ...repeats((i) => [
+        N(0.05, 0.12, 0, { hp: 3200, bp: 5200, q: 1.2 }),
+        T(2400 + (i % 2) * 900, 600, 0.05, 'sawtooth', 0.045, 0, { bp: 3200, q: 1.6 })
+      ], 5, 0.055, 0),
+      T(104, 104, 0.32, 'square', 0.05, 0, { tremoloRate: 58, tremoloDepth: 0.6, bp: 600, q: 1.4 }),
+      N(0.34, 0.07, 0, { hp: 2600, tremoloRate: 58, tremoloDepth: 0.7 })
+    ],
+    // 41. Звуковой излучатель — вибрирующая сирена
+    41: [
+      T(90, 55, 0.14, 'sine', 0.14),
+      T(520, 1250, 0.4, 'sine', 0.09, 0, { attack: 0.01, hold: 0.14, vibratoRate: 19, vibratoDepth: 190 }),
+      T(1040, 2500, 0.38, 'triangle', 0.045, 0, { attack: 0.01, vibratoRate: 19, vibratoDepth: 240 }),
+      N(0.38, 0.05, 0, { bp: 1500, bpEnd: 2600, q: 4, attack: 0.01, vibratoRate: 19, vibratoDepth: 0.3 })
+    ],
+    // 42. Микроволновый луч — гул 60 Гц и тонкий писк
+    42: [
+      N(0.05, 0.1, 0, { bp: 1200, bpEnd: 500 }),
+      T(62, 62, 0.42, 'sine', 0.12, 0, { attack: 0.02, hold: 0.16, tremoloRate: 30, tremoloDepth: 0.4 }),
+      T(124, 124, 0.4, 'triangle', 0.05, 0, { attack: 0.02, tremoloRate: 30, tremoloDepth: 0.5 }),
+      T(2350, 2500, 0.36, 'sine', 0.03, 0, { attack: 0.03, vibratoRate: 7, vibratoDepth: 60 }),
+      N(0.36, 0.045, 0, { hp: 3500, bp: 5200, q: 2, attack: 0.03 })
+    ],
+    // 43. Крио-бластер — ледяной залп и кристальный звон
+    43: [
+      T(95, 55, 0.11, 'sine', 0.13),
+      N(0.36, 0.14, 0, { hp: 2600, hpEnd: 5200, bp: 4200, q: 0.7, attack: 0.008, hold: 0.1 }),
+      T(2300, 420, 0.3, 'sine', 0.085, 0, { hold: 0.04, vibratoRate: 26, vibratoDepth: 140 }),
+      T(4600, 1200, 0.24, 'triangle', 0.035, 0.01),
+      ...clang(3400, 0.16, 0.04, 0.05, { ratios: [1, 1.34, 1.92, 2.6], lp: 10000 })
+    ],
+    // 44. ЭМИ-заряд — разряд-«молния» и глухой удар
+    44: [
+      T(1300, 70, 0.3, 'sawtooth', 0.065, 0, { bp: 1600, bpEnd: 220, q: 1.2 }),
+      N(0.32, 0.1, 0, { hp: 3000, bp: 4200, bpEnd: 2000, q: 0.9, tremoloRate: 52, tremoloType: 'square', tremoloDepth: 0.7 }),
+      T(80, 30, 0.36, 'sine', 0.26, 0.18),
+      T(420, 60, 0.12, 'square', 0.04, 0.2, { bp: 900, q: 1.2 }),
+      ...clang(700, 0.25, 0.04, 0.2, { ratios: [1, 2.4, 3.7] })
+    ],
+    // 45. Ионный резак — чистый высокий луч
+    45: [
+      T(115, 55, 0.11, 'sine', 0.14),
+      T(1900, 700, 0.3, 'sawtooth', 0.06, 0, { bp: 2400, bpEnd: 1000, q: 2 }),
+      T(3800, 1500, 0.28, 'sine', 0.045, 0, { vibratoRate: 30, vibratoDepth: 90 }),
+      N(0.3, 0.09, 0, { hp: 4200, bp: 5600, bpEnd: 3600, q: 0.9 })
+    ]
+  });
+  // --- Тяжёлое / баллистика (heavy): 46-55 ---
+  Object.assign(WEAPON_SOUNDS, {
+    // 46. Пневматическая пушка — «пфф-бум» сжатого воздуха
+    46: [
+      N(0.14, 0.1, 0, { hp: 2200, lp: 9000 }),
+      N(0.34, 0.2, 0.02, { lp: 950, lpEnd: 180, attack: 0.006 }),
+      T(105, 38, 0.26, 'sine', 0.26, 0.02),
+      N(0.3, 0.06, 0.1, { bp: 1600, bpEnd: 700, q: 0.8 })
+    ],
+    // 47. Гарпун — пневматический «твип» и глухой удар
+    47: [
+      N(0.06, 0.13, 0, { hp: 2400, lp: 9000 }),
+      T(1900, 480, 0.11, 'sawtooth', 0.06, 0, { bp: 1800, bpEnd: 700, q: 1.5 }),
+      T(340, 300, 0.16, 'triangle', 0.04, 0.02, { vibratoRate: 24, vibratoDepth: 25 }),
+      T(120, 50, 0.13, 'sine', 0.22, 0.035),
+      N(0.1, 0.12, 0.035, { bp: 750, bpEnd: 280 })
+    ],
+    // 48. Арбалет — щелчок тетивы и удар болта
+    48: [
+      T(210, 85, 0.1, 'sawtooth', 0.1, 0, { bp: 900, bpEnd: 400, q: 1.6 }),
+      T(360, 250, 0.16, 'triangle', 0.07, 0, { vibratoRate: 30, vibratoDepth: 18 }),
+      N(0.06, 0.12, 0, { bp: 1600, bpEnd: 600, q: 1.4 }),
+      ...clang(1500, 0.08, 0.035, 0.05, { ratios: [1, 1.6, 2.6] }),
+      T(130, 55, 0.1, 'sine', 0.2, 0.05)
+    ],
+    // 49. Дробовик — оглушительный выстрел и лязг затвора
+    49: [
+      N(0.1, 0.14, 0, { hp: 1800, lp: 7000 }),
+      N(0.5, 0.26, 0, { lp: 1600, lpEnd: 220, attack: 0.002, hold: 0.02 }),
+      T(95, 32, 0.36, 'sine', 0.3, 0),
+      T(190, 60, 0.16, 'triangle', 0.14, 0),
+      N(0.14, 0.05, 0.3, { bp: 900, q: 1.2 }),
+      N(0.06, 0.06, 0.34, { bp: 1500, bpEnd: 700, q: 1.5 })
+    ],
+    // 50. Гранатомёт — «тумп» и взрыв
+    50: [
+      T(120, 42, 0.26, 'sine', 0.26, 0),
+      N(0.22, 0.2, 0, { lp: 900, lpEnd: 220 }),
+      N(0.4, 0.09, 0.02, { bp: 700, bpEnd: 1700, q: 0.9 }),
+      N(0.5, 0.24, 0.16, { lp: 1100, lpEnd: 160, attack: 0.004 }),
+      T(62, 26, 0.5, 'sine', 0.3, 0.16),
+      N(0.14, 0.1, 0.16, { hp: 1600, lp: 6000 })
+    ],
+    // 51. Взрывной заряд — мощный взрыв с раскатистым гулом
+    51: [
+      N(0.14, 0.15, 0, { hp: 1600, lp: 7000 }),
+      N(0.62, 0.28, 0, { lp: 1500, lpEnd: 140, attack: 0.003, hold: 0.03 }),
+      T(72, 24, 0.55, 'sine', 0.34, 0),
+      T(150, 42, 0.2, 'triangle', 0.15, 0),
+      T(46, 30, 0.6, 'sine', 0.1, 0.12),
+      ...clang(420, 0.18, 0.03, 0.02, { ratios: [1, 1.7, 2.9] })
+    ],
+    // 52. Рельсотрон — разгон, щелчок и электромагнитный бум
+    52: [
+      T(280, 3200, 0.2, 'sawtooth', 0.06, 0, { bp: 600, bpEnd: 3500, q: 2.2, attack: 0.01 }),
+      T(560, 6400, 0.2, 'sine', 0.035, 0, { attack: 0.01 }),
+      N(0.18, 0.13, 0.19, { hp: 2500, bp: 4500, q: 0.8 }),
+      T(1700, 120, 0.16, 'square', 0.07, 0.19, { bp: 2000, bpEnd: 500, q: 1.4 }),
+      T(88, 30, 0.42, 'sine', 0.3, 0.2),
+      N(0.45, 0.2, 0.2, { lp: 1200, lpEnd: 160 }),
+      T(3000, 800, 0.3, 'sine', 0.04, 0.26, { vibratoRate: 36, vibratoDepth: 150 })
+    ],
+    // 53. Гидравлический пресс — гидравлика, скрип и тяжёлый crush
+    53: [
+      T(74, 44, 0.32, 'sawtooth', 0.09, 0, { bp: 260, bpEnd: 180, q: 2.2, attack: 0.02, hold: 0.1, vibratoRate: 9, vibratoDepth: 6 }),
+      N(0.3, 0.07, 0, { bp: 420, bpEnd: 250, q: 3, attack: 0.03 }),
+      N(0.3, 0.2, 0.22, { lp: 800, lpEnd: 200, attack: 0.006 }),
+      T(70, 34, 0.3, 'sine', 0.3, 0.22),
+      ...clang(250, 0.26, 0.06, 0.23, { ratios: [1, 1.6, 2.5, 3.7] })
+    ],
+    // 54. Таранный молот — металлический таран
+    54: [
+      T(86, 32, 0.32, 'sine', 0.32, 0),
+      T(160, 55, 0.14, 'triangle', 0.14, 0),
+      N(0.3, 0.22, 0, { lp: 1000, lpEnd: 170 }),
+      ...clang(230, 0.36, 0.1, 0.01, { ratios: [1, 1.52, 2.4, 3.3, 4.7], lp: 5000 }),
+      N(0.1, 0.1, 0, { bp: 1400, bpEnd: 500 })
+    ],
+    // 55. Прототип X-55 — сверхмощный энергетический взрыв с осколками
+    55: [
+      N(0.18, 0.17, 0, { hp: 1500, lp: 8000 }),
+      N(0.85, 0.3, 0, { lp: 1700, lpEnd: 110, attack: 0.003, hold: 0.04 }),
+      T(60, 22, 0.9, 'sine', 0.38, 0),
+      T(130, 34, 0.3, 'triangle', 0.18, 0),
+      T(2400, 140, 0.3, 'sawtooth', 0.06, 0.04, { bp: 2400, bpEnd: 300, q: 1.4 }),
+      T(50, 28, 0.9, 'sine', 0.12, 0.2),
+      ...repeats((i) => [
+        ...clang(1100 + i * 380, 0.2, 0.035, 0, { ratios: [1, 1.6, 2.5], lp: 8000 }),
+        N(0.08, 0.04, 0, { bp: 1800 + i * 300, q: 2 })
+      ], 4, 0.11, 0.28),
+      N(0.6, 0.07, 0.3, { bp: 1500, bpEnd: 400, q: 0.7 })
+    ]
+  });
+
+  // Play the signature sound of the selected tool.
   function playImpactSound(tool) {
     if (!state.soundOn) return;
     const ctx = ensureAudio();
     if (!ctx) return;
-    const p = clamp(tool.power, 0.5, 2.5);
-
-    switch (tool.type) {
-      case 'blunt':
-        playNoise({ duration: 0.18, gain: 0.12 * p, decay: 0.12, highpass: 180, lowpass: 2200 });
-        playTone({ freq: 140 - p * 15, endFreq: 70, duration: 0.16, type: 'triangle', gain: 0.12 * p });
-        break;
-      case 'sharp':
-        playNoise({ duration: 0.12, gain: 0.09 * p, decay: 0.08, highpass: 900, lowpass: 7000 });
-        playTone({ freq: 1200, endFreq: 420, duration: 0.08, type: 'sawtooth', gain: 0.035 * p });
-        playTone({ freq: 220, endFreq: 90, duration: 0.1, type: 'triangle', gain: 0.06 * p, when: 0.01 });
-        break;
-      case 'power':
-        playNoise({ duration: 0.22, gain: 0.11 * p, decay: 0.18, highpass: 500, lowpass: 5000 });
-        playTone({ freq: 180, endFreq: 70, duration: 0.12, type: 'square', gain: 0.04 * p });
-        playTone({ freq: 90, endFreq: 55, duration: 0.2, type: 'triangle', gain: 0.09 * p, when: 0.015 });
-        // whirr
-        playTone({ freq: 520, endFreq: 260, duration: 0.16, type: 'sawtooth', gain: 0.02 * p, when: 0.02 });
-        break;
-      case 'energy':
-        playTone({ freq: 980, endFreq: 220, duration: 0.22, type: 'sawtooth', gain: 0.045 * p });
-        playTone({ freq: 1640, endFreq: 480, duration: 0.12, type: 'square', gain: 0.02 * p, when: 0.01 });
-        playNoise({ duration: 0.2, gain: 0.06 * p, decay: 0.16, highpass: 1200, lowpass: 9000 });
-        playTone({ freq: 120, endFreq: 60, duration: 0.18, type: 'triangle', gain: 0.05 * p, when: 0.02 });
-        break;
-      case 'heavy':
-        playNoise({ duration: 0.28, gain: 0.16 * p, decay: 0.22, highpass: 120, lowpass: 2400 });
-        playTone({ freq: 95, endFreq: 45, duration: 0.28, type: 'triangle', gain: 0.16 * p });
-        playTone({ freq: 220, endFreq: 80, duration: 0.1, type: 'sine', gain: 0.05 * p, when: 0.01 });
-        break;
-      case 'blast':
-        playNoise({ duration: 0.45, gain: 0.2 * p, decay: 0.35, highpass: 80, lowpass: 3200 });
-        playTone({ freq: 70, endFreq: 35, duration: 0.35, type: 'triangle', gain: 0.2 * p });
-        playTone({ freq: 55, endFreq: 35, duration: 0.4, type: 'sine', gain: 0.14 * p, when: 0.02 });
-        playNoise({ duration: 0.18, gain: 0.08 * p, decay: 0.14, highpass: 1500, lowpass: 8000, when: 0.02 });
-        break;
-      default:
-        playNoise({ duration: 0.15, gain: 0.1, decay: 0.1, highpass: 200, lowpass: 3000 });
-        playTone({ freq: 160, endFreq: 80, duration: 0.12, type: 'triangle', gain: 0.08 });
+    const id = tool && tool.id;
+    if (id && WEAPON_SOUNDS[id]) {
+      playList(ctx, WEAPON_SOUNDS[id]);
+      return;
     }
+    // Fallback by damage type for unknown/custom tools
+    const fallback = { blunt: 3, sharp: 13, power: 23, energy: 35, heavy: 54, blast: 51 };
+    const list = WEAPON_SOUNDS[fallback[(tool && tool.type) || 'blunt'] || 3];
+    if (list) playList(ctx, list);
   }
 
   function playBreakSound() {
